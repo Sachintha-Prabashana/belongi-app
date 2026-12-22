@@ -1,0 +1,72 @@
+# =========================
+# Built Application Files
+# =========================
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# =========================
+# Gradle & Build Outputs
+# =========================
+.gradle/
+build/
+app/release/
+app/debug/
+captures/
+.navigation/
+.externalNativeBuild/
+.cxx/
+obj/
+
+# =========================
+# Local Machine Config
+# =========================
+local.properties
+
+# =========================
+# Signing & Secrets
+# =========================
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+!.env.example
+# Uncomment if you do not want to commit Firebase config:
+# google-services.json
+
+# =========================
+# Logs, Crashes & Reports
+# =========================
+*.log
+*.hprof
+hs_err_pid*.log
+lint-results*.html
+lint-results*.xml
+
+# =========================
+# IDEs & Editors
+# =========================
+### Android Studio / IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+
+### VS Code ###
+.vscode/
+
+# =========================
+# OS & Temp Files
+# =========================
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
