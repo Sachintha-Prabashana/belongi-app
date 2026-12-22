@@ -1,0 +1,94 @@
+# =========================
+# Maven / Build Outputs
+# =========================
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+out/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.log
+logs/
+*.pid
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# =========================
+# Spring Initializr Docs
+# =========================
+HELP.md
+
+# =========================
+# Environment & Secrets
+# =========================
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secret.yml
+application-secret.yaml
+application-secret.properties
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# =========================
+# Local Database / Docker
+# =========================
+pgdata/
+postgres-data/
+*.dump
+*.sql.bak
+
+# =========================
+# IDEs & Editors
+# =========================
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### STS / Eclipse ###
+.apt_generated
+.apt_generated_test
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+# =========================
+# OS & Temp Files
+# =========================
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+*.swo
+*~

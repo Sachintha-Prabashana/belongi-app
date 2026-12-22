@@ -1,0 +1,50 @@
+# =========================
+# IDEs & Editors
+# =========================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.vscode/
+.eclipse/
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# =========================
+# Environment & Secrets
+# =========================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+
+# =========================
+# Logs & Temp Files
+# =========================
+*.log
+logs/
+*.tmp
+*.bak
+*.orig
