@@ -1,0 +1,43 @@
+package com.belongi.api.user.controller;
+
+import com.belongi.api.common.response.ApiResponse;
+import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
+import com.belongi.api.user.dto.response.UserRegistrationRespDTO;
+import com.belongi.api.user.service.UserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+
+@RestController
+@RequestMapping("/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+    private final PathPatternRequestMatcher.Builder builder;
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<UserRegistrationRespDTO>> registerUser(@Valid @RequestBody UserRegistrationReqDTO reqDTO) {
+        UserRegistrationRespDTO response = userService.registerUser(reqDTO);
+
+        ApiResponse<UserRegistrationRespDTO> apiResponse =
+                ApiResponse.<UserRegistrationRespDTO>builder()
+                        .success(true)
+                        .data(response)
+                        .timestamp(Instant.now())
+                        .build();
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(apiResponse);
+
+    }
+}

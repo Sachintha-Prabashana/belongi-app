@@ -1,5 +1,6 @@
 package com.belongi.api.common.handler;
 
+import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
 import com.belongi.api.common.exception.ResourceNotFoundException;
 import com.belongi.api.common.response.ErrorResponse;
@@ -34,6 +35,13 @@ public class GlobalExceptionHandler {
                 new Exception("An unexpected error occurred"),
                 HttpStatus.INTERNAL_SERVER_ERROR
         );
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(
+            BadRequestException exception) {
+
+        return buildErrorResponse(exception, HttpStatus.BAD_REQUEST);
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(
