@@ -2,8 +2,10 @@ package com.belongi.api.user.service.impl;
 
 import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
+import com.belongi.api.common.exception.ResourceNotFoundException;
 import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
 import com.belongi.api.user.dto.response.UserRegistrationRespDTO;
+import com.belongi.api.user.dto.response.UserResponseDTO;
 import com.belongi.api.user.entity.User;
 import com.belongi.api.user.mapper.UserMapper;
 import com.belongi.api.user.repository.UserRepository;
@@ -41,5 +43,14 @@ public class UserServiceImpl implements UserService {
         return UserRegistrationRespDTO.builder()
                 .message("Registration successful. Please login to continue.")
                 .build();
+    }
+
+    @Override
+    public UserResponseDTO getUserInfoById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        return userMapper.toResponseDTO(user);
     }
 }

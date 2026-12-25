@@ -1,6 +1,8 @@
 package com.belongi.api.user.mapper;
 
 import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
+import com.belongi.api.user.dto.response.UserDetailsDTO;
+import com.belongi.api.user.dto.response.UserResponseDTO;
 import com.belongi.api.user.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -17,4 +19,11 @@ public interface UserMapper {
     @Mapping(target = "updatedAt", ignore = true)
 
     User toEntity(UserRegistrationReqDTO request);
+
+    UserDetailsDTO toUserDetailsDTO(User user);
+    default UserResponseDTO toResponseDTO(User user) {
+        return UserResponseDTO.builder()
+                .user(toUserDetailsDTO(user))
+                .build();
+    }
 }

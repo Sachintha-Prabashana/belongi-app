@@ -3,16 +3,14 @@ package com.belongi.api.user.controller;
 import com.belongi.api.common.response.ApiResponse;
 import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
 import com.belongi.api.user.dto.response.UserRegistrationRespDTO;
+import com.belongi.api.user.dto.response.UserResponseDTO;
 import com.belongi.api.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 
@@ -40,4 +38,19 @@ public class UserController {
                 .body(apiResponse);
 
     }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getUserInfoById(@PathVariable Long userId) {
+        UserResponseDTO result = userService.getUserInfoById(userId);
+
+        ApiResponse<UserResponseDTO> response =
+                ApiResponse.<UserResponseDTO>builder()
+                        .success(true)
+                        .data(result)
+                        .timestamp(Instant.now())
+                        .build();
+
+        return ResponseEntity.ok(response);
+    }
+
 }
