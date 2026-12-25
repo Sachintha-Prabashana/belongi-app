@@ -1,5 +1,6 @@
 package com.belongi.api.user.mapper;
 
+import com.belongi.api.user.dto.request.UserAuthDetailsDTO;
 import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
 import com.belongi.api.user.dto.response.UserDetailsDTO;
 import com.belongi.api.user.dto.response.UserResponseDTO;
@@ -26,4 +27,8 @@ public interface UserMapper {
                 .user(toUserDetailsDTO(user))
                 .build();
     }
+
+    // when authenticating this use to get data from userservice.
+    @Mapping(target = "id", source = "id")
+    UserAuthDetailsDTO toAuthDetailsDTO(User user);
 }
