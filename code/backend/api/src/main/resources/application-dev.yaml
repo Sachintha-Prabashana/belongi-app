@@ -17,11 +17,13 @@ logging:
 
 app:
   security:
-    access-token:
-      issuer: belongi-api
-      secret: ${JWT_SECRET}
-      expiration: 900
-    refresh-token:
-      expiration: 604800
-      length: 32
-      rotation-enabled: true
+    jwt:
+      access-token:
+        issuer: belongi-api
+        secret: ${JWT_SECRET}
+        expiration: 900
+
+      refresh-token:
+        expiration: 604800
+        length: 32
+        rotation-enabled: true

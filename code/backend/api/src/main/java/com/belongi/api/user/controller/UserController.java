@@ -22,7 +22,7 @@ public class UserController {
     private final UserService userService;
     private final PathPatternRequestMatcher.Builder builder;
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserRegistrationRespDTO>> registerUser(@Valid @RequestBody UserRegistrationReqDTO reqDTO) {
         UserRegistrationRespDTO response = userService.registerUser(reqDTO);
 

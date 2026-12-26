@@ -3,6 +3,7 @@ package com.belongi.api.user.service.impl;
 import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
 import com.belongi.api.common.exception.ResourceNotFoundException;
+import com.belongi.api.user.dto.request.UserAuthDetailsDTO;
 import com.belongi.api.user.dto.request.UserRegistrationReqDTO;
 import com.belongi.api.user.dto.response.UserRegistrationRespDTO;
 import com.belongi.api.user.dto.response.UserResponseDTO;
@@ -13,6 +14,8 @@ import com.belongi.api.user.service.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -52,5 +55,13 @@ public class UserServiceImpl implements UserService {
                         new ResourceNotFoundException("User not found"));
 
         return userMapper.toResponseDTO(user);
+    }
+
+
+    // for connect to authservice
+    @Override
+    public Optional<UserAuthDetailsDTO> getAuthDetailsByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .map(userMapper::toAuthDetailsDTO);
     }
 }

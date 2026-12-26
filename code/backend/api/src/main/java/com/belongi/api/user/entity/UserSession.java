@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.net.InetAddress;
 import java.time.Instant;
 
 @Getter
@@ -40,7 +41,7 @@ public class UserSession {
     private String deviceType;
 
     @Column(name = "ip_address", columnDefinition = "inet")
-    private String ipAddress;
+    private InetAddress ipAddress;
 
     @Column(name = "user_agent", columnDefinition = "TEXT")
     private String userAgent;

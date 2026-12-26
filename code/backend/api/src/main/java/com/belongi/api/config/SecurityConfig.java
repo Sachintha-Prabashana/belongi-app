@@ -24,7 +24,7 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/users", // registration endpoint
+                                "/users/register", // registration endpoint
                                 "/auth/login",
                                 "/auth/refresh"
                         ).permitAll()
