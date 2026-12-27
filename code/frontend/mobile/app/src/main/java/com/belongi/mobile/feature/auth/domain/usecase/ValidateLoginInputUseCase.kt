@@ -21,14 +21,14 @@ class ValidateLoginInputUseCase @Inject constructor() {
         val trimmedEmail = email.trim()
         val emailError = when {
             trimmedEmail.isEmpty() -> EmailValidationError.REQUIRED
-            !EMAIL_REGEX.matches(trimmedEmail) -> EmailValidationError.INVALID_FORMAT
+            !AuthValidationRules.ASCII_EMAIL_REGEX.matches(trimmedEmail) -> EmailValidationError.INVALID_FORMAT
             else -> null
         }
 
         val passwordError = when {
             password.isBlank() -> PasswordValidationError.REQUIRED
-            password.length < MIN_PASSWORD_LENGTH -> PasswordValidationError.TOO_SHORT
-            password.length > MAX_PASSWORD_LENGTH -> PasswordValidationError.TOO_LONG
+            password.length < AuthValidationRules.MIN_PASSWORD_LENGTH -> PasswordValidationError.TOO_SHORT
+            password.length > AuthValidationRules.MAX_PASSWORD_LENGTH -> PasswordValidationError.TOO_LONG
             else -> null
         }
 
@@ -36,11 +36,5 @@ class ValidateLoginInputUseCase @Inject constructor() {
             emailError = emailError,
             passwordError = passwordError
         )
-    }
-
-    private companion object {
-        const val MIN_PASSWORD_LENGTH = 8
-        const val MAX_PASSWORD_LENGTH = 72
-        val EMAIL_REGEX = Regex("""^[^\s@]+@[^\s@]+\.[^\s@]{2,}$""")
     }
 }

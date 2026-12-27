@@ -52,6 +52,24 @@ class LoginViewModel @Inject constructor(
         _uiState.update { it.copy(email = value, emailErrorRes = null, banner = null) }
     }
 
+    fun applyPostRegistrationState(prefillEmail: String?, showRegisteredBanner: Boolean) {
+        _uiState.update { state ->
+            state.copy(
+                email = prefillEmail?.takeIf { it.isNotBlank() } ?: state.email,
+                emailErrorRes = null,
+                passwordErrorRes = null,
+                banner = if (showRegisteredBanner) {
+                    LoginBannerMessage(
+                        messageRes = R.string.login_success_account_created,
+                        variant = AppBannerVariant.SUCCESS
+                    )
+                } else {
+                    state.banner
+                }
+            )
+        }
+    }
+
     fun onPasswordChanged(value: String) {
         _uiState.update { it.copy(password = value, passwordErrorRes = null, banner = null) }
     }

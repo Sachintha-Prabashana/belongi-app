@@ -6,10 +6,13 @@ import com.belongi.mobile.core.session.SessionManager
 import com.belongi.mobile.feature.auth.data.local.EmailPreferences
 import com.belongi.mobile.feature.auth.data.remote.AuthApiService
 import com.belongi.mobile.feature.auth.data.remote.dto.LoginRequestDto
+import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.LoginFailure
+import com.belongi.mobile.feature.auth.domain.model.RegisterFailure
 import com.belongi.mobile.feature.auth.domain.repository.AuthRepository
 import com.belongi.mobile.feature.auth.domain.repository.LoginDomainException
+import com.belongi.mobile.feature.auth.domain.repository.RegisterDomainException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -85,6 +88,49 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(LoginDomainException(LoginFailure.NETWORK))
         } catch (_: Exception) {
             Result.failure(LoginDomainException(LoginFailure.SERVER))
+        }
+    }
+
+    override suspend fun register(
+        fullName: String,
+        email: String,
+        password: String,
+        confirmPassword: String
+    ): Result<Unit> {
+        if (!isApiConfigured) {
+            return Result.failure(RegisterDomainException(RegisterFailure.CONFIGURATION))
+        }
+
+        return try {
+            val response = authApiService.register(
+                RegisterRequestDto(
+                    fullName = fullName,
+                    email = email,
+                    password = password,
+                    confirmationPassword = confirmPassword
+                )
+            )
+
+            if (!response.success || response.data == null) {
+                return Result.failure(RegisterDomainException(RegisterFailure.SERVER))
+            }
+
+            Result.success(Unit)
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (http: HttpException) {
+            val failure = when (http.code()) {
+                409 -> RegisterFailure.EMAIL_ALREADY_EXISTS
+                400 -> RegisterFailure.INVALID_INPUT
+                else -> RegisterFailure.SERVER
+            }
+            Result.failure(RegisterDomainException(failure))
+        } catch (_: SerializationException) {
+            Result.failure(RegisterDomainException(RegisterFailure.SERVER))
+        } catch (_: IOException) {
+            Result.failure(RegisterDomainException(RegisterFailure.NETWORK))
+        } catch (_: Exception) {
+            Result.failure(RegisterDomainException(RegisterFailure.SERVER))
         }
     }
 

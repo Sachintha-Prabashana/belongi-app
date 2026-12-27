@@ -12,6 +12,8 @@ import com.belongi.mobile.feature.auth.data.remote.AuthApiService
 import com.belongi.mobile.feature.auth.data.remote.dto.LoginRequestDto
 import com.belongi.mobile.feature.auth.data.remote.dto.LoginResponseDto
 import com.belongi.mobile.feature.auth.data.remote.dto.LoginUserDetailsDto
+import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
+import com.belongi.mobile.feature.auth.data.remote.dto.RegisterResponseDto
 import com.belongi.mobile.feature.auth.data.repository.AuthRepositoryImpl
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.EmailValidationError
@@ -124,6 +126,9 @@ class LoginTest {
                     )
                 )
             }
+
+            override suspend fun register(request: RegisterRequestDto): ApiResponseDto<RegisterResponseDto> =
+                error("Not used in LoginTest")
         }
 
         val repo = AuthRepositoryImpl(api, sessionManager, emailPreferences, json, isApiConfigured = true)
@@ -241,6 +246,9 @@ class LoginTest {
     ): AuthApiService = object : AuthApiService {
         override suspend fun login(request: LoginRequestDto): ApiResponseDto<LoginResponseDto> =
             block(request)
+
+        override suspend fun register(request: RegisterRequestDto): ApiResponseDto<RegisterResponseDto> =
+            error("Not used in LoginTest")
     }
 
     private fun httpError(code: Int, jsonBody: String): HttpException {
@@ -274,6 +282,13 @@ class LoginTest {
             remembered = if (rememberMe) email else ""
             return Result.success(AuthUser(id = 1L, fullName = "Sachin Prabash", email = email))
         }
+
+        override suspend fun register(
+            fullName: String,
+            email: String,
+            password: String,
+            confirmPassword: String
+        ): Result<Unit> = Result.success(Unit)
 
         override suspend fun logout() = Unit
     }

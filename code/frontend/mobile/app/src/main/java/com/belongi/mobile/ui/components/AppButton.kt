@@ -57,17 +57,18 @@ fun AppButton(
     isLoading: Boolean = false
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val extendedColors = BelongiTheme.colors
     val interactive = enabled && !isLoading
 
     val containerColor = when (variant) {
-        AppButtonVariant.PRIMARY -> colorScheme.primary
+        AppButtonVariant.PRIMARY -> extendedColors.brandSolidFill
         AppButtonVariant.SECONDARY -> colorScheme.surface
         AppButtonVariant.ACCENT -> colorScheme.secondary
         AppButtonVariant.DESTRUCTIVE -> colorScheme.errorContainer
         AppButtonVariant.GHOST -> Color.Transparent
     }
     val contentColor = when (variant) {
-        AppButtonVariant.PRIMARY -> colorScheme.onPrimary
+        AppButtonVariant.PRIMARY -> extendedColors.onBrandSolidFill
         AppButtonVariant.SECONDARY -> colorScheme.primary
         AppButtonVariant.ACCENT -> colorScheme.onSecondary
         AppButtonVariant.DESTRUCTIVE -> colorScheme.error

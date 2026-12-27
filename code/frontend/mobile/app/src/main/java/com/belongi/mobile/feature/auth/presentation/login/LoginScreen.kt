@@ -53,9 +53,20 @@ fun LoginRoute(
     onLoginSuccess: () -> Unit,
     onForgotPasswordClick: () -> Unit,
     onCreateAccountClick: () -> Unit,
+    prefillEmail: String? = null,
+    showRegisteredBanner: Boolean = false,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(prefillEmail, showRegisteredBanner) {
+        if (!prefillEmail.isNullOrBlank() || showRegisteredBanner) {
+            viewModel.applyPostRegistrationState(
+                prefillEmail = prefillEmail,
+                showRegisteredBanner = showRegisteredBanner
+            )
+        }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->

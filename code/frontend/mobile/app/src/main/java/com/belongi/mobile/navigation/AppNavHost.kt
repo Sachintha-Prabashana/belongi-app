@@ -25,11 +25,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.belongi.mobile.R
 import com.belongi.mobile.core.session.SessionManager
 import com.belongi.mobile.core.session.SessionState
 import com.belongi.mobile.feature.auth.domain.repository.AuthRepository
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
+import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
 import com.belongi.mobile.ui.components.AppBrandMark
 import com.belongi.mobile.ui.components.AppButton
 import com.belongi.mobile.ui.components.AppButtonVariant
@@ -83,7 +85,7 @@ fun AppNavHost(
     val startDestination: Any = if (sessionState is SessionState.Authenticated) {
         HomeDest
     } else {
-        LoginDest
+        LoginDest()
     }
 
     NavHost(
@@ -91,16 +93,36 @@ fun AppNavHost(
         startDestination = startDestination,
         modifier = modifier
     ) {
-        composable<LoginDest> {
+        composable<LoginDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<LoginDest>()
             LoginRoute(
+                prefillEmail = route.prefillEmail,
+                showRegisteredBanner = route.showRegisteredBanner,
                 onLoginSuccess = {
                     navController.navigate(HomeDest) {
-                        popUpTo(LoginDest) { inclusive = true }
+                        popUpTo<LoginDest> { inclusive = true }
                         launchSingleTop = true
                     }
                 },
                 onForgotPasswordClick = { navController.navigate(ForgotPasswordDest) },
                 onCreateAccountClick = { navController.navigate(RegisterDest) }
+            )
+        }
+
+        composable<RegisterDest> {
+            RegisterRoute(
+                onRegisterSuccess = { registeredEmail ->
+                    navController.navigate(
+                        LoginDest(
+                            prefillEmail = registeredEmail,
+                            showRegisteredBanner = true
+                        )
+                    ) {
+                        popUpTo<LoginDest> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onSignInClick = { navController.popBackStack() }
             )
         }
 
@@ -139,7 +161,7 @@ fun AppNavHost(
                         text = stringResource(R.string.home_sign_out),
                         onClick = {
                             sessionViewModel.signOut()
-                            navController.navigate(LoginDest) {
+                            navController.navigate(LoginDest()) {
                                 popUpTo(HomeDest) { inclusive = true }
                                 launchSingleTop = true
                             }
@@ -149,14 +171,6 @@ fun AppNavHost(
                     )
                 }
             }
-        }
-
-        composable<RegisterDest> {
-            PlaceholderAuthSubScreen(
-                title = stringResource(R.string.register_screen_title),
-                subtitle = stringResource(R.string.register_placeholder_message),
-                onBackClick = { navController.popBackStack() }
-            )
         }
 
         composable<ForgotPasswordDest> {
