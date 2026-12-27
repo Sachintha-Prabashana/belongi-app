@@ -1,6 +1,7 @@
 package com.belongi.mobile.ui.components
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,16 +24,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.belongi.mobile.R
 import com.belongi.mobile.ui.theme.BelongiTheme
 
-enum class PasswordStrength(val label: String, val filledSegments: Int) {
-    WEAK("Weak", 1),
-    FAIR("Fair", 2),
-    STRONG("Strong", 3)
+enum class PasswordStrength(@param:StringRes val labelRes: Int, val filledSegments: Int) {
+    WEAK(R.string.password_strength_weak, 1),
+    FAIR(R.string.password_strength_fair, 2),
+    STRONG(R.string.password_strength_strong, 3)
 }
 
 data class PasswordRequirement(
@@ -71,12 +73,12 @@ fun AppPasswordStrength(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Password strength",
+                text = stringResource(R.string.password_strength_label),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colorScheme.onSurfaceVariant
             )
             Text(
-                text = strength.label,
+                text = stringResource(strength.labelRes),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = labelColor
             )

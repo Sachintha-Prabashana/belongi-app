@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -167,6 +168,9 @@ fun AppTextField(
 
                     when {
                         isPassword -> {
+                            val toggleLabel = stringResource(
+                                if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
+                            )
                             Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
@@ -175,7 +179,7 @@ fun AppTextField(
                                     .clickable(
                                         enabled = enabled,
                                         role = Role.Button,
-                                        onClickLabel = if (passwordVisible) "Hide password" else "Show password"
+                                        onClickLabel = toggleLabel
                                     ) { passwordVisible = !passwordVisible },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -183,7 +187,7 @@ fun AppTextField(
                                     painter = painterResource(
                                         if (passwordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
                                     ),
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                                    contentDescription = toggleLabel,
                                     modifier = Modifier.size(18.dp),
                                     tint = colorScheme.onSurfaceVariant
                                 )
