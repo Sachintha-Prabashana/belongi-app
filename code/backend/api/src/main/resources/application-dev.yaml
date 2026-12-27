@@ -27,3 +27,6 @@ app:
         expiration: 604800
         length: 32
         rotation-enabled: true
+
+server:
+  address: 0.0.0.0
