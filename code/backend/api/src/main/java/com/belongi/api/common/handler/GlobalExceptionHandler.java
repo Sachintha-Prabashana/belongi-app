@@ -2,15 +2,19 @@ package com.belongi.api.common.handler;
 
 import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
+import com.belongi.api.common.exception.ForbiddenException;
 import com.belongi.api.common.exception.ResourceNotFoundException;
 import com.belongi.api.common.exception.UnauthorizedException;
 import com.belongi.api.common.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -50,6 +54,36 @@ public class GlobalExceptionHandler {
             UnauthorizedException exception) {
 
         return buildErrorResponse(exception, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(
+            ForbiddenException exception) {
+
+        return buildErrorResponse(exception, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(
+            AccessDeniedException exception) {
+
+        return buildErrorResponse(
+                new ForbiddenException("You do not have permission to perform this action"),
+                HttpStatus.FORBIDDEN
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationException(
+            MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+
+        return buildErrorResponse(
+                new BadRequestException(message.isBlank() ? "Validation failed" : message),
+                HttpStatus.BAD_REQUEST
+        );
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(
