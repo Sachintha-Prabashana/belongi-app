@@ -1,3 +1,81 @@
 <resources>
     <string name="app_name">Belongi</string>
+
+    <!-- Shared component accessibility & labels -->
+    <string name="cd_belongi_logo">Belongi logo</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="password_strength_label">Password strength</string>
+    <string name="password_strength_weak">Weak</string>
+    <string name="password_strength_fair">Fair</string>
+    <string name="password_strength_strong">Strong</string>
+
+    <!-- Login screen (matches belongi-ui.pen [eXRK0] & [iGbBk]) -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to pick up where you left off.</string>
+    <string name="login_email_label">Email address</string>
+    <string name="login_email_placeholder">you@example.com</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_password_placeholder">Enter your password</string>
+    <string name="login_remember_me">Remember me</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_sign_in_button">Sign in</string>
+    <string name="login_or_continue_with">or continue with</string>
+    <string name="login_continue_with_google">Continue with Google</string>
+    <string name="login_trust_banner">Your details stay private. Chats are encrypted and contact info is shared only when you choose.</string>
+    <string name="login_new_to_belongi">New to Belongi?</string>
+    <string name="login_create_account">Create account</string>
+
+    <!-- Login inline field validation messages -->
+    <string name="login_error_email_required">Email address is required</string>
+    <string name="login_error_email_invalid">Enter a valid email address</string>
+    <string name="login_error_password_required">Password is required</string>
+    <string name="login_error_password_too_short">Password must be at least 8 characters</string>
+    <string name="login_error_password_too_long">Password must not exceed 72 characters</string>
+
+    <!-- Login banner messages -->
+    <string name="login_error_invalid_credentials">We couldn\'t sign you in. Check your email and password and try again.</string>
+    <string name="login_error_account_inactive">Your account is not active. Please contact Belongi support for assistance.</string>
+    <string name="login_error_network">Unable to reach Belongi. Check your internet connection and try again.</string>
+    <string name="login_error_server">Something went wrong on our end. Please try again in a moment.</string>
+    <string name="login_error_configuration">App server URL is not configured. Check your local secrets.properties setup.</string>
+    <string name="login_info_google_coming_soon">Google sign-in will be available soon. Please sign in with your email.</string>
+    <string name="login_success_account_created">Account created! Sign in with your email and password to continue.</string>
+
+    <!-- Register screen (matches belongi-ui.pen [hkUbY]) -->
+    <string name="register_title">Create your account</string>
+    <string name="register_subtitle">Report lost items, match found ones and recover them safely.</string>
+    <string name="register_full_name_label">Full name</string>
+    <string name="register_full_name_placeholder">Your full name</string>
+    <string name="register_password_placeholder">Create a password</string>
+    <string name="register_password_hint">At least 8 characters with a number</string>
+    <string name="register_confirm_password_label">Confirm password</string>
+    <string name="register_confirm_password_placeholder">Re-enter your password</string>
+    <string name="register_accept_terms">I agree to the Terms &amp; Privacy Policy</string>
+    <string name="register_submit_button">Create account</string>
+    <string name="register_already_have_account">Already have an account?</string>
+    <string name="register_sign_in_link">Sign in</string>
+
+    <!-- Register inline field validation messages -->
+    <string name="register_error_full_name_required">Full name is required</string>
+    <string name="register_error_full_name_too_long">Full name must not exceed 150 characters</string>
+    <string name="register_error_email_too_long">Email address must not exceed 255 characters</string>
+    <string name="register_error_password_missing_number">Password must include at least one number</string>
+    <string name="register_error_confirm_password_required">Please confirm your password</string>
+    <string name="register_error_passwords_mismatch">Passwords do not match</string>
+    <string name="register_error_terms_required">Please agree to the Terms &amp; Privacy Policy to continue</string>
+
+    <!-- Register API error messages -->
+    <string name="register_error_email_exists">An account with this email already exists. Try signing in instead.</string>
+    <string name="register_error_invalid_input">Please check your details and try again.</string>
+
+    <!-- Navigation & temporary destination placeholders -->
+    <string name="home_welcome_user">Welcome, %1$s</string>
+    <string name="home_dashboard_title">Home Dashboard</string>
+    <string name="home_sign_out">Sign out</string>
+    <string name="register_screen_title">Create account</string>
+    <string name="register_placeholder_message">Registration screen will be implemented next.</string>
+    <string name="forgot_password_screen_title">Forgot password</string>
+    <string name="forgot_password_placeholder_message">Forgot password flow will be implemented next.</string>
 </resources>

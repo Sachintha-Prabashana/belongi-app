@@ -61,9 +61,10 @@ fun AppCheckboxRow(
     enabled: Boolean = true
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val extendedColors = BelongiTheme.colors
     val boxShape = MaterialTheme.shapes.extraSmall
-    val boxColor = if (checked) colorScheme.primary else colorScheme.surface
-    val borderColor = if (checked) colorScheme.primary else colorScheme.outline
+    val boxColor = if (checked) extendedColors.brandSolidFill else colorScheme.surface
+    val borderColor = if (checked) extendedColors.brandSolidFill else colorScheme.outline
 
     Row(
         modifier = modifier
@@ -95,7 +96,7 @@ fun AppCheckboxRow(
                     painter = painterResource(R.drawable.ic_check),
                     contentDescription = null,
                     modifier = Modifier.size(14.dp),
-                    tint = colorScheme.onPrimary
+                    tint = extendedColors.onBrandSolidFill
                 )
             }
         }
