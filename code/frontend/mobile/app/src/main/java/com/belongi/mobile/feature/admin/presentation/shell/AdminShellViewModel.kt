@@ -59,6 +59,14 @@ class AdminShellViewModel @Inject constructor(
         _uiState.update { it.copy(selectedDestination = destination) }
     }
 
+    fun onCategoriesCountUpdated(count: Int) {
+        _uiState.update { it.copy(categoriesCount = count) }
+    }
+
+    fun onRefreshCategoriesRequested() {
+        _uiState.update { it.copy(categoriesRefreshSignal = it.categoriesRefreshSignal + 1) }
+    }
+
     fun onSignOutClicked() {
         viewModelScope.launch {
             logoutUseCase()

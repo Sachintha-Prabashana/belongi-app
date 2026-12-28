@@ -146,4 +146,76 @@
     <string name="admin_queue_item_2_meta">Flagged 3x as spam · Colombo 03</string>
     <string name="admin_badge_review">REVIEW</string>
     <string name="admin_badge_flagged">FLAGGED</string>
+
+    <!-- Admin Category Management (Phase 2) -->
+    <string name="cd_admin_refresh_categories">Refresh categories</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_close_sheet">Close</string>
+    <string name="cd_expand_category">Expand subcategories</string>
+    <string name="cd_collapse_category">Collapse subcategories</string>
+
+    <string name="admin_category_search_placeholder">Search categories or descriptions…</string>
+    <string name="admin_category_filter_all">All (%1$d)</string>
+    <string name="admin_category_filter_active">Active (%1$d)</string>
+    <string name="admin_category_filter_inactive">Inactive (%1$d)</string>
+    <string name="admin_category_filter_root">Root only</string>
+    <string name="admin_category_swipe_hint">Swipe any card left to reveal Edit &amp; Delete</string>
+
+    <string name="admin_category_badge_active">ACTIVE</string>
+    <string name="admin_category_badge_inactive">INACTIVE</string>
+    <string name="admin_category_root_meta">Top-level · %1$d subcategories</string>
+    <string name="admin_category_root_single_meta">Top-level · %1$d subcategory</string>
+    <string name="admin_category_root_empty_meta">Top-level category</string>
+    <string name="admin_category_action_edit">Edit</string>
+    <string name="admin_category_action_delete">Delete</string>
+    <string name="admin_category_fab_add">Add category</string>
+    <string name="admin_category_retry">Retry</string>
+    <string name="admin_category_empty_title">No categories found</string>
+    <string name="admin_category_empty_subtitle">Try changing your search or filter, or add a new category.</string>
+
+    <!-- Add / Edit Category Bottom Sheet -->
+    <string name="admin_category_sheet_add_title">Add new category</string>
+    <string name="admin_category_sheet_edit_title">Edit category</string>
+    <string name="admin_category_field_name_label">Category name</string>
+    <string name="admin_category_field_name_placeholder">e.g. Smartwatches &amp; Bands</string>
+    <string name="admin_category_field_name_helper">Unique name · max 100 characters</string>
+    <string name="admin_category_field_description_label">Description</string>
+    <string name="admin_category_field_description_placeholder">Short description (optional)</string>
+    <string name="admin_category_field_parent_label">Parent category</string>
+    <string name="admin_category_field_parent_none">None — Top-level parent</string>
+    <string name="admin_category_field_parent_helper">Leave as None for a root category, or choose an active parent.</string>
+    <string name="admin_category_field_active_title">Active status</string>
+    <string name="admin_category_field_active_subtitle">Visible in user Report &amp; Explore flows</string>
+    <string name="admin_category_sheet_cancel">Cancel</string>
+    <string name="admin_category_sheet_save">Save category</string>
+
+    <!-- Delete Confirmation & 409 Safe-Delete Guard Dialog -->
+    <string name="admin_category_delete_title">Delete \'%1$s\'?</string>
+    <string name="admin_category_delete_body">This will permanently remove this category if no subcategories or reported items reference it.</string>
+    <string name="admin_category_delete_confirm">Delete</string>
+    <string name="admin_category_delete_blocked_title">Cannot delete \'%1$s\'</string>
+    <string name="admin_category_delete_blocked_body">This category has subcategories or reported items linked to it. Hard deletion is blocked to protect item history.</string>
+    <string name="admin_category_delete_blocked_tip">Deactivate subcategories first, then set this category to Inactive.</string>
+    <string name="admin_category_delete_close">Close</string>
+    <string name="admin_category_deactivate_instead">Deactivate instead</string>
+
+    <!-- Category Validation & Error Messages -->
+    <string name="admin_category_error_name_required">Category name is required</string>
+    <string name="admin_category_error_name_too_long">Category name must not exceed 100 characters</string>
+    <string name="admin_category_error_description_too_long">Description must not exceed 1000 characters</string>
+    <string name="admin_category_error_duplicate_name">A category with this name already exists</string>
+    <string name="admin_category_error_has_active_children">Deactivate active subcategories before deactivating this category.</string>
+    <string name="admin_category_error_inactive_parent">Cannot assign or activate under an inactive parent category.</string>
+    <string name="admin_category_error_circular_hierarchy">A category cannot be its own parent or descendant.</string>
+    <string name="admin_category_error_invalid_input">Please check the category details and try again.</string>
+    <string name="admin_category_error_unauthorized">Your session expired. Please sign in again.</string>
+    <string name="admin_category_error_forbidden">Only administrators can manage categories.</string>
+    <string name="admin_category_error_not_found">This category no longer exists. Refreshing list.</string>
+
+    <!-- Category Success Banners -->
+    <string name="admin_category_success_created">Category created successfully.</string>
+    <string name="admin_category_success_updated">Category updated successfully.</string>
+    <string name="admin_category_success_deactivated">Category deactivated successfully.</string>
+    <string name="admin_category_success_activated">Category activated successfully.</string>
+    <string name="admin_category_success_deleted">Category deleted successfully.</string>
 </resources>

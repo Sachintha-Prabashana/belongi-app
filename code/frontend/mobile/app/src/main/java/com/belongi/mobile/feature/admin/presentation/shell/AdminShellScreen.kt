@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
+import com.belongi.mobile.feature.admin.category.presentation.AdminCategoriesRoute
 import com.belongi.mobile.feature.admin.domain.usecase.GetAdminOverviewUseCase
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDestination
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDrawerGroup
@@ -62,6 +63,8 @@ fun AdminShellRoute(
     AdminShellScreen(
         uiState = uiState,
         onDestinationSelected = viewModel::onDestinationSelected,
+        onCategoriesCountUpdated = viewModel::onCategoriesCountUpdated,
+        onRefreshCategoriesClick = viewModel::onRefreshCategoriesRequested,
         onSwitchToUserViewClick = onSwitchToUserView,
         onSignOutClick = viewModel::onSignOutClicked
     )
@@ -71,6 +74,8 @@ fun AdminShellRoute(
 fun AdminShellScreen(
     uiState: AdminShellUiState,
     onDestinationSelected: (AdminDestination) -> Unit,
+    onCategoriesCountUpdated: (Int) -> Unit = {},
+    onRefreshCategoriesClick: () -> Unit = {},
     onSwitchToUserViewClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -175,6 +180,7 @@ fun AdminShellScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
+                val isCategories = current == AdminDestination.CATEGORIES
                 AppWorkspaceTopBar(
                     title = stringResource(current.topBarTitleRes),
                     subtitle = stringResource(current.topBarSubtitleRes),
@@ -182,9 +188,14 @@ fun AdminShellScreen(
                     navigationIcon = painterResource(R.drawable.ic_menu),
                     navigationContentDescription = stringResource(R.string.cd_admin_open_drawer),
                     onNavigationClick = { scope.launch { drawerState.open() } },
-                    actionIcon = painterResource(R.drawable.ic_bell),
-                    actionContentDescription = stringResource(R.string.cd_admin_notifications),
-                    showActionUnreadDot = current == AdminDestination.OVERVIEW
+                    actionIcon = painterResource(
+                        if (isCategories) R.drawable.ic_refresh_cw else R.drawable.ic_bell
+                    ),
+                    actionContentDescription = stringResource(
+                        if (isCategories) R.string.cd_admin_refresh_categories else R.string.cd_admin_notifications
+                    ),
+                    showActionUnreadDot = current == AdminDestination.OVERVIEW,
+                    onActionClick = if (isCategories) onRefreshCategoriesClick else null
                 )
             },
             bottomBar = {
@@ -203,6 +214,10 @@ fun AdminShellScreen(
             ) {
                 when (current) {
                     AdminDestination.OVERVIEW -> AdminOverviewScreen(overview = uiState.overview)
+                    AdminDestination.CATEGORIES -> AdminCategoriesRoute(
+                        onCategoriesCountUpdated = onCategoriesCountUpdated,
+                        refreshSignal = uiState.categoriesRefreshSignal
+                    )
                     else -> AdminSectionPlaceholder(destination = current)
                 }
             }
