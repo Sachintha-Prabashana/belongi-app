@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.belongi.mobile.R
 import com.belongi.mobile.feature.auth.domain.model.ConfirmPasswordValidationError
 import com.belongi.mobile.feature.auth.domain.model.FullNameValidationError
+import com.belongi.mobile.feature.auth.domain.model.PhoneNumberValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterEmailValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterFailure
 import com.belongi.mobile.feature.auth.domain.model.RegisterPasswordValidationError
@@ -49,6 +50,10 @@ class RegisterViewModel @Inject constructor(
         _uiState.update { it.copy(confirmPassword = value, confirmPasswordErrorRes = null, banner = null) }
     }
 
+    fun onPhoneNumberChanged(value: String) {
+        _uiState.update { it.copy(phoneNumber = value, phoneNumberErrorRes = null, banner = null) }
+    }
+
     fun onAcceptedTermsChanged(checked: Boolean) {
         _uiState.update { it.copy(acceptedTerms = checked, termsErrorRes = null, banner = null) }
     }
@@ -65,6 +70,7 @@ class RegisterViewModel @Inject constructor(
                     emailErrorRes = null,
                     passwordErrorRes = null,
                     confirmPasswordErrorRes = null,
+                    phoneNumberErrorRes = null,
                     termsErrorRes = null,
                     banner = null
                 )
@@ -76,6 +82,7 @@ class RegisterViewModel @Inject constructor(
                     email = snapshot.email,
                     password = snapshot.password,
                     confirmPassword = snapshot.confirmPassword,
+                    phoneNumber = snapshot.phoneNumber,
                     acceptedTerms = snapshot.acceptedTerms
                 )
             ) {
@@ -92,6 +99,7 @@ class RegisterViewModel @Inject constructor(
                             emailErrorRes = result.emailError?.toStringRes(),
                             passwordErrorRes = result.passwordError?.toStringRes(),
                             confirmPasswordErrorRes = result.confirmPasswordError?.toStringRes(),
+                            phoneNumberErrorRes = result.phoneNumberError?.toStringRes(),
                             termsErrorRes = if (result.termsNotAccepted) {
                                 R.string.register_error_terms_required
                             } else {
@@ -146,6 +154,11 @@ class RegisterViewModel @Inject constructor(
     private fun ConfirmPasswordValidationError.toStringRes(): Int = when (this) {
         ConfirmPasswordValidationError.REQUIRED -> R.string.register_error_confirm_password_required
         ConfirmPasswordValidationError.MISMATCH -> R.string.register_error_passwords_mismatch
+    }
+
+    @StringRes
+    private fun PhoneNumberValidationError.toStringRes(): Int = when (this) {
+        PhoneNumberValidationError.TOO_LONG -> R.string.register_error_phone_too_long
     }
 
     @StringRes

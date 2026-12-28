@@ -95,7 +95,8 @@ class AuthRepositoryImpl @Inject constructor(
         fullName: String,
         email: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        phoneNumber: String?
     ): Result<Unit> {
         if (!isApiConfigured) {
             return Result.failure(RegisterDomainException(RegisterFailure.CONFIGURATION))
@@ -107,7 +108,8 @@ class AuthRepositoryImpl @Inject constructor(
                     fullName = fullName,
                     email = email,
                     password = password,
-                    confirmationPassword = confirmPassword
+                    confirmationPassword = confirmPassword,
+                    phoneNumber = phoneNumber?.trim()?.ifBlank { null }
                 )
             )
 

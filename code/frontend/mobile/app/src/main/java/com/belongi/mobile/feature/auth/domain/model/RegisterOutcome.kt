@@ -23,6 +23,10 @@ enum class ConfirmPasswordValidationError {
     MISMATCH
 }
 
+enum class PhoneNumberValidationError {
+    TOO_LONG
+}
+
 enum class RegisterFailure {
     EMAIL_ALREADY_EXISTS,
     INVALID_INPUT,
@@ -38,6 +42,7 @@ sealed interface RegisterResult {
         val emailError: RegisterEmailValidationError? = null,
         val passwordError: RegisterPasswordValidationError? = null,
         val confirmPasswordError: ConfirmPasswordValidationError? = null,
+        val phoneNumberError: PhoneNumberValidationError? = null,
         val termsNotAccepted: Boolean = false
     ) : RegisterResult
     data class Failure(val reason: RegisterFailure) : RegisterResult

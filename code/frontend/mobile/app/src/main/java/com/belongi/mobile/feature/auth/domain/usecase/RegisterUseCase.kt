@@ -15,6 +15,7 @@ class RegisterUseCase @Inject constructor(
         email: String,
         password: String,
         confirmPassword: String,
+        phoneNumber: String = "",
         acceptedTerms: Boolean
     ): RegisterResult {
         val validation = validateRegistrationInput(
@@ -22,6 +23,7 @@ class RegisterUseCase @Inject constructor(
             email = email,
             password = password,
             confirmPassword = confirmPassword,
+            phoneNumber = phoneNumber,
             acceptedTerms = acceptedTerms
         )
         if (!validation.isValid) {
@@ -30,16 +32,19 @@ class RegisterUseCase @Inject constructor(
                 emailError = validation.emailError,
                 passwordError = validation.passwordError,
                 confirmPasswordError = validation.confirmPasswordError,
+                phoneNumberError = validation.phoneNumberError,
                 termsNotAccepted = validation.termsNotAccepted
             )
         }
 
         val normalizedEmail = email.trim()
+        val normalizedPhone = phoneNumber.trim().ifBlank { null }
         return authRepository.register(
             fullName = fullName.trim(),
             email = normalizedEmail,
             password = password,
-            confirmPassword = confirmPassword
+            confirmPassword = confirmPassword,
+            phoneNumber = normalizedPhone
         ).fold(
             onSuccess = { RegisterResult.Success(email = normalizedEmail) },
             onFailure = { error ->

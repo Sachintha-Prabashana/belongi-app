@@ -287,7 +287,8 @@ class LoginTest {
             fullName: String,
             email: String,
             password: String,
-            confirmPassword: String
+            confirmPassword: String,
+            phoneNumber: String?
         ): Result<Unit> = Result.success(Unit)
 
         override suspend fun logout() = Unit

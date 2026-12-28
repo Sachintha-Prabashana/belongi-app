@@ -1,18 +1,51 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="64dp"
     android:height="64dp"
     android:viewportWidth="64"
     android:viewportHeight="64">
+
+    <!-- Hollow Teardrop Map Pin (Variant 1: Dark Theme — Aqua) -->
     <path
-        android:fillColor="#FF2F6FED"
-        android:pathData="M32,2c-14.4,0 -26,11.6 -26,26 0,19 26,34 26,34s26,-15 26,-34c0,-14.4 -11.6,-26 -26,-26z" />
-    <group
-        android:scaleX="1.09333"
-        android:scaleY="1.09333"
-        android:translateX="18.88"
-        android:translateY="13.76">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M12,21.35l-1.45,-1.32c-5.15,-4.67 -8.55,-7.75 -8.55,-11.53 0,-3.08 2.42,-5.5 5.5,-5.5 1.74,0 3.41,0.81 4.5,2.09 1.09,-1.28 2.76,-2.09 4.5,-2.09 3.08,0 5.5,2.42 5.5,5.5 0,3.78 -3.4,6.86 -8.55,11.54l-1.45,1.31z" />
-    </group>
+        android:fillType="evenOdd"
+        android:pathData="M32,2.5 C45.81,2.5 57,13.69 57,27.5 C57,42 39.5,53 32,61 C24.5,53 7,42 7,27.5 C7,13.69 18.19,2.5 32,2.5 Z M32,9.9 C22.28,9.9 14.4,17.78 14.4,27.5 C14.4,37.7 26.7,45.8 32,51.6 C37.3,45.8 49.6,37.7 49.6,27.5 C49.6,17.78 41.72,9.9 32,9.9 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="10"
+                android:startY="6"
+                android:endX="54"
+                android:endY="58"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF5FF0DF" />
+                <item android:offset="0.5" android:color="#FF36D6C5" />
+                <item android:offset="1.0" android:color="#FF128F84" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 3D Isometric Cube: Top Facet -->
+    <path
+        android:fillColor="#FFE8EAEB"
+        android:pathData="M32,16.2 L41.2,21.5 L32,26.8 L22.8,21.5 Z" />
+
+    <!-- 3D Isometric Cube: Left Facet -->
+    <path
+        android:fillColor="#FFA9D3CF"
+        android:pathData="M21.9,23.0 L31.0,28.25 L31.0,39.15 L21.9,33.9 Z" />
+
+    <!-- 3D Isometric Cube: Right Facet -->
+    <path
+        android:pathData="M33.0,28.25 L42.1,23.0 L42.1,33.9 L33.0,39.15 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="33"
+                android:startY="23"
+                android:endX="42"
+                android:endY="39"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FF52E8D8" />
+                <item android:offset="1.0" android:color="#FF169B8F" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

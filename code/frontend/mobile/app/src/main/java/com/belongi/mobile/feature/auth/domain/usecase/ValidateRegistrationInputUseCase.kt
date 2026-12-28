@@ -2,6 +2,7 @@ package com.belongi.mobile.feature.auth.domain.usecase
 
 import com.belongi.mobile.feature.auth.domain.model.ConfirmPasswordValidationError
 import com.belongi.mobile.feature.auth.domain.model.FullNameValidationError
+import com.belongi.mobile.feature.auth.domain.model.PhoneNumberValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterEmailValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterPasswordValidationError
 import javax.inject.Inject
@@ -11,6 +12,7 @@ data class RegistrationValidationResult(
     val emailError: RegisterEmailValidationError? = null,
     val passwordError: RegisterPasswordValidationError? = null,
     val confirmPasswordError: ConfirmPasswordValidationError? = null,
+    val phoneNumberError: PhoneNumberValidationError? = null,
     val termsNotAccepted: Boolean = false
 ) {
     val isValid: Boolean
@@ -18,6 +20,7 @@ data class RegistrationValidationResult(
             emailError == null &&
             passwordError == null &&
             confirmPasswordError == null &&
+            phoneNumberError == null &&
             !termsNotAccepted
 }
 
@@ -28,6 +31,7 @@ class ValidateRegistrationInputUseCase @Inject constructor() {
         email: String,
         password: String,
         confirmPassword: String,
+        phoneNumber: String = "",
         acceptedTerms: Boolean
     ): RegistrationValidationResult {
         val trimmedName = fullName.trim()
@@ -59,11 +63,19 @@ class ValidateRegistrationInputUseCase @Inject constructor() {
             else -> null
         }
 
+        val trimmedPhone = phoneNumber.trim()
+        val phoneNumberError = if (trimmedPhone.length > AuthValidationRules.MAX_PHONE_NUMBER_LENGTH) {
+            PhoneNumberValidationError.TOO_LONG
+        } else {
+            null
+        }
+
         return RegistrationValidationResult(
             fullNameError = fullNameError,
             emailError = emailError,
             passwordError = passwordError,
             confirmPasswordError = confirmPasswordError,
+            phoneNumberError = phoneNumberError,
             termsNotAccepted = !acceptedTerms
         )
     }

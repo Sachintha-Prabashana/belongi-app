@@ -16,7 +16,8 @@ interface AuthRepository {
         fullName: String,
         email: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        phoneNumber: String? = null
     ): Result<Unit>
     suspend fun logout()
 }
