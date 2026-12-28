@@ -57,8 +57,8 @@ private val LightExtendedColors = BelongiExtendedColors(
 )
 
 private val DarkExtendedColors = BelongiExtendedColors(
-    brandSolidFill = DarkBrandSolidFill,
-    onBrandSolidFill = DarkOnBrandSolidFill,
+    brandSolidFill = DarkPrimary,
+    onBrandSolidFill = DarkOnPrimary,
     tonalUtilityPill = DarkTonalUtilityPill,
     onTonalUtilityPill = DarkOnTonalUtilityPill,
     textMuted = DarkTextMuted,
@@ -145,7 +145,7 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerLow = DarkSurfaceContainerLow,
     surfaceContainer = DarkSurface,
     surfaceContainerHigh = DarkSurfaceContainerHigh,
-    surfaceContainerHighest = DarkSurfaceVariant
+    surfaceContainerHighest = DarkSurfaceContainerHighest
 )
 
 object BelongiTheme {

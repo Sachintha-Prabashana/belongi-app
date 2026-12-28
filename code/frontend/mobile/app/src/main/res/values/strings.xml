@@ -83,4 +83,67 @@
     <string name="register_placeholder_message">Registration screen will be implemented next.</string>
     <string name="forgot_password_screen_title">Forgot password</string>
     <string name="forgot_password_placeholder_message">Forgot password flow will be implemented next.</string>
+
+    <!-- Admin Shell: Top Bar, Bottom Tabs & Sidebar Drawer -->
+    <string name="admin_badge_label">ADMIN</string>
+    <string name="admin_default_name">Belongi Admin</string>
+    <string name="admin_default_email">admin@belongi.com</string>
+    <string name="cd_admin_open_drawer">Open navigation menu</string>
+    <string name="cd_admin_notifications">Notifications</string>
+
+    <string name="admin_tab_overview">Overview</string>
+    <string name="admin_tab_categories">Categories</string>
+    <string name="admin_tab_items">Items</string>
+    <string name="admin_tab_claims">Claims</string>
+
+    <string name="admin_drawer_group_operations">OPERATIONS</string>
+    <string name="admin_drawer_group_community">COMMUNITY &amp; SYSTEM</string>
+    <string name="admin_drawer_group_workspace">WORKSPACE</string>
+    <string name="admin_drawer_users">Users &amp; Accounts</string>
+    <string name="admin_drawer_broadcast">Send Broadcast</string>
+    <string name="admin_drawer_moderation_log">Moderation Log</string>
+    <string name="admin_drawer_switch_user_view">Switch to User View</string>
+    <string name="admin_drawer_settings">Admin Settings</string>
+    <string name="home_return_to_admin">Back to Admin Console</string>
+
+    <string name="admin_overview_top_title">Console</string>
+    <string name="admin_overview_top_subtitle">Live platform overview</string>
+    <string name="admin_categories_top_title">Categories</string>
+    <string name="admin_categories_top_subtitle">Category hierarchy &amp; status</string>
+    <string name="admin_items_top_title">Items</string>
+    <string name="admin_items_top_subtitle">Lost &amp; found moderation</string>
+    <string name="admin_claims_top_title">Claims</string>
+    <string name="admin_claims_top_subtitle">Ownership claim arbitration</string>
+    <string name="admin_users_top_title">Users</string>
+    <string name="admin_users_top_subtitle">Registered accounts &amp; roles</string>
+    <string name="admin_section_coming_next_subtitle">Admin management module</string>
+    <string name="admin_tab_placeholder_message">This admin module screen is ready to be connected.</string>
+
+    <!-- Admin Overview (Read-Only Demo Snapshot) -->
+    <string name="admin_kpi_open_items_label">Open items</string>
+    <string name="admin_kpi_open_items_delta">+12 reported today</string>
+    <string name="admin_kpi_recovery_label">Recovery rate</string>
+    <string name="admin_kpi_recovery_delta">312 items returned</string>
+    <string name="admin_kpi_claims_label">Pending claims</string>
+    <string name="admin_kpi_claims_delta">2 need arbitration</string>
+    <string name="admin_kpi_categories_label">Categories</string>
+    <string name="admin_kpi_categories_delta">10 active · 2 inactive</string>
+
+    <string name="admin_chart_title">7-day reports vs recoveries</string>
+    <string name="admin_chart_period">This week</string>
+    <string name="admin_day_mon">M</string>
+    <string name="admin_day_tue">T</string>
+    <string name="admin_day_wed">W</string>
+    <string name="admin_day_thu">T</string>
+    <string name="admin_day_fri">F</string>
+    <string name="admin_day_sat">S</string>
+    <string name="admin_day_sun">S</string>
+
+    <string name="admin_queue_section_title">Needs your attention</string>
+    <string name="admin_queue_item_1_title">Claim #CL-1042 · Black wallet</string>
+    <string name="admin_queue_item_1_meta">Disputed proof · 94% AI match</string>
+    <string name="admin_queue_item_2_title">Post #IT-889 · iPhone 15 Pro</string>
+    <string name="admin_queue_item_2_meta">Flagged 3x as spam · Colombo 03</string>
+    <string name="admin_badge_review">REVIEW</string>
+    <string name="admin_badge_flagged">FLAGGED</string>
 </resources>

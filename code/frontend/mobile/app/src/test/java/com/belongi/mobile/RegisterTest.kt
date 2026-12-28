@@ -13,6 +13,7 @@ import com.belongi.mobile.feature.auth.data.remote.dto.LoginResponseDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterResponseDto
 import com.belongi.mobile.feature.auth.data.repository.AuthRepositoryImpl
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.ConfirmPasswordValidationError
 import com.belongi.mobile.feature.auth.domain.model.FullNameValidationError
@@ -304,8 +305,10 @@ class RegisterTest {
     }
 
     private class FakeAuthRepository : AuthRepository {
+        private val statusFlow = MutableStateFlow<AuthSessionStatus>(AuthSessionStatus.Unauthenticated)
         var nextRegisterFailure: RegisterFailure? = null
 
+        override fun observeSessionStatus(): Flow<AuthSessionStatus> = statusFlow
         override suspend fun getRememberedEmail(): String = ""
         override suspend fun clearRememberedEmail() = Unit
         override suspend fun login(email: String, password: String, rememberMe: Boolean): Result<AuthUser> =

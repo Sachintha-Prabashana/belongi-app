@@ -2,7 +2,9 @@ package com.belongi.mobile.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// The colour tokens derived from code/frontend/design/belongi-ui.pen (01 Light & 01B 60-30-10 Matte + Vibrant Dark).
+// Finalized colour tokens derived from code/frontend/design/belongi-ui.pen:
+//   - 01 · Brand & Design System (Light)
+//   - 01B · Dark Theme Palette & Tokens (Neutral Matte Charcoal + Primary Aqua)
 // Nothing outside Theme.kt should read these directly - screens use MaterialTheme.colorScheme and BelongiTheme.colors.
 
 // Light theme (01 · Brand & Design System)
@@ -51,10 +53,8 @@ val LightFoundQuickIconBg = Color(0xFFCDF0E4)
 val LightOnFoundQuickCard = Color(0xFF172B40)
 
 // Dark theme (01B · Neutral Matte Charcoal + Tonal Elevation + Primary Aqua #36D6C5)
-val DarkBrandSolidFill = Color(0xFF36D6C5)      // Primary Aqua CTA (9.30:1 AAA w/ #06211F)
-val DarkOnBrandSolidFill = Color(0xFF06211F)
-val DarkPrimary = Color(0xFF36D6C5)             // Aqua links, focus rings, active nav (8.72:1 on card)
-val DarkOnPrimary = Color(0xFF06211F)
+val DarkPrimary = Color(0xFF36D6C5)             // Primary Aqua CTA, links, focus rings, active nav
+val DarkOnPrimary = Color(0xFF06211F)           // Deep obsidian-teal ink (9.30:1 AAA on #36D6C5)
 val DarkPrimaryContainer = Color(0xFF16302E)    // Deep Aqua Wash - active nav pill and MATCHED badge
 val DarkOnPrimaryContainer = Color(0xFF8CEFE4)  // 10.41:1 AAA on #16302E
 val DarkSecondary = Color(0xFF5BD68E)           // Softened Found Emerald (8.62:1 on card)
@@ -77,6 +77,7 @@ val DarkOutlineVariant = Color(0xFF25282A)      // Subtle list divider
 val DarkSurfaceVariant = Color(0xFF272A2D)      // Chips, icon boxes, photo placeholders
 val DarkSurfaceContainerLow = Color(0xFF1B1D1F) // Bottom navigation and recessed bars
 val DarkSurfaceContainerHigh = Color(0xFF272A2D) // Inputs, chips, bottom sheets
+val DarkSurfaceContainerHighest = Color(0xFF2F3336) // Dialogs, menus, pressed states, selected chips
 val DarkError = Color(0xFFF07A7A)               // Softened Lost Coral (5.85:1 on card)
 val DarkOnError = Color(0xFF2C0709)
 val DarkErrorContainer = Color(0xFF33201F)      // Deep Rose Wash - LOST badge, error banner
