@@ -3,6 +3,7 @@ package com.belongi.api.category.service;
 import com.belongi.api.category.dto.request.CreateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryStatusReqDTO;
+import com.belongi.api.category.dto.response.AdminCategoryPageResponseDTO;
 import com.belongi.api.category.dto.response.CategoryResponseDTO;
 import com.belongi.api.category.dto.response.CategoryTreeResponseDTO;
 
@@ -16,7 +17,13 @@ public interface CategoryService {
 
     CategoryResponseDTO getCategoryById(Long id, boolean includeInactive);
 
-    List<CategoryResponseDTO> getAllCategoriesForAdmin(Boolean isActive);
+    AdminCategoryPageResponseDTO getAdminCategoriesPage(
+            int page,
+            int size,
+            Boolean isActive,
+            boolean rootOnly,
+            String query
+    );
 
     CategoryResponseDTO createCategory(CreateCategoryReqDTO request);
 

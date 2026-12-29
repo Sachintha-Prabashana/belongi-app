@@ -3,6 +3,8 @@ package com.belongi.api.category.service.impl;
 import com.belongi.api.category.dto.request.CreateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryStatusReqDTO;
+import com.belongi.api.category.dto.response.AdminCategoryNodeResponseDTO;
+import com.belongi.api.category.dto.response.AdminCategoryPageResponseDTO;
 import com.belongi.api.category.dto.response.CategoryResponseDTO;
 import com.belongi.api.category.dto.response.CategoryTreeResponseDTO;
 import com.belongi.api.category.entity.Category;
@@ -12,19 +14,25 @@ import com.belongi.api.category.service.CategoryService;
 import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
 import com.belongi.api.common.exception.ResourceNotFoundException;
+import com.belongi.api.common.response.PagedResponse;
 import com.belongi.api.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
+
+    private static final int MAX_PAGE_SIZE = 50;
 
     private final CategoryRepository categoryRepository;
     private final ItemRepository itemRepository;
@@ -87,14 +95,84 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CategoryResponseDTO> getAllCategoriesForAdmin(Boolean isActive) {
-        List<Category> categories = (isActive == null)
-                ? categoryRepository.findAllWithParent()
-                : categoryRepository.findAllByIsActiveWithParent(isActive);
+    public AdminCategoryPageResponseDTO getAdminCategoriesPage(
+            int page,
+            int size,
+            Boolean isActive,
+            boolean rootOnly,
+            String query
+    ) {
+        if (page < 0) {
+            throw new BadRequestException("Page index must not be negative");
+        }
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw new BadRequestException("Page size must be between 1 and " + MAX_PAGE_SIZE);
+        }
 
-        return categories.stream()
-                .map(categoryMapper::toResponseDTO)
+        String normalizedQuery = (query == null || query.isBlank())
+                ? null
+                : query.trim().toLowerCase(Locale.ROOT);
+        boolean hasQuery = normalizedQuery != null;
+        String likePattern = hasQuery ? "%" + normalizedQuery + "%" : "%";
+        boolean hasActiveFilter = isActive != null;
+        boolean activeValue = Boolean.TRUE.equals(isActive);
+
+        Page<Category> rootPage = categoryRepository.findAdminRootCategoriesPage(
+                hasActiveFilter,
+                activeValue,
+                rootOnly,
+                hasQuery,
+                likePattern,
+                PageRequest.of(page, size)
+        );
+
+        List<Category> roots = rootPage.getContent();
+        Map<Long, List<Category>> childrenByParentId = new HashMap<>();
+
+        if (!rootOnly && !roots.isEmpty()) {
+            List<Long> rootIds = roots.stream().map(Category::getId).toList();
+            for (Category child : categoryRepository.findAllByParentIdsWithParent(rootIds)) {
+                childrenByParentId
+                        .computeIfAbsent(child.getParent().getId(), k -> new ArrayList<>())
+                        .add(child);
+            }
+        }
+
+        List<AdminCategoryNodeResponseDTO> nodes = roots.stream()
+                .map(root -> {
+                    List<Category> allChildren = childrenByParentId.getOrDefault(root.getId(), List.of());
+                    List<Category> filteredChildren = filterSubcategories(
+                            root, allChildren, isActive, rootOnly, normalizedQuery
+                    );
+                    return AdminCategoryNodeResponseDTO.builder()
+                            .category(categoryMapper.toResponseDTO(root))
+                            .subcategories(filteredChildren.stream()
+                                    .map(categoryMapper::toResponseDTO)
+                                    .toList())
+                            .build();
+                })
                 .toList();
+
+        long activeCount = categoryRepository.countByIsActive(true);
+        long inactiveCount = categoryRepository.countByIsActive(false);
+
+        PagedResponse<AdminCategoryNodeResponseDTO> pagedNodes =
+                PagedResponse.<AdminCategoryNodeResponseDTO>builder()
+                        .content(nodes)
+                        .page(rootPage.getNumber())
+                        .size(rootPage.getSize())
+                        .totalElements(rootPage.getTotalElements())
+                        .totalPages(rootPage.getTotalPages())
+                        .hasNext(rootPage.hasNext())
+                        .hasPrevious(rootPage.hasPrevious())
+                        .build();
+
+        return AdminCategoryPageResponseDTO.builder()
+                .page(pagedNodes)
+                .totalCategories(activeCount + inactiveCount)
+                .activeCategories(activeCount)
+                .inactiveCategories(inactiveCount)
+                .build();
     }
 
     @Override
@@ -182,8 +260,43 @@ public class CategoryServiceImpl implements CategoryService {
         categoryRepository.delete(category);
     }
 
+    private List<Category> filterSubcategories(
+            Category root,
+            List<Category> allChildren,
+            Boolean isActive,
+            boolean rootOnly,
+            String normalizedQuery
+    ) {
+        if (rootOnly || allChildren.isEmpty()) {
+            return List.of();
+        }
+        if (isActive == null && normalizedQuery == null) {
+            return allChildren;
+        }
+        List<Category> matching = allChildren.stream()
+                .filter(child -> (isActive == null || isActive.equals(child.getIsActive()))
+                        && matchesQuery(child, normalizedQuery))
+                .toList();
+
+        boolean rootMatches = (isActive == null || isActive.equals(root.getIsActive()))
+                && matchesQuery(root, normalizedQuery);
+
+        if (!matching.isEmpty()) {
+            return matching;
+        }
+        return (rootMatches && isActive == null && normalizedQuery == null) ? allChildren : matching;
+    }
+
+    private boolean matchesQuery(Category category, String normalizedQuery) {
+        if (normalizedQuery == null) {
+            return true;
+        }
+        String name = category.getName() != null ? category.getName().toLowerCase(Locale.ROOT) : "";
+        String desc = category.getDescription() != null ? category.getDescription().toLowerCase(Locale.ROOT) : "";
+        return name.contains(normalizedQuery) || desc.contains(normalizedQuery);
+    }
+
     private Category resolveActiveParent(Long parentId, Long currentCategoryId) {
-        // null means top-level parent category (stored as NULL in DB FK)
         if (parentId == null) {
             return null;
         }
@@ -201,7 +314,6 @@ public class CategoryServiceImpl implements CategoryService {
             throw new BadRequestException("Cannot assign an inactive parent category");
         }
 
-        // Prevent circular hierarchy (e.g., A -> B -> A)
         if (currentCategoryId != null) {
             Category cursor = parent.getParent();
             while (cursor != null) {

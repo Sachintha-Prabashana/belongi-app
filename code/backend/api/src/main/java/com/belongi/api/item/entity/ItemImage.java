@@ -28,6 +28,9 @@ public class ItemImage {
     @Column(name = "image_url", nullable = false, columnDefinition = "TEXT")
     private String imageUrl;
 
+    @Column(name = "storage_key", length = 255)
+    private String storageKey;
+
     @Column(name = "display_order", nullable = false)
     private Integer displayOrder = 0;
 

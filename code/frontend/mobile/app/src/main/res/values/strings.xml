@@ -170,6 +170,8 @@
     <string name="admin_category_action_delete">Delete</string>
     <string name="admin_category_fab_add">Add category</string>
     <string name="admin_category_retry">Retry</string>
+    <string name="admin_category_load_more_error">Couldn\'t load more categories.</string>
+    <string name="admin_category_load_more_retry">Load more</string>
     <string name="admin_category_empty_title">No categories found</string>
     <string name="admin_category_empty_subtitle">Try changing your search or filter, or add a new category.</string>
 
@@ -218,4 +220,36 @@
     <string name="admin_category_success_deactivated">Category deactivated successfully.</string>
     <string name="admin_category_success_activated">Category activated successfully.</string>
     <string name="admin_category_success_deleted">Category deleted successfully.</string>
+
+    <!-- Client Workspace Shell: Bottom Tabs & Report Type Sheet -->
+    <string name="user_tab_home">Home</string>
+    <string name="user_tab_search">Search</string>
+    <string name="user_tab_chat">Chat</string>
+    <string name="user_tab_profile">Profile</string>
+    <string name="cd_user_report_fab">Report lost or found item</string>
+    <string name="cd_user_notifications">Notifications</string>
+
+    <string name="user_home_greeting">Hi, %1$s</string>
+    <string name="user_home_greeting_default">Hi there</string>
+    <string name="user_home_subtitle">Report lost items or browse nearby found reports</string>
+    <string name="user_quick_lost_title">I lost something</string>
+    <string name="user_quick_lost_subtitle">Report a lost item</string>
+    <string name="user_quick_found_title">I found something</string>
+    <string name="user_quick_found_subtitle">Help it get home</string>
+
+    <string name="user_report_sheet_title">What would you like to report?</string>
+    <string name="user_report_sheet_subtitle">Your photos and details help Belongi find a match faster.</string>
+    <string name="user_report_lost_option_sub">Report an item you\'re missing</string>
+    <string name="user_report_found_option_sub">Post an item you picked up</string>
+    <string name="user_report_sheet_cancel">Cancel</string>
+    <string name="user_report_coming_next_banner">Item reporting form connects in the next step.</string>
+
+    <string name="user_explore_top_title">Explore</string>
+    <string name="user_explore_top_subtitle">Browse lost &amp; found items by category</string>
+    <string name="user_chat_top_title">Messages</string>
+    <string name="user_chat_top_subtitle">Coordinate safe item handovers</string>
+    <string name="user_profile_top_title">Profile</string>
+    <string name="user_profile_top_subtitle">Your Belongi account</string>
+    <string name="user_profile_verified_badge">MEMBER</string>
+    <string name="user_tab_placeholder_message">This section will connect to live item data in Phase 3.</string>
 </resources>

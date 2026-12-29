@@ -16,6 +16,7 @@ public interface UserMapper {
     @Mapping(target = "accountStatus", constant = "ACTIVE")
     @Mapping(target = "emailVerified", constant = "false")
     @Mapping(target = "profileImageUrl", ignore = true)
+    @Mapping(target = "profileImageKey", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
 

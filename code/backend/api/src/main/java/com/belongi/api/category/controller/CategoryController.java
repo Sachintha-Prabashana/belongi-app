@@ -3,6 +3,7 @@ package com.belongi.api.category.controller;
 import com.belongi.api.category.dto.request.CreateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryStatusReqDTO;
+import com.belongi.api.category.dto.response.AdminCategoryPageResponseDTO;
 import com.belongi.api.category.dto.response.CategoryResponseDTO;
 import com.belongi.api.category.dto.response.CategoryTreeResponseDTO;
 import com.belongi.api.category.service.CategoryService;
@@ -51,11 +52,16 @@ public class CategoryController {
 
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<List<CategoryResponseDTO>>> getAllCategoriesForAdmin(
-            @RequestParam(required = false) Boolean active
+    public ResponseEntity<ApiResponse<AdminCategoryPageResponseDTO>> getAdminCategoriesPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(defaultValue = "false") boolean rootOnly,
+            @RequestParam(required = false) String q
     ) {
-        List<CategoryResponseDTO> result = categoryService.getAllCategoriesForAdmin(active);
-        return ResponseEntity.ok(ApiResponse.<List<CategoryResponseDTO>>builder()
+        AdminCategoryPageResponseDTO result =
+                categoryService.getAdminCategoriesPage(page, size, active, rootOnly, q);
+        return ResponseEntity.ok(ApiResponse.<AdminCategoryPageResponseDTO>builder()
                 .success(true)
                 .data(result)
                 .timestamp(Instant.now())

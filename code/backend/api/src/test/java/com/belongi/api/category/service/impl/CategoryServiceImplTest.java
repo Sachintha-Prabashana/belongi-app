@@ -3,6 +3,7 @@ package com.belongi.api.category.service.impl;
 import com.belongi.api.category.dto.request.CreateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryReqDTO;
 import com.belongi.api.category.dto.request.UpdateCategoryStatusReqDTO;
+import com.belongi.api.category.dto.response.AdminCategoryPageResponseDTO;
 import com.belongi.api.category.dto.response.CategoryResponseDTO;
 import com.belongi.api.category.dto.response.CategoryTreeResponseDTO;
 import com.belongi.api.category.entity.Category;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -266,6 +269,56 @@ class CategoryServiceImplTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getParentId()).isNull();
         verify(categoryRepository).findAllActiveRootWithParent();
+    }
+
+    @Test
+    void getAdminCategoriesPage_paginates10RootNodesAttachesSubcategoriesAndReturnsGlobalCounts() {
+        Category wallets = category(1L, "Wallets", "Leather goods", null, true);
+        Category bifold = category(11L, "Bifold Wallets", "Foldable", wallets, true);
+        Category archivedChild = category(12L, "Old Pouch", "Retired", wallets, false);
+
+        CategoryResponseDTO walletsDto = CategoryResponseDTO.builder().id(1L).name("Wallets").isActive(true).build();
+        CategoryResponseDTO bifoldDto = CategoryResponseDTO.builder().id(11L).name("Bifold Wallets").parentId(1L).isActive(true).build();
+        CategoryResponseDTO archivedDto = CategoryResponseDTO.builder().id(12L).name("Old Pouch").parentId(1L).isActive(false).build();
+
+        when(categoryRepository.findAdminRootCategoriesPage(
+                eq(false), eq(false), eq(false), eq(false), eq("%"), eq(PageRequest.of(0, 10))
+        )).thenReturn(new PageImpl<>(List.of(wallets), PageRequest.of(0, 10), 11));
+        when(categoryRepository.findAllByParentIdsWithParent(List.of(1L)))
+                .thenReturn(List.of(bifold, archivedChild));
+        when(categoryMapper.toResponseDTO(wallets)).thenReturn(walletsDto);
+        when(categoryMapper.toResponseDTO(bifold)).thenReturn(bifoldDto);
+        when(categoryMapper.toResponseDTO(archivedChild)).thenReturn(archivedDto);
+        when(categoryRepository.countByIsActive(true)).thenReturn(12L);
+        when(categoryRepository.countByIsActive(false)).thenReturn(1L);
+
+        AdminCategoryPageResponseDTO response = categoryService.getAdminCategoriesPage(0, 10, null, false, null);
+
+        assertThat(response.getTotalCategories()).isEqualTo(13L);
+        assertThat(response.getActiveCategories()).isEqualTo(12L);
+        assertThat(response.getInactiveCategories()).isEqualTo(1L);
+        assertThat(response.getPage().getPage()).isZero();
+        assertThat(response.getPage().getSize()).isEqualTo(10);
+        assertThat(response.getPage().getTotalElements()).isEqualTo(11L);
+        assertThat(response.getPage().getTotalPages()).isEqualTo(2);
+        assertThat(response.getPage().isHasNext()).isTrue();
+        assertThat(response.getPage().getContent()).hasSize(1);
+        assertThat(response.getPage().getContent().get(0).getSubcategories()).hasSize(2);
+    }
+
+    @Test
+    void getAdminCategoriesPage_invalidPageOrSize_throwsBadRequest() {
+        assertThatThrownBy(() -> categoryService.getAdminCategoriesPage(-1, 10, null, false, null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Page index");
+
+        assertThatThrownBy(() -> categoryService.getAdminCategoriesPage(0, 0, null, false, null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Page size");
+
+        assertThatThrownBy(() -> categoryService.getAdminCategoriesPage(0, 51, null, false, null))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Page size");
     }
 
     private Category category(Long id, String name, String description, Category parent, boolean isActive) {
