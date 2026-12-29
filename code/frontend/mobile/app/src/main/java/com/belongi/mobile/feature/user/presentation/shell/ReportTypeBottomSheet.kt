@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.belongi.mobile.R
@@ -80,16 +81,22 @@ private fun ReportTypeSheetContent(
             .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 26.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
             Text(
                 text = stringResource(R.string.user_report_sheet_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = colorScheme.onSurface
+                color = colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
             Text(
                 text = stringResource(R.string.user_report_sheet_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant
+                color = colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
 

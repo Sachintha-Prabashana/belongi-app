@@ -199,7 +199,7 @@ private fun AppCenterFabBottomBarPreview() {
             AppCenterFabBottomBar(
                 leadingItems = listOf(
                     AppBottomNavItem("home", "Home", painterResource(R.drawable.ic_house), isSelected = true),
-                    AppBottomNavItem("search", "Search", painterResource(R.drawable.ic_search), isSelected = false)
+                    AppBottomNavItem("reports", "Reports", painterResource(R.drawable.ic_clipboard_list), isSelected = false)
                 ),
                 trailingItems = listOf(
                     AppBottomNavItem("chat", "Chat", painterResource(R.drawable.ic_message_circle), isSelected = false, badgeText = "1"),

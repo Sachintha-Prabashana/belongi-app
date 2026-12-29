@@ -45,9 +45,9 @@ class UserShellTest {
 
     @Test
     fun `userDestination splits leading and trailing slots around center FAB`() {
-        assertEquals(listOf(UserDestination.HOME, UserDestination.SEARCH), UserDestination.leadingTabs)
+        assertEquals(listOf(UserDestination.HOME, UserDestination.REPORTS), UserDestination.leadingTabs)
         assertEquals(listOf(UserDestination.CHAT, UserDestination.PROFILE), UserDestination.trailingTabs)
-        assertEquals(UserDestination.SEARCH, UserDestination.fromRouteKey("user_search"))
+        assertEquals(UserDestination.REPORTS, UserDestination.fromRouteKey("user_reports"))
     }
 
     @Test
@@ -90,8 +90,8 @@ class UserShellTest {
         assertEquals(UserShellEvent.StartReport(ReportIntentType.LOST), viewModel.events.first())
 
         // Switching tabs clears info banner
-        viewModel.onDestinationSelected(UserDestination.SEARCH)
-        assertEquals(UserDestination.SEARCH, viewModel.uiState.value.selectedDestination)
+        viewModel.onDestinationSelected(UserDestination.REPORTS)
+        assertEquals(UserDestination.REPORTS, viewModel.uiState.value.selectedDestination)
         assertNull(viewModel.uiState.value.infoBannerRes)
 
         viewModel.onDestinationSelected(UserDestination.PROFILE)

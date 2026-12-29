@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +50,7 @@ import com.belongi.mobile.ui.components.AppButton
 import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppCenterFabBottomBar
 import com.belongi.mobile.ui.components.AppStatusPill
-import com.belongi.mobile.ui.components.AppWorkspaceTopBar
+import com.belongi.mobile.ui.components.AppTopBar
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -126,9 +125,37 @@ fun UserShellScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (current == UserDestination.HOME) {
-                UserHomeTopHeader(firstName = uiState.userFirstName)
+                val colorScheme = MaterialTheme.colorScheme
+                val isDark = isSystemInDarkTheme()
+                AppTopBar(
+                    leadingContent = { AppBrandRow(markSize = 26.dp) },
+                    actions = {
+                        Surface(
+                            modifier = Modifier.size(38.dp),
+                            shape = CircleShape,
+                            color = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surface,
+                            border = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_bell),
+                                    contentDescription = stringResource(R.string.cd_user_notifications),
+                                    modifier = Modifier.size(19.dp),
+                                    tint = colorScheme.onSurface
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 8.dp, end = 8.dp)
+                                        .size(8.dp)
+                                        .background(colorScheme.error, CircleShape)
+                                )
+                            }
+                        }
+                    }
+                )
             } else {
-                AppWorkspaceTopBar(
+                AppTopBar(
                     title = stringResource(current.topTitleRes),
                     subtitle = stringResource(current.topSubtitleRes)
                 )
@@ -154,9 +181,7 @@ fun UserShellScreen(
         ) {
             when (current) {
                 UserDestination.HOME -> UserHomeShellContent(
-                    infoBannerRes = uiState.infoBannerRes,
-                    onLostQuickClick = { onReportTypeSelected(ReportIntentType.LOST) },
-                    onFoundQuickClick = { onReportTypeSelected(ReportIntentType.FOUND) }
+                    infoBannerRes = uiState.infoBannerRes
                 )
 
                 UserDestination.PROFILE -> UserProfileShellContent(
@@ -180,86 +205,19 @@ fun UserShellScreen(
 }
 
 @Composable
-private fun UserHomeTopHeader(firstName: String) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = isSystemInDarkTheme()
-    val bellContainer = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surface
-    val bellBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colorScheme.background)
-            .statusBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppBrandRow(markSize = 26.dp)
-
-            Surface(
-                modifier = Modifier.size(38.dp),
-                shape = CircleShape,
-                color = bellContainer,
-                border = bellBorder
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_bell),
-                        contentDescription = stringResource(R.string.cd_user_notifications),
-                        modifier = Modifier.size(19.dp),
-                        tint = colorScheme.onSurface
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 8.dp, end = 8.dp)
-                            .size(8.dp)
-                            .background(colorScheme.error, CircleShape)
-                    )
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = if (firstName.isNotBlank()) {
-                    stringResource(R.string.user_home_greeting, firstName)
-                } else {
-                    stringResource(R.string.user_home_greeting_default)
-                },
-                style = MaterialTheme.typography.headlineMedium,
-                color = colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.user_home_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
 private fun UserHomeShellContent(
-    infoBannerRes: Int?,
-    onLostQuickClick: () -> Unit,
-    onFoundQuickClick: () -> Unit
+    infoBannerRes: Int?
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = BelongiTheme.colors
     val isDark = isSystemInDarkTheme()
+    val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         if (infoBannerRes != null) {
             AppAlertBanner(
@@ -268,34 +226,122 @@ private fun UserHomeShellContent(
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // Unified Search + Location Filter bar (matches belongi-ui.pen)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp),
+            shape = MaterialTheme.shapes.small,
+            color = colorScheme.surface,
+            border = cardBorder
         ) {
-            QuickReportActionCard(
-                title = stringResource(R.string.user_quick_lost_title),
-                subtitle = stringResource(R.string.user_quick_lost_subtitle),
-                icon = painterResource(R.drawable.ic_search_x),
-                cardColor = extended.lostQuickCard,
-                borderColor = if (isDark) null else extended.lostQuickBorder,
-                iconBgColor = extended.lostQuickIconBg,
-                iconTint = colorScheme.error,
-                textColor = extended.onLostQuickCard,
-                onClick = onLostQuickClick,
-                modifier = Modifier.weight(1f)
-            )
-            QuickReportActionCard(
-                title = stringResource(R.string.user_quick_found_title),
-                subtitle = stringResource(R.string.user_quick_found_subtitle),
-                icon = painterResource(R.drawable.ic_package_check),
-                cardColor = extended.foundQuickCard,
-                borderColor = if (isDark) null else extended.foundQuickBorder,
-                iconBgColor = extended.foundQuickIconBg,
-                iconTint = if (isDark) colorScheme.secondary else colorScheme.onSecondaryContainer,
-                textColor = extended.onFoundQuickCard,
-                onClick = onFoundQuickClick,
-                modifier = Modifier.weight(1f)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 14.dp, end = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = BelongiTheme.colors.textMuted
+                    )
+                    Text(
+                        text = stringResource(R.string.user_home_search_placeholder),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = BelongiTheme.colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(22.dp)
+                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_map_pin),
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp),
+                        tint = colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.user_home_location_default),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_down),
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // 3-column Community Activity Strip (demo preview until Phase 3A summary endpoint)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            shape = MaterialTheme.shapes.medium,
+            color = colorScheme.surface,
+            border = cardBorder
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CommunityStatCell(
+                    value = "24",
+                    label = stringResource(R.string.user_home_stat_found),
+                    valueColor = if (isDark) colorScheme.secondary else colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(30.dp)
+                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
+                )
+                CommunityStatCell(
+                    value = "18",
+                    label = stringResource(R.string.user_home_stat_lost),
+                    valueColor = colorScheme.error,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .height(30.dp)
+                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
+                )
+                CommunityStatCell(
+                    value = "312",
+                    label = stringResource(R.string.user_home_stat_returned),
+                    valueColor = colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         Box(
@@ -315,60 +361,29 @@ private fun UserHomeShellContent(
 }
 
 @Composable
-private fun QuickReportActionCard(
-    title: String,
-    subtitle: String,
-    icon: Painter,
-    cardColor: Color,
-    borderColor: Color?,
-    iconBgColor: Color,
-    iconTint: Color,
-    textColor: Color,
-    onClick: () -> Unit,
+private fun CommunityStatCell(
+    value: String,
+    label: String,
+    valueColor: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onClick,
+    Column(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = cardColor,
-        border = borderColor?.let { BorderStroke(1.dp, it) }
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(iconBgColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(19.dp),
-                    tint = iconTint
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = valueColor,
+            maxLines = 1
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
     }
 }
 

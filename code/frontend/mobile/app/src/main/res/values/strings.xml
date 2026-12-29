@@ -223,7 +223,7 @@
 
     <!-- Client Workspace Shell: Bottom Tabs & Report Type Sheet -->
     <string name="user_tab_home">Home</string>
-    <string name="user_tab_search">Search</string>
+    <string name="user_tab_reports">Reports</string>
     <string name="user_tab_chat">Chat</string>
     <string name="user_tab_profile">Profile</string>
     <string name="cd_user_report_fab">Report lost or found item</string>
@@ -231,10 +231,15 @@
 
     <string name="user_home_greeting">Hi, %1$s</string>
     <string name="user_home_greeting_default">Hi there</string>
-    <string name="user_home_subtitle">Report lost items or browse nearby found reports</string>
-    <string name="user_quick_lost_title">I lost something</string>
+    <string name="user_home_subtitle">Recent lost &amp; found items near Colombo 07</string>
+    <string name="user_home_location_default">Colombo 07</string>
+    <string name="user_home_search_placeholder">Search items…</string>
+    <string name="user_home_stat_found">Found</string>
+    <string name="user_home_stat_lost">Lost</string>
+    <string name="user_home_stat_returned">Returned</string>
+    <string name="user_quick_lost_title">Report lost</string>
     <string name="user_quick_lost_subtitle">Report a lost item</string>
-    <string name="user_quick_found_title">I found something</string>
+    <string name="user_quick_found_title">Report found</string>
     <string name="user_quick_found_subtitle">Help it get home</string>
 
     <string name="user_report_sheet_title">What would you like to report?</string>
@@ -244,8 +249,8 @@
     <string name="user_report_sheet_cancel">Cancel</string>
     <string name="user_report_coming_next_banner">Item reporting form connects in the next step.</string>
 
-    <string name="user_explore_top_title">Explore</string>
-    <string name="user_explore_top_subtitle">Browse lost &amp; found items by category</string>
+    <string name="user_reports_top_title">My reports</string>
+    <string name="user_reports_top_subtitle">Track your lost, found &amp; resolved items</string>
     <string name="user_chat_top_title">Messages</string>
     <string name="user_chat_top_subtitle">Coordinate safe item handovers</string>
     <string name="user_profile_top_title">Profile</string>
