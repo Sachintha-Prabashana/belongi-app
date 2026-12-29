@@ -15,6 +15,7 @@ import com.belongi.mobile.feature.auth.data.remote.dto.LoginUserDetailsDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterResponseDto
 import com.belongi.mobile.feature.auth.data.repository.AuthRepositoryImpl
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.EmailValidationError
 import com.belongi.mobile.feature.auth.domain.model.LoginFailure
@@ -270,8 +271,10 @@ class LoginTest {
         initialRememberedEmail: String = ""
     ) : AuthRepository {
         private var remembered = initialRememberedEmail
+        private val statusFlow = MutableStateFlow<AuthSessionStatus>(AuthSessionStatus.Unauthenticated)
         var nextFailure: LoginFailure? = null
 
+        override fun observeSessionStatus(): Flow<AuthSessionStatus> = statusFlow
         override suspend fun getRememberedEmail(): String = remembered
         override suspend fun clearRememberedEmail() {
             remembered = ""
@@ -287,7 +290,8 @@ class LoginTest {
             fullName: String,
             email: String,
             password: String,
-            confirmPassword: String
+            confirmPassword: String,
+            phoneNumber: String?
         ): Result<Unit> = Result.success(Unit)
 
         override suspend fun logout() = Unit

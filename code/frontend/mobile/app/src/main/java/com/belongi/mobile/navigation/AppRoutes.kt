@@ -16,3 +16,6 @@ data object ForgotPasswordDest
 
 @Serializable
 data object HomeDest
+
+@Serializable
+data object AdminDest

@@ -28,6 +28,9 @@ public class ClaimAttachment {
     @Column(name = "file_url", nullable = false, columnDefinition = "TEXT")
     private String fileUrl;
 
+    @Column(name = "storage_key", length = 255)
+    private String storageKey;
+
     @Column(name = "file_type", nullable = false, length = 30)
     private String fileType;
 

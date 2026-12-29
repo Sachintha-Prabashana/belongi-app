@@ -13,9 +13,11 @@ import com.belongi.mobile.feature.auth.data.remote.dto.LoginResponseDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterResponseDto
 import com.belongi.mobile.feature.auth.data.repository.AuthRepositoryImpl
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.ConfirmPasswordValidationError
 import com.belongi.mobile.feature.auth.domain.model.FullNameValidationError
+import com.belongi.mobile.feature.auth.domain.model.PhoneNumberValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterEmailValidationError
 import com.belongi.mobile.feature.auth.domain.model.RegisterFailure
 import com.belongi.mobile.feature.auth.domain.model.RegisterPasswordValidationError
@@ -105,19 +107,26 @@ class RegisterTest {
 
         assertEquals(
             FullNameValidationError.TOO_LONG,
-            validateUseCase("a".repeat(151), "a@b.co", "Passw0rd", "Passw0rd", true).fullNameError
+            validateUseCase("a".repeat(151), "a@b.co", "Passw0rd", "Passw0rd", acceptedTerms = true).fullNameError
         )
         assertEquals(
             RegisterPasswordValidationError.TOO_SHORT,
-            validateUseCase("Sachin", "a@b.co", "Pass1", "Pass1", true).passwordError
+            validateUseCase("Sachin", "a@b.co", "Pass1", "Pass1", acceptedTerms = true).passwordError
         )
         assertEquals(
             RegisterPasswordValidationError.TOO_LONG,
-            validateUseCase("Sachin", "a@b.co", "1" + "a".repeat(72), "1" + "a".repeat(72), true).passwordError
+            validateUseCase("Sachin", "a@b.co", "1" + "a".repeat(72), "1" + "a".repeat(72), acceptedTerms = true).passwordError
         )
         assertEquals(
             ConfirmPasswordValidationError.REQUIRED,
-            validateUseCase("Sachin", "a@b.co", "Password1", "  ", true).confirmPasswordError
+            validateUseCase("Sachin", "a@b.co", "Password1", "  ", acceptedTerms = true).confirmPasswordError
+        )
+        assertEquals(
+            PhoneNumberValidationError.TOO_LONG,
+            validateUseCase("Sachin", "a@b.co", "Password1", "Password1", phoneNumber = "0".repeat(21), acceptedTerms = true).phoneNumberError
+        )
+        assertNull(
+            validateUseCase("Sachin", "a@b.co", "Password1", "Password1", phoneNumber = "  ", acceptedTerms = true).phoneNumberError
         )
     }
 
@@ -158,9 +167,13 @@ class RegisterTest {
             json = json,
             isApiConfigured = true
         )
-        assertTrue(okRepo.register("Sachin Prabash", "sachin@belongi.app", "Password1", "Password1").isSuccess)
+        assertTrue(okRepo.register("Sachin Prabash", "sachin@belongi.app", "Password1", "Password1", "  +94 77 123 4567  ").isSuccess)
         assertEquals("Sachin Prabash", captured?.fullName)
         assertEquals("Password1", captured?.confirmationPassword)
+        assertEquals("+94 77 123 4567", captured?.phoneNumber)
+
+        assertTrue(okRepo.register("Sachin Prabash", "sachin@belongi.app", "Password1", "Password1", "   ").isSuccess)
+        assertNull(captured?.phoneNumber)
 
         // 2. 409 Conflict -> EMAIL_ALREADY_EXISTS
         val conflictRepo = AuthRepositoryImpl(
@@ -292,8 +305,10 @@ class RegisterTest {
     }
 
     private class FakeAuthRepository : AuthRepository {
+        private val statusFlow = MutableStateFlow<AuthSessionStatus>(AuthSessionStatus.Unauthenticated)
         var nextRegisterFailure: RegisterFailure? = null
 
+        override fun observeSessionStatus(): Flow<AuthSessionStatus> = statusFlow
         override suspend fun getRememberedEmail(): String = ""
         override suspend fun clearRememberedEmail() = Unit
         override suspend fun login(email: String, password: String, rememberMe: Boolean): Result<AuthUser> =
@@ -303,7 +318,8 @@ class RegisterTest {
             fullName: String,
             email: String,
             password: String,
-            confirmPassword: String
+            confirmPassword: String,
+            phoneNumber: String?
         ): Result<Unit> {
             nextRegisterFailure?.let { return Result.failure(RegisterDomainException(it)) }
             return Result.success(Unit)

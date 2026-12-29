@@ -1,5 +1,7 @@
 package com.belongi.mobile
 
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,11 +14,25 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestDebugLocalNetworkAccessIfNeeded()
         enableEdgeToEdge()
         setContent {
             BelongiTheme {
                 AppNavHost()
             }
         }
+    }
+
+    private fun requestDebugLocalNetworkAccessIfNeeded() {
+        if (BuildConfig.DEBUG && Build.VERSION.SDK_INT >= 37) {
+            if (checkSelfPermission(PERMISSION_ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(PERMISSION_ACCESS_LOCAL_NETWORK), REQUEST_CODE_LOCAL_NETWORK)
+            }
+        }
+    }
+
+    private companion object {
+        const val PERMISSION_ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+        const val REQUEST_CODE_LOCAL_NETWORK = 1001
     }
 }

@@ -2,7 +2,9 @@ package com.belongi.mobile.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// The colour tokens derived from code/frontend/design/belongi-ui.pen (01 Light & 01B 60-30-10 Matte + Vibrant Dark).
+// Finalized colour tokens derived from code/frontend/design/belongi-ui.pen:
+//   - 01 · Brand & Design System (Light)
+//   - 01B · Dark Theme Palette & Tokens (Neutral Matte Charcoal + Primary Aqua)
 // Nothing outside Theme.kt should read these directly - screens use MaterialTheme.colorScheme and BelongiTheme.colors.
 
 // Light theme (01 · Brand & Design System)
@@ -50,49 +52,48 @@ val LightFoundQuickBorder = Color(0xFFCDF0E4)
 val LightFoundQuickIconBg = Color(0xFFCDF0E4)
 val LightOnFoundQuickCard = Color(0xFF172B40)
 
-// Dark theme (01B · 60% Matte Surfaces + 30% Calm Utility + 10% Vibrant Brand Accents)
-val DarkBrandSolidFill = Color(0xFF2F6FED)      // Vibrant Belongi Royal Blue CTA (4.55:1 w/ #FFFFFF)
-val DarkOnBrandSolidFill = Color(0xFFFFFFFF)
-val DarkPrimary = Color(0xFF76B0FF)             // Luminous Sky-Royal - links, focus rings, active nav (5.53:1+)
-val DarkOnPrimary = Color(0xFF07162E)
-val DarkPrimaryContainer = Color(0xFF253559)    // Deep Royal Wash - active nav pill and MATCHED badge
-val DarkOnPrimaryContainer = Color(0xFFBED4FF)  // 8.2:1 AAA on #253559
-val DarkSecondary = Color(0xFF1AD9A8)           // Vibrant AI & FOUND Teal (6.77:1+ on cards)
-val DarkOnSecondary = Color(0xFF06251D)         // 9.1:1 AAA on #1AD9A8
-val DarkSecondaryContainer = Color(0xFF1D3C38)  // Deep Teal Wash - FOUND and ANSWERED badges
-val DarkOnSecondaryContainer = Color(0xFF7CF2D2) // 9.0:1 AAA on #1D3C38
-val DarkTertiary = Color(0xFFF5B841)            // Vibrant PENDING Amber (6.94:1+ on cards)
-val DarkOnTertiary = Color(0xFF261700)
-val DarkTertiaryContainer = Color(0xFF423622)   // Deep Amber Wash - PENDING badges and disclaimer banners
-val DarkOnTertiaryContainer = Color(0xFFFDE09B) // 9.6:1 AAA on #423622
-val DarkBackground = Color(0xFF222431)          // 60% Velvety Matte Charcoal-Indigo canvas
-val DarkSurface = Color(0xFF313443)             // Matte Elevated Slate - cards, inputs, bottom nav
-val DarkTextPrimary = Color(0xFFF2F4F8)         // Soft anti-halation off-white (13.97:1 on canvas)
-val DarkTextSecondary = Color(0xFFA6ACBE)       // Soft Slate metadata (6.79:1 on canvas)
-val DarkTextMuted = Color(0xFF7D849B)           // Placeholders and inactive nav tabs
-val DarkTonalUtilityPill = Color(0xFF6D7594)    // 30% Calm Matte Slate-Periwinkle utility/segmented pill (4.54:1)
-val DarkOnTonalUtilityPill = Color(0xFFFFFFFF)
-val DarkBorder = Color(0xFF41465C)              // Whisper-quiet matte hairline border
-val DarkOutlineVariant = Color(0xFF363A4C)      // Subtle row divider
-val DarkSurfaceVariant = Color(0xFF3D4155)      // Chips, icon boxes, photo placeholders
-val DarkSurfaceContainerLow = Color(0xFF282B3A) // Recessed tracks and empty OTP slots
-val DarkSurfaceContainerHigh = Color(0xFF383C4E) // Elevated sheets, dialogs, secondary icon buttons, RESOLVED
-val DarkError = Color(0xFFF67272)               // Vibrant Coral-Crimson (4.55:1+ on cards)
-val DarkOnError = Color(0xFF2B0608)
-val DarkErrorContainer = Color(0xFF43262D)      // Deep Rose Wash - LOST badge, error banner, destructive button
-val DarkOnErrorContainer = Color(0xFFFFB8B8)    // 8.7:1 AAA on #43262D
-val DarkScrim = Color(0xFF12131B)
+// Dark theme (01B · Neutral Matte Charcoal + Tonal Elevation + Primary Aqua #36D6C5)
+val DarkPrimary = Color(0xFF36D6C5)             // Primary Aqua CTA, links, focus rings, active nav
+val DarkOnPrimary = Color(0xFF06211F)           // Deep obsidian-teal ink (9.30:1 AAA on #36D6C5)
+val DarkPrimaryContainer = Color(0xFF16302E)    // Deep Aqua Wash - active nav pill and MATCHED badge
+val DarkOnPrimaryContainer = Color(0xFF8CEFE4)  // 10.41:1 AAA on #16302E
+val DarkSecondary = Color(0xFF5BD68E)           // Softened Found Emerald (8.62:1 on card)
+val DarkOnSecondary = Color(0xFF062613)
+val DarkSecondaryContainer = Color(0xFF18291F)  // Deep Found Wash - FOUND and ANSWERED badges
+val DarkOnSecondaryContainer = Color(0xFFA6EBC2) // 11.11:1 AAA on #18291F
+val DarkTertiary = Color(0xFFE9B957)            // Softened Pending Amber (8.69:1 on card)
+val DarkOnTertiary = Color(0xFF281A00)
+val DarkTertiaryContainer = Color(0xFF2E2717)   // Deep Amber Wash - PENDING badges and disclaimers
+val DarkOnTertiaryContainer = Color(0xFFF3D99A) // 10.72:1 AAA on #2E2717
+val DarkBackground = Color(0xFF151718)          // Neutral matte charcoal canvas
+val DarkSurface = Color(0xFF202325)             // Default container - cards, list rows
+val DarkTextPrimary = Color(0xFFE8EAEB)         // Soft pearl off-white (14.90:1 on canvas)
+val DarkTextSecondary = Color(0xFFA0A6AB)       // Secondary metadata (7.31:1 on canvas)
+val DarkTextMuted = Color(0xFF71787E)           // Placeholders and inactive nav tabs
+val DarkTonalUtilityPill = Color(0xFF272A2D)    // Calm neutral tonal utility surface
+val DarkOnTonalUtilityPill = Color(0xFFE8EAEB)
+val DarkBorder = Color(0xFF33373A)              // Hairline border (inputs and outlined buttons only)
+val DarkOutlineVariant = Color(0xFF25282A)      // Subtle list divider
+val DarkSurfaceVariant = Color(0xFF272A2D)      // Chips, icon boxes, photo placeholders
+val DarkSurfaceContainerLow = Color(0xFF1B1D1F) // Bottom navigation and recessed bars
+val DarkSurfaceContainerHigh = Color(0xFF272A2D) // Inputs, chips, bottom sheets
+val DarkSurfaceContainerHighest = Color(0xFF2F3336) // Dialogs, menus, pressed states, selected chips
+val DarkError = Color(0xFFF07A7A)               // Softened Lost Coral (5.85:1 on card)
+val DarkOnError = Color(0xFF2C0709)
+val DarkErrorContainer = Color(0xFF33201F)      // Deep Rose Wash - LOST badge, error banner
+val DarkOnErrorContainer = Color(0xFFF9B9B6)    // 9.25:1 AAA on #33201F
+val DarkScrim = Color(0xFF000000)
 
-// Dark feature surfaces (Option 1 — Sleek Dark-Tinted + Vibrant Icons)
-val DarkHeroCardContainer = Color(0xFF2A3352)   // AI Match Banner vibrant-tinted matte card
-val DarkHeroCardBorder = Color(0xFF475A94)
-val DarkHeroRingTrack = Color(0xFF202945)
-val DarkHeroSubtext = Color(0xFFBED4FF)
-val DarkLostQuickCard = Color(0xFF3D252C)       // Sleek dark-tinted Lost card + vibrant #F67272 icon
-val DarkLostQuickBorder = Color(0xFF633540)
-val DarkLostQuickIconBg = Color(0xFF522E38)
-val DarkOnLostQuickCard = Color(0xFFF2F4F8)
-val DarkFoundQuickCard = Color(0xFF1E3A36)      // Sleek dark-tinted Found card + vibrant #1AD9A8 icon
-val DarkFoundQuickBorder = Color(0xFF2D5E57)
-val DarkFoundQuickIconBg = Color(0xFF274F49)
-val DarkOnFoundQuickCard = Color(0xFFF2F4F8)
+// Dark feature surfaces (Neutral Matte Cards + Colored Icon Discs + Subtle Aqua Edge Glow)
+val DarkHeroCardContainer = Color(0xFF202325)
+val DarkHeroCardBorder = Color(0x4036D6C5)
+val DarkHeroRingTrack = Color(0xFF2F3336)
+val DarkHeroSubtext = Color(0xFFA0A6AB)
+val DarkLostQuickCard = Color(0xFF202325)
+val DarkLostQuickBorder = Color(0xFF202325)
+val DarkLostQuickIconBg = Color(0xFF3A2422)
+val DarkOnLostQuickCard = Color(0xFFE8EAEB)
+val DarkFoundQuickCard = Color(0xFF202325)
+val DarkFoundQuickBorder = Color(0xFF202325)
+val DarkFoundQuickIconBg = Color(0xFF1C3226)
+val DarkOnFoundQuickCard = Color(0xFFE8EAEB)

@@ -3,10 +3,12 @@ package com.belongi.mobile.feature.auth.data.repository
 import android.os.Build
 import com.belongi.mobile.core.network.ErrorResponseDto
 import com.belongi.mobile.core.session.SessionManager
+import com.belongi.mobile.core.session.SessionState
 import com.belongi.mobile.feature.auth.data.local.EmailPreferences
 import com.belongi.mobile.feature.auth.data.remote.AuthApiService
 import com.belongi.mobile.feature.auth.data.remote.dto.LoginRequestDto
 import com.belongi.mobile.feature.auth.data.remote.dto.RegisterRequestDto
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.domain.model.AuthUser
 import com.belongi.mobile.feature.auth.domain.model.LoginFailure
 import com.belongi.mobile.feature.auth.domain.model.RegisterFailure
@@ -14,6 +16,8 @@ import com.belongi.mobile.feature.auth.domain.repository.AuthRepository
 import com.belongi.mobile.feature.auth.domain.repository.LoginDomainException
 import com.belongi.mobile.feature.auth.domain.repository.RegisterDomainException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
@@ -30,6 +34,15 @@ class AuthRepositoryImpl @Inject constructor(
     private val json: Json,
     @Named("is_api_configured") private val isApiConfigured: Boolean
 ) : AuthRepository {
+
+    override fun observeSessionStatus(): Flow<AuthSessionStatus> =
+        sessionManager.sessionState.map { state ->
+            when (state) {
+                SessionState.Loading -> AuthSessionStatus.Loading
+                SessionState.Unauthenticated -> AuthSessionStatus.Unauthenticated
+                is SessionState.Authenticated -> AuthSessionStatus.Authenticated(state.user)
+            }
+        }
 
     override suspend fun getRememberedEmail(): String =
         emailPreferences.getRememberedEmail()
@@ -84,7 +97,8 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(LoginDomainException(mapHttpException(http)))
         } catch (_: SerializationException) {
             Result.failure(LoginDomainException(LoginFailure.SERVER))
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            android.util.Log.e("AUTH_API", "Network error", e)
             Result.failure(LoginDomainException(LoginFailure.NETWORK))
         } catch (_: Exception) {
             Result.failure(LoginDomainException(LoginFailure.SERVER))
@@ -95,7 +109,8 @@ class AuthRepositoryImpl @Inject constructor(
         fullName: String,
         email: String,
         password: String,
-        confirmPassword: String
+        confirmPassword: String,
+        phoneNumber: String?
     ): Result<Unit> {
         if (!isApiConfigured) {
             return Result.failure(RegisterDomainException(RegisterFailure.CONFIGURATION))
@@ -107,7 +122,8 @@ class AuthRepositoryImpl @Inject constructor(
                     fullName = fullName,
                     email = email,
                     password = password,
-                    confirmationPassword = confirmPassword
+                    confirmationPassword = confirmPassword,
+                    phoneNumber = phoneNumber?.trim()?.ifBlank { null }
                 )
             )
 
@@ -127,7 +143,8 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(RegisterDomainException(failure))
         } catch (_: SerializationException) {
             Result.failure(RegisterDomainException(RegisterFailure.SERVER))
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            android.util.Log.e("AUTH_API", "Register network error", e)
             Result.failure(RegisterDomainException(RegisterFailure.NETWORK))
         } catch (_: Exception) {
             Result.failure(RegisterDomainException(RegisterFailure.SERVER))

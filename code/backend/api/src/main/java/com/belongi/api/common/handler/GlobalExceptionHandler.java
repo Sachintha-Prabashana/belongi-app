@@ -3,6 +3,7 @@ package com.belongi.api.common.handler;
 import com.belongi.api.common.exception.BadRequestException;
 import com.belongi.api.common.exception.ConflictException;
 import com.belongi.api.common.exception.ForbiddenException;
+import com.belongi.api.common.exception.MediaStorageException;
 import com.belongi.api.common.exception.ResourceNotFoundException;
 import com.belongi.api.common.exception.UnauthorizedException;
 import com.belongi.api.common.response.ErrorResponse;
@@ -12,6 +13,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -82,6 +85,33 @@ public class GlobalExceptionHandler {
 
         return buildErrorResponse(
                 new BadRequestException(message.isBlank() ? "Validation failed" : message),
+                HttpStatus.BAD_REQUEST
+        );
+    }
+
+    @ExceptionHandler(MediaStorageException.class)
+    public ResponseEntity<ErrorResponse> handleMediaStorageException(
+            MediaStorageException exception) {
+
+        return buildErrorResponse(exception, HttpStatus.BAD_GATEWAY);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(
+            MaxUploadSizeExceededException exception) {
+
+        return buildErrorResponse(
+                new BadRequestException("Uploaded file exceeds the maximum allowed size of 5 MB"),
+                HttpStatus.CONTENT_TOO_LARGE
+        );
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleMultipartException(
+            MultipartException exception) {
+
+        return buildErrorResponse(
+                new BadRequestException("Invalid multipart file upload request"),
                 HttpStatus.BAD_REQUEST
         );
     }

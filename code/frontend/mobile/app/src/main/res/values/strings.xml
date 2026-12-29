@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Belongi</string>
+    <string name="app_name_prefix">Belo</string>
+    <string name="app_name_accent">ngi</string>
 
     <!-- Shared component accessibility & labels -->
     <string name="cd_belongi_logo">Belongi logo</string>
@@ -52,6 +54,8 @@
     <string name="register_password_hint">At least 8 characters with a number</string>
     <string name="register_confirm_password_label">Confirm password</string>
     <string name="register_confirm_password_placeholder">Re-enter your password</string>
+    <string name="register_phone_label">Phone number (optional)</string>
+    <string name="register_phone_placeholder">+94 77 123 4567</string>
     <string name="register_accept_terms">I agree to the Terms &amp; Privacy Policy</string>
     <string name="register_submit_button">Create account</string>
     <string name="register_already_have_account">Already have an account?</string>
@@ -64,6 +68,7 @@
     <string name="register_error_password_missing_number">Password must include at least one number</string>
     <string name="register_error_confirm_password_required">Please confirm your password</string>
     <string name="register_error_passwords_mismatch">Passwords do not match</string>
+    <string name="register_error_phone_too_long">Phone number must not exceed 20 characters</string>
     <string name="register_error_terms_required">Please agree to the Terms &amp; Privacy Policy to continue</string>
 
     <!-- Register API error messages -->
@@ -78,4 +83,173 @@
     <string name="register_placeholder_message">Registration screen will be implemented next.</string>
     <string name="forgot_password_screen_title">Forgot password</string>
     <string name="forgot_password_placeholder_message">Forgot password flow will be implemented next.</string>
+
+    <!-- Admin Shell: Top Bar, Bottom Tabs & Sidebar Drawer -->
+    <string name="admin_badge_label">ADMIN</string>
+    <string name="admin_default_name">Belongi Admin</string>
+    <string name="admin_default_email">admin@belongi.com</string>
+    <string name="cd_admin_open_drawer">Open navigation menu</string>
+    <string name="cd_admin_notifications">Notifications</string>
+
+    <string name="admin_tab_overview">Overview</string>
+    <string name="admin_tab_categories">Categories</string>
+    <string name="admin_tab_items">Items</string>
+    <string name="admin_tab_claims">Claims</string>
+
+    <string name="admin_drawer_group_operations">OPERATIONS</string>
+    <string name="admin_drawer_group_community">COMMUNITY &amp; SYSTEM</string>
+    <string name="admin_drawer_group_workspace">WORKSPACE</string>
+    <string name="admin_drawer_users">Users &amp; Accounts</string>
+    <string name="admin_drawer_broadcast">Send Broadcast</string>
+    <string name="admin_drawer_moderation_log">Moderation Log</string>
+    <string name="admin_drawer_switch_user_view">Switch to User View</string>
+    <string name="admin_drawer_settings">Admin Settings</string>
+    <string name="home_return_to_admin">Back to Admin Console</string>
+
+    <string name="admin_overview_top_title">Console</string>
+    <string name="admin_overview_top_subtitle">Live platform overview</string>
+    <string name="admin_categories_top_title">Categories</string>
+    <string name="admin_categories_top_subtitle">Category hierarchy &amp; status</string>
+    <string name="admin_items_top_title">Items</string>
+    <string name="admin_items_top_subtitle">Lost &amp; found moderation</string>
+    <string name="admin_claims_top_title">Claims</string>
+    <string name="admin_claims_top_subtitle">Ownership claim arbitration</string>
+    <string name="admin_users_top_title">Users</string>
+    <string name="admin_users_top_subtitle">Registered accounts &amp; roles</string>
+    <string name="admin_section_coming_next_subtitle">Admin management module</string>
+    <string name="admin_tab_placeholder_message">This admin module screen is ready to be connected.</string>
+
+    <!-- Admin Overview (Read-Only Demo Snapshot) -->
+    <string name="admin_kpi_open_items_label">Open items</string>
+    <string name="admin_kpi_open_items_delta">+12 reported today</string>
+    <string name="admin_kpi_recovery_label">Recovery rate</string>
+    <string name="admin_kpi_recovery_delta">312 items returned</string>
+    <string name="admin_kpi_claims_label">Pending claims</string>
+    <string name="admin_kpi_claims_delta">2 need arbitration</string>
+    <string name="admin_kpi_categories_label">Categories</string>
+    <string name="admin_kpi_categories_delta">10 active · 2 inactive</string>
+
+    <string name="admin_chart_title">7-day reports vs recoveries</string>
+    <string name="admin_chart_period">This week</string>
+    <string name="admin_day_mon">M</string>
+    <string name="admin_day_tue">T</string>
+    <string name="admin_day_wed">W</string>
+    <string name="admin_day_thu">T</string>
+    <string name="admin_day_fri">F</string>
+    <string name="admin_day_sat">S</string>
+    <string name="admin_day_sun">S</string>
+
+    <string name="admin_queue_section_title">Needs your attention</string>
+    <string name="admin_queue_item_1_title">Claim #CL-1042 · Black wallet</string>
+    <string name="admin_queue_item_1_meta">Disputed proof · 94% AI match</string>
+    <string name="admin_queue_item_2_title">Post #IT-889 · iPhone 15 Pro</string>
+    <string name="admin_queue_item_2_meta">Flagged 3x as spam · Colombo 03</string>
+    <string name="admin_badge_review">REVIEW</string>
+    <string name="admin_badge_flagged">FLAGGED</string>
+
+    <!-- Admin Category Management (Phase 2) -->
+    <string name="cd_admin_refresh_categories">Refresh categories</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_close_sheet">Close</string>
+    <string name="cd_expand_category">Expand subcategories</string>
+    <string name="cd_collapse_category">Collapse subcategories</string>
+
+    <string name="admin_category_search_placeholder">Search categories or descriptions…</string>
+    <string name="admin_category_filter_all">All (%1$d)</string>
+    <string name="admin_category_filter_active">Active (%1$d)</string>
+    <string name="admin_category_filter_inactive">Inactive (%1$d)</string>
+    <string name="admin_category_filter_root">Root only</string>
+    <string name="admin_category_swipe_hint">Swipe any card left to reveal Edit &amp; Delete</string>
+
+    <string name="admin_category_badge_active">ACTIVE</string>
+    <string name="admin_category_badge_inactive">INACTIVE</string>
+    <string name="admin_category_root_meta">Top-level · %1$d subcategories</string>
+    <string name="admin_category_root_single_meta">Top-level · %1$d subcategory</string>
+    <string name="admin_category_root_empty_meta">Top-level category</string>
+    <string name="admin_category_action_edit">Edit</string>
+    <string name="admin_category_action_delete">Delete</string>
+    <string name="admin_category_fab_add">Add category</string>
+    <string name="admin_category_retry">Retry</string>
+    <string name="admin_category_load_more_error">Couldn\'t load more categories.</string>
+    <string name="admin_category_load_more_retry">Load more</string>
+    <string name="admin_category_empty_title">No categories found</string>
+    <string name="admin_category_empty_subtitle">Try changing your search or filter, or add a new category.</string>
+
+    <!-- Add / Edit Category Bottom Sheet -->
+    <string name="admin_category_sheet_add_title">Add new category</string>
+    <string name="admin_category_sheet_edit_title">Edit category</string>
+    <string name="admin_category_field_name_label">Category name</string>
+    <string name="admin_category_field_name_placeholder">e.g. Smartwatches &amp; Bands</string>
+    <string name="admin_category_field_name_helper">Unique name · max 100 characters</string>
+    <string name="admin_category_field_description_label">Description</string>
+    <string name="admin_category_field_description_placeholder">Short description (optional)</string>
+    <string name="admin_category_field_parent_label">Parent category</string>
+    <string name="admin_category_field_parent_none">None — Top-level parent</string>
+    <string name="admin_category_field_parent_helper">Leave as None for a root category, or choose an active parent.</string>
+    <string name="admin_category_field_active_title">Active status</string>
+    <string name="admin_category_field_active_subtitle">Visible in user Report &amp; Explore flows</string>
+    <string name="admin_category_sheet_cancel">Cancel</string>
+    <string name="admin_category_sheet_save">Save category</string>
+
+    <!-- Delete Confirmation & 409 Safe-Delete Guard Dialog -->
+    <string name="admin_category_delete_title">Delete \'%1$s\'?</string>
+    <string name="admin_category_delete_body">This will permanently remove this category if no subcategories or reported items reference it.</string>
+    <string name="admin_category_delete_confirm">Delete</string>
+    <string name="admin_category_delete_blocked_title">Cannot delete \'%1$s\'</string>
+    <string name="admin_category_delete_blocked_body">This category has subcategories or reported items linked to it. Hard deletion is blocked to protect item history.</string>
+    <string name="admin_category_delete_blocked_tip">Deactivate subcategories first, then set this category to Inactive.</string>
+    <string name="admin_category_delete_close">Close</string>
+    <string name="admin_category_deactivate_instead">Deactivate instead</string>
+
+    <!-- Category Validation & Error Messages -->
+    <string name="admin_category_error_name_required">Category name is required</string>
+    <string name="admin_category_error_name_too_long">Category name must not exceed 100 characters</string>
+    <string name="admin_category_error_description_too_long">Description must not exceed 1000 characters</string>
+    <string name="admin_category_error_duplicate_name">A category with this name already exists</string>
+    <string name="admin_category_error_has_active_children">Deactivate active subcategories before deactivating this category.</string>
+    <string name="admin_category_error_inactive_parent">Cannot assign or activate under an inactive parent category.</string>
+    <string name="admin_category_error_circular_hierarchy">A category cannot be its own parent or descendant.</string>
+    <string name="admin_category_error_invalid_input">Please check the category details and try again.</string>
+    <string name="admin_category_error_unauthorized">Your session expired. Please sign in again.</string>
+    <string name="admin_category_error_forbidden">Only administrators can manage categories.</string>
+    <string name="admin_category_error_not_found">This category no longer exists. Refreshing list.</string>
+
+    <!-- Category Success Banners -->
+    <string name="admin_category_success_created">Category created successfully.</string>
+    <string name="admin_category_success_updated">Category updated successfully.</string>
+    <string name="admin_category_success_deactivated">Category deactivated successfully.</string>
+    <string name="admin_category_success_activated">Category activated successfully.</string>
+    <string name="admin_category_success_deleted">Category deleted successfully.</string>
+
+    <!-- Client Workspace Shell: Bottom Tabs & Report Type Sheet -->
+    <string name="user_tab_home">Home</string>
+    <string name="user_tab_search">Search</string>
+    <string name="user_tab_chat">Chat</string>
+    <string name="user_tab_profile">Profile</string>
+    <string name="cd_user_report_fab">Report lost or found item</string>
+    <string name="cd_user_notifications">Notifications</string>
+
+    <string name="user_home_greeting">Hi, %1$s</string>
+    <string name="user_home_greeting_default">Hi there</string>
+    <string name="user_home_subtitle">Report lost items or browse nearby found reports</string>
+    <string name="user_quick_lost_title">I lost something</string>
+    <string name="user_quick_lost_subtitle">Report a lost item</string>
+    <string name="user_quick_found_title">I found something</string>
+    <string name="user_quick_found_subtitle">Help it get home</string>
+
+    <string name="user_report_sheet_title">What would you like to report?</string>
+    <string name="user_report_sheet_subtitle">Your photos and details help Belongi find a match faster.</string>
+    <string name="user_report_lost_option_sub">Report an item you\'re missing</string>
+    <string name="user_report_found_option_sub">Post an item you picked up</string>
+    <string name="user_report_sheet_cancel">Cancel</string>
+    <string name="user_report_coming_next_banner">Item reporting form connects in the next step.</string>
+
+    <string name="user_explore_top_title">Explore</string>
+    <string name="user_explore_top_subtitle">Browse lost &amp; found items by category</string>
+    <string name="user_chat_top_title">Messages</string>
+    <string name="user_chat_top_subtitle">Coordinate safe item handovers</string>
+    <string name="user_profile_top_title">Profile</string>
+    <string name="user_profile_top_subtitle">Your Belongi account</string>
+    <string name="user_profile_verified_badge">MEMBER</string>
+    <string name="user_tab_placeholder_message">This section will connect to live item data in Phase 3.</string>
 </resources>

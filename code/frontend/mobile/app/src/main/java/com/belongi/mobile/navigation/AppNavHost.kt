@@ -3,10 +3,7 @@ package com.belongi.mobile.navigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -19,49 +16,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.belongi.mobile.R
-import com.belongi.mobile.core.session.SessionManager
-import com.belongi.mobile.core.session.SessionState
-import com.belongi.mobile.feature.auth.domain.repository.AuthRepository
+import com.belongi.mobile.feature.admin.presentation.shell.AdminShellRoute
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
 import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
+import com.belongi.mobile.feature.user.presentation.shell.UserShellRoute
 import com.belongi.mobile.ui.components.AppBrandMark
-import com.belongi.mobile.ui.components.AppButton
-import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppTopBar
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-
-@HiltViewModel
-class AppSessionViewModel @Inject constructor(
-    sessionManager: SessionManager,
-    private val authRepository: AuthRepository
-) : ViewModel() {
-    val sessionState = sessionManager.sessionState
-
-    fun signOut() {
-        viewModelScope.launch {
-            authRepository.logout()
-        }
-    }
-}
 
 @Composable
 fun AppNavHost(
     modifier: Modifier = Modifier,
     sessionViewModel: AppSessionViewModel = hiltViewModel()
 ) {
-    val sessionState by sessionViewModel.sessionState.collectAsStateWithLifecycle()
+    val sessionStatus by sessionViewModel.sessionStatus.collectAsStateWithLifecycle()
 
-    if (sessionState is SessionState.Loading) {
+    if (sessionStatus is AuthSessionStatus.Loading) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
             Box(
                 modifier = Modifier
@@ -82,10 +58,11 @@ fun AppNavHost(
     }
 
     val navController = rememberNavController()
-    val startDestination: Any = if (sessionState is SessionState.Authenticated) {
-        HomeDest
-    } else {
-        LoginDest()
+    val currentUser = (sessionStatus as? AuthSessionStatus.Authenticated)?.user
+    val startDestination: Any = when {
+        currentUser == null -> LoginDest()
+        currentUser.isAdmin -> AdminDest
+        else -> HomeDest
     }
 
     NavHost(
@@ -99,7 +76,10 @@ fun AppNavHost(
                 prefillEmail = route.prefillEmail,
                 showRegisteredBanner = route.showRegisteredBanner,
                 onLoginSuccess = {
-                    navController.navigate(HomeDest) {
+                    val loggedInUser =
+                        (sessionViewModel.sessionStatus.value as? AuthSessionStatus.Authenticated)?.user
+                    val target: Any = if (loggedInUser?.isAdmin == true) AdminDest else HomeDest
+                    navController.navigate(target) {
                         popUpTo<LoginDest> { inclusive = true }
                         launchSingleTop = true
                     }
@@ -126,51 +106,29 @@ fun AppNavHost(
             )
         }
 
-        composable<HomeDest> {
-            val user = (sessionState as? SessionState.Authenticated)?.user
-            Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    AppBrandMark(size = 56.dp)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = if (user != null) {
-                            stringResource(R.string.home_welcome_user, user.fullName)
-                        } else {
-                            stringResource(R.string.home_dashboard_title)
-                        },
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    if (user != null) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = user.email,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+        composable<AdminDest> {
+            AdminShellRoute(
+                onSwitchToUserView = { navController.navigate(HomeDest) },
+                onSignedOut = {
+                    navController.navigate(LoginDest()) {
+                        popUpTo<AdminDest> { inclusive = true }
+                        launchSingleTop = true
                     }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    AppButton(
-                        text = stringResource(R.string.home_sign_out),
-                        onClick = {
-                            sessionViewModel.signOut()
-                            navController.navigate(LoginDest()) {
-                                popUpTo(HomeDest) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        variant = AppButtonVariant.DESTRUCTIVE
-                    )
                 }
-            }
+            )
+        }
+
+        composable<HomeDest> {
+            UserShellRoute(
+                canReturnToAdmin = navController.previousBackStackEntry != null,
+                onReturnToAdminClick = { navController.popBackStack() },
+                onSignedOut = {
+                    navController.navigate(LoginDest()) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable<ForgotPasswordDest> {
