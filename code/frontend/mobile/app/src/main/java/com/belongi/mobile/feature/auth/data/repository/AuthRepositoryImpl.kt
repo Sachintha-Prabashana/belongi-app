@@ -97,7 +97,8 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(LoginDomainException(mapHttpException(http)))
         } catch (_: SerializationException) {
             Result.failure(LoginDomainException(LoginFailure.SERVER))
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            android.util.Log.e("AUTH_API", "Network error", e)
             Result.failure(LoginDomainException(LoginFailure.NETWORK))
         } catch (_: Exception) {
             Result.failure(LoginDomainException(LoginFailure.SERVER))
@@ -142,7 +143,8 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(RegisterDomainException(failure))
         } catch (_: SerializationException) {
             Result.failure(RegisterDomainException(RegisterFailure.SERVER))
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            android.util.Log.e("AUTH_API", "Register network error", e)
             Result.failure(RegisterDomainException(RegisterFailure.NETWORK))
         } catch (_: Exception) {
             Result.failure(RegisterDomainException(RegisterFailure.SERVER))

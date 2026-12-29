@@ -14,11 +14,14 @@ import com.belongi.mobile.feature.admin.category.domain.repository.CategoryDomai
 import com.belongi.mobile.feature.admin.category.domain.usecase.CreateCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.DeleteCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.GetAdminCategoriesUseCase
+import com.belongi.mobile.feature.admin.category.domain.usecase.GetEligibleParentCategoriesUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.ToggleCategoryStatusUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.UpdateCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.ValidateCategoryInputUseCase
 import com.belongi.mobile.ui.components.AppBannerVariant
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AdminCategoriesViewModel @Inject constructor(
     private val getAdminCategoriesUseCase: GetAdminCategoriesUseCase,
+    private val getEligibleParentCategoriesUseCase: GetEligibleParentCategoriesUseCase,
     private val validateCategoryInputUseCase: ValidateCategoryInputUseCase,
     private val createCategoryUseCase: CreateCategoryUseCase,
     private val updateCategoryUseCase: UpdateCategoryUseCase,
@@ -39,55 +43,79 @@ class AdminCategoriesViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AdminCategoriesUiState())
     val uiState: StateFlow<AdminCategoriesUiState> = _uiState.asStateFlow()
 
+    private var fetchJob: Job? = null
+    private var searchDebounceJob: Job? = null
+    private var cachedActiveCategories: List<AdminCategory> = emptyList()
+
     init {
         loadCategories(isRefresh = false)
     }
 
-    fun loadCategories(isRefresh: Boolean = true) {
-        viewModelScope.launch {
+    fun loadCategories(isRefresh: Boolean = true, scrollToTop: Boolean = false) {
+        fetchJob?.cancel()
+        searchDebounceJob?.cancel()
+
+        fetchJob = viewModelScope.launch {
+            val snapshot = _uiState.value
+            val (activeParam, rootOnlyParam) = snapshot.selectedFilter.toQueryParams()
+            val queryParam = snapshot.searchQuery.trim().takeIf { it.isNotEmpty() }
+
             _uiState.update { state ->
                 state.copy(
-                    isLoading = !isRefresh && state.allCategories.isEmpty(),
+                    isLoading = !isRefresh && state.visibleNodes.isEmpty(),
                     isRefreshing = isRefresh,
-                    loadErrorRes = if (state.allCategories.isEmpty()) null else state.loadErrorRes,
+                    isLoadingMore = false,
+                    loadErrorRes = if (state.visibleNodes.isEmpty()) null else state.loadErrorRes,
+                    loadMoreErrorRes = null,
                     revealedCategoryId = null
                 )
             }
 
-            getAdminCategoriesUseCase(active = null).fold(
-                onSuccess = { categories ->
-                    val sorted = categories.sortedBy { it.name.lowercase() }
+            getAdminCategoriesUseCase(
+                page = 0,
+                size = PAGE_SIZE,
+                active = activeParam,
+                rootOnly = rootOnlyParam,
+                query = queryParam
+            ).fold(
+                onSuccess = { pageData ->
+                    val autoExpanded = if (queryParam != null) {
+                        pageData.nodes
+                            .filter { it.subcategories.isNotEmpty() }
+                            .map { it.category.id }
+                            .toSet() + _uiState.value.expandedRootIds
+                    } else {
+                        _uiState.value.expandedRootIds
+                    }
+
                     _uiState.update { state ->
-                        val activeCount = sorted.count { it.isActive }
-                        val inactiveCount = sorted.size - activeCount
-                        val (nodes, autoExpanded) = buildVisibleNodes(
-                            all = sorted,
-                            filter = state.selectedFilter,
-                            query = state.searchQuery,
-                            expandedRootIds = state.expandedRootIds
-                        )
                         state.copy(
                             isLoading = false,
                             isRefreshing = false,
-                            allCategories = sorted,
-                            visibleNodes = nodes,
+                            isLoadingMore = false,
+                            visibleNodes = pageData.nodes,
+                            currentPage = pageData.page,
+                            hasNextPage = pageData.hasNext,
                             expandedRootIds = autoExpanded,
-                            totalCount = sorted.size,
-                            activeCount = activeCount,
-                            inactiveCount = inactiveCount,
-                            loadErrorRes = null
+                            totalCount = pageData.totalCategoriesCount,
+                            activeCount = pageData.activeCategoriesCount,
+                            inactiveCount = pageData.inactiveCategoriesCount,
+                            loadErrorRes = null,
+                            loadMoreErrorRes = null,
+                            scrollToTopSignal = if (scrollToTop) state.scrollToTopSignal + 1 else state.scrollToTopSignal
                         )
                     }
                 },
                 onFailure = { error ->
                     val failure = error.toCategoryFailure()
+                    val messageRes = failure.toStringRes()
                     _uiState.update { state ->
-                        val messageRes = failure.toStringRes()
                         state.copy(
                             isLoading = false,
                             isRefreshing = false,
-                            loadErrorRes = if (state.allCategories.isEmpty()) messageRes else null,
-                            banner = if (state.allCategories.isNotEmpty()) {
+                            isLoadingMore = false,
+                            loadErrorRes = if (state.visibleNodes.isEmpty()) messageRes else null,
+                            banner = if (state.visibleNodes.isNotEmpty()) {
                                 CategoryBannerMessage(messageRes, AppBannerVariant.ERROR)
                             } else {
                                 state.banner
@@ -99,38 +127,94 @@ class AdminCategoriesViewModel @Inject constructor(
         }
     }
 
-    fun onSearchQueryChanged(query: String) {
-        _uiState.update { state ->
-            val (nodes, expanded) = buildVisibleNodes(
-                all = state.allCategories,
-                filter = state.selectedFilter,
-                query = query,
-                expandedRootIds = state.expandedRootIds
-            )
-            state.copy(
-                searchQuery = query,
-                visibleNodes = nodes,
-                expandedRootIds = expanded,
-                revealedCategoryId = null
+    fun loadNextPage() {
+        val snapshot = _uiState.value
+        if (snapshot.isLoading || snapshot.isRefreshing || snapshot.isLoadingMore || !snapshot.hasNextPage) {
+            return
+        }
+
+        val nextPage = snapshot.currentPage + 1
+        val (activeParam, rootOnlyParam) = snapshot.selectedFilter.toQueryParams()
+        val queryParam = snapshot.searchQuery.trim().takeIf { it.isNotEmpty() }
+
+        fetchJob = viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isLoadingMore = true,
+                    loadMoreErrorRes = null
+                )
+            }
+
+            getAdminCategoriesUseCase(
+                page = nextPage,
+                size = PAGE_SIZE,
+                active = activeParam,
+                rootOnly = rootOnlyParam,
+                query = queryParam
+            ).fold(
+                onSuccess = { pageData ->
+                    _uiState.update { state ->
+                        val existingIds = state.visibleNodes.mapTo(mutableSetOf()) { it.category.id }
+                        val appended = pageData.nodes.filter { it.category.id !in existingIds }
+                        val autoExpanded = if (queryParam != null) {
+                            appended
+                                .filter { it.subcategories.isNotEmpty() }
+                                .map { it.category.id }
+                                .toSet() + state.expandedRootIds
+                        } else {
+                            state.expandedRootIds
+                        }
+
+                        state.copy(
+                            isLoadingMore = false,
+                            visibleNodes = state.visibleNodes + appended,
+                            currentPage = pageData.page,
+                            hasNextPage = pageData.hasNext,
+                            expandedRootIds = autoExpanded,
+                            totalCount = pageData.totalCategoriesCount,
+                            activeCount = pageData.activeCategoriesCount,
+                            inactiveCount = pageData.inactiveCategoriesCount,
+                            loadMoreErrorRes = null
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isLoadingMore = false,
+                            loadMoreErrorRes = error.toCategoryFailure().toStringRes()
+                        )
+                    }
+                }
             )
         }
     }
 
-    fun onFilterSelected(filter: CategoryFilter) {
+    fun onSearchQueryChanged(query: String) {
         _uiState.update { state ->
-            val (nodes, expanded) = buildVisibleNodes(
-                all = state.allCategories,
-                filter = filter,
-                query = state.searchQuery,
-                expandedRootIds = state.expandedRootIds
-            )
             state.copy(
-                selectedFilter = filter,
-                visibleNodes = nodes,
-                expandedRootIds = expanded,
-                revealedCategoryId = null
+                searchQuery = query,
+                revealedCategoryId = null,
+                loadMoreErrorRes = null
             )
         }
+        searchDebounceJob?.cancel()
+        searchDebounceJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS)
+            loadCategories(isRefresh = true, scrollToTop = true)
+        }
+    }
+
+    fun onFilterSelected(filter: CategoryFilter) {
+        if (_uiState.value.selectedFilter == filter) return
+        _uiState.update { state ->
+            state.copy(
+                selectedFilter = filter,
+                revealedCategoryId = null,
+                loadMoreErrorRes = null
+            )
+        }
+        loadCategories(isRefresh = true, scrollToTop = true)
     }
 
     fun onToggleExpand(rootId: Long) {
@@ -140,13 +224,7 @@ class AdminCategoriesViewModel @Inject constructor(
             } else {
                 state.expandedRootIds + rootId
             }
-            val (nodes, _) = buildVisibleNodes(
-                all = state.allCategories,
-                filter = state.selectedFilter,
-                query = state.searchQuery,
-                expandedRootIds = nextExpanded
-            )
-            state.copy(expandedRootIds = nextExpanded, visibleNodes = nodes)
+            state.copy(expandedRootIds = nextExpanded)
         }
     }
 
@@ -173,10 +251,14 @@ class AdminCategoriesViewModel @Inject constructor(
                 revealedCategoryId = null,
                 banner = null,
                 formSheet = CategoryFormSheetState(
-                    availableParents = eligibleParents(state.allCategories, excludeCategoryId = null)
+                    availableParents = eligibleParents(
+                        source = cachedActiveCategories.ifEmpty { flattenLoadedActive(state.visibleNodes) },
+                        excludeCategoryId = null
+                    )
                 )
             )
         }
+        refreshEligibleParents(excludeCategoryId = null)
     }
 
     fun onOpenEditSheet(category: AdminCategory) {
@@ -190,9 +272,30 @@ class AdminCategoriesViewModel @Inject constructor(
                     description = category.description.orEmpty(),
                     parentId = category.parentId,
                     isActive = category.isActive,
-                    availableParents = eligibleParents(state.allCategories, excludeCategoryId = category.id)
+                    availableParents = eligibleParents(
+                        source = cachedActiveCategories.ifEmpty { flattenLoadedActive(state.visibleNodes) },
+                        excludeCategoryId = category.id
+                    )
                 )
             )
+        }
+        refreshEligibleParents(excludeCategoryId = category.id)
+    }
+
+    private fun refreshEligibleParents(excludeCategoryId: Long?) {
+        viewModelScope.launch {
+            getEligibleParentCategoriesUseCase().onSuccess { activeList ->
+                cachedActiveCategories = activeList
+                _uiState.update { state ->
+                    val sheet = state.formSheet ?: return@update state
+                    if (sheet.editingCategoryId != excludeCategoryId) return@update state
+                    state.copy(
+                        formSheet = sheet.copy(
+                            availableParents = eligibleParents(activeList, excludeCategoryId)
+                        )
+                    )
+                }
+            }
         }
     }
 
@@ -272,13 +375,14 @@ class AdminCategoriesViewModel @Inject constructor(
                     } else {
                         R.string.admin_category_success_updated
                     }
+                    cachedActiveCategories = emptyList()
                     _uiState.update { state ->
                         state.copy(
                             formSheet = null,
                             banner = CategoryBannerMessage(successMsg, AppBannerVariant.SUCCESS)
                         )
                     }
-                    loadCategories(isRefresh = true)
+                    loadCategories(isRefresh = true, scrollToTop = true)
                 },
                 onFailure = { error ->
                     val failure = error.toCategoryFailure()
@@ -334,6 +438,7 @@ class AdminCategoriesViewModel @Inject constructor(
 
             deleteCategoryUseCase(dialog.category.id).fold(
                 onSuccess = {
+                    cachedActiveCategories = emptyList()
                     _uiState.update { state ->
                         state.copy(
                             deleteDialog = null,
@@ -383,6 +488,7 @@ class AdminCategoriesViewModel @Inject constructor(
 
             toggleCategoryStatusUseCase(dialog.category.id, isActive = false).fold(
                 onSuccess = {
+                    cachedActiveCategories = emptyList()
                     _uiState.update { state ->
                         state.copy(
                             deleteDialog = null,
@@ -408,71 +514,25 @@ class AdminCategoriesViewModel @Inject constructor(
         }
     }
 
-    // --- Pure Hierarchy & Filtering Helpers ---
+    // --- Pure Helpers ---
 
-    private fun buildVisibleNodes(
-        all: List<AdminCategory>,
-        filter: CategoryFilter,
-        query: String,
-        expandedRootIds: Set<Long>
-    ): Pair<List<AdminCategoryNode>, Set<Long>> {
-        val normalizedQuery = query.trim().lowercase()
-        val childrenByParent = all
-            .filter { it.parentId != null }
-            .groupBy { it.parentId!! }
-            .mapValues { (_, list) -> list.sortedBy { it.name.lowercase() } }
-
-        val roots = all.filter { it.parentId == null }.sortedBy { it.name.lowercase() }
-        val resultNodes = mutableListOf<AdminCategoryNode>()
-        val nextExpanded = expandedRootIds.toMutableSet()
-
-        fun matchesFilter(category: AdminCategory): Boolean = when (filter) {
-            CategoryFilter.ALL -> true
-            CategoryFilter.ACTIVE -> category.isActive
-            CategoryFilter.INACTIVE -> !category.isActive
-            CategoryFilter.ROOT_ONLY -> category.isRoot
-        }
-
-        fun matchesQuery(category: AdminCategory): Boolean {
-            if (normalizedQuery.isEmpty()) return true
-            return category.name.contains(normalizedQuery, ignoreCase = true) ||
-                category.description.orEmpty().contains(normalizedQuery, ignoreCase = true)
-        }
-
-        for (root in roots) {
-            val allChildren = if (filter == CategoryFilter.ROOT_ONLY) {
-                emptyList()
-            } else {
-                childrenByParent[root.id].orEmpty()
-            }
-
-            val visibleChildren = allChildren.filter { matchesFilter(it) && matchesQuery(it) }
-            val rootMatches = matchesFilter(root) && matchesQuery(root)
-
-            if (rootMatches || visibleChildren.isNotEmpty()) {
-                if (normalizedQuery.isNotEmpty() && visibleChildren.isNotEmpty()) {
-                    nextExpanded.add(root.id)
-                }
-                resultNodes.add(
-                    AdminCategoryNode(
-                        category = root,
-                        subcategories = if (filter == CategoryFilter.ROOT_ONLY) {
-                            emptyList()
-                        } else if (rootMatches && normalizedQuery.isEmpty() && filter == CategoryFilter.ALL) {
-                            allChildren
-                        } else {
-                            visibleChildren
-                        }
-                    )
-                )
-            }
-        }
-
-        return resultNodes to nextExpanded
+    private fun CategoryFilter.toQueryParams(): Pair<Boolean?, Boolean> = when (this) {
+        CategoryFilter.ALL -> null to false
+        CategoryFilter.ACTIVE -> true to false
+        CategoryFilter.INACTIVE -> false to false
+        CategoryFilter.ROOT_ONLY -> null to true
     }
 
+    private fun flattenLoadedActive(nodes: List<AdminCategoryNode>): List<AdminCategory> =
+        buildList {
+            nodes.forEach { node ->
+                if (node.category.isActive) add(node.category)
+                node.subcategories.filter { it.isActive }.forEach(::add)
+            }
+        }
+
     private fun eligibleParents(
-        all: List<AdminCategory>,
+        source: List<AdminCategory>,
         excludeCategoryId: Long?
     ): List<AdminCategory> {
         val excludedIds = mutableSetOf<Long>()
@@ -482,14 +542,14 @@ class AdminCategoriesViewModel @Inject constructor(
             queue.add(excludeCategoryId)
             while (queue.isNotEmpty()) {
                 val current = queue.removeFirst()
-                all.filter { it.parentId == current }.forEach { child ->
+                source.filter { it.parentId == current }.forEach { child ->
                     if (excludedIds.add(child.id)) {
                         queue.add(child.id)
                     }
                 }
             }
         }
-        return all
+        return source
             .filter { it.isActive && it.id !in excludedIds }
             .sortedBy { it.name.lowercase() }
     }
@@ -522,5 +582,10 @@ class AdminCategoriesViewModel @Inject constructor(
         CategoryFailure.NETWORK -> R.string.login_error_network
         CategoryFailure.SERVER -> R.string.login_error_server
         CategoryFailure.CONFIGURATION -> R.string.login_error_configuration
+    }
+
+    companion object {
+        const val PAGE_SIZE = 10
+        const val SEARCH_DEBOUNCE_MS = 300L
     }
 }

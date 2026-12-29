@@ -2,12 +2,16 @@ package com.belongi.mobile
 
 import com.belongi.mobile.core.network.ApiResponseDto
 import com.belongi.mobile.feature.admin.category.data.remote.CategoryAdminApiService
+import com.belongi.mobile.feature.admin.category.data.remote.dto.AdminCategoryPageResponseDto
 import com.belongi.mobile.feature.admin.category.data.remote.dto.CategoryResponseDto
 import com.belongi.mobile.feature.admin.category.data.remote.dto.CreateCategoryRequestDto
+import com.belongi.mobile.feature.admin.category.data.remote.dto.PagedAdminCategoryNodesDto
 import com.belongi.mobile.feature.admin.category.data.remote.dto.UpdateCategoryRequestDto
 import com.belongi.mobile.feature.admin.category.data.remote.dto.UpdateCategoryStatusRequestDto
 import com.belongi.mobile.feature.admin.category.data.repository.AdminCategoryRepositoryImpl
 import com.belongi.mobile.feature.admin.category.domain.model.AdminCategory
+import com.belongi.mobile.feature.admin.category.domain.model.AdminCategoryNode
+import com.belongi.mobile.feature.admin.category.domain.model.AdminCategoryPage
 import com.belongi.mobile.feature.admin.category.domain.model.CategoryDescriptionError
 import com.belongi.mobile.feature.admin.category.domain.model.CategoryFailure
 import com.belongi.mobile.feature.admin.category.domain.model.CategoryFilter
@@ -17,6 +21,7 @@ import com.belongi.mobile.feature.admin.category.domain.repository.CategoryDomai
 import com.belongi.mobile.feature.admin.category.domain.usecase.CreateCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.DeleteCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.GetAdminCategoriesUseCase
+import com.belongi.mobile.feature.admin.category.domain.usecase.GetEligibleParentCategoriesUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.ToggleCategoryStatusUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.UpdateCategoryUseCase
 import com.belongi.mobile.feature.admin.category.domain.usecase.ValidateCategoryInputUseCase
@@ -24,6 +29,7 @@ import com.belongi.mobile.feature.admin.category.presentation.AdminCategoriesVie
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -92,63 +98,78 @@ class AdminCategoryTest {
         assertFailure(CategoryFailure.CIRCULAR_HIERARCHY, circularRepo.updateCategory(1L, "A", null, 2L, true))
 
         val forbiddenRepo = AdminCategoryRepositoryImpl(
-            apiService = fakeApi(listBlock = { throw httpError(403, """{"success":false,"data":{"message":"Forbidden"}}""") }),
+            apiService = fakeApi(pageBlock = { _, _, _, _, _ -> throw httpError(403, """{"success":false,"data":{"message":"Forbidden"}}""") }),
             json = json,
             isApiConfigured = true
         )
-        assertFailure(CategoryFailure.FORBIDDEN, forbiddenRepo.getAllCategories())
+        assertFailure(CategoryFailure.FORBIDDEN, forbiddenRepo.getAdminCategoriesPage(page = 0, size = 10))
 
         val offlineRepo = AdminCategoryRepositoryImpl(
-            apiService = fakeApi(listBlock = { throw IOException("No network") }),
+            apiService = fakeApi(pageBlock = { _, _, _, _, _ -> throw IOException("No network") }),
             json = json,
             isApiConfigured = true
         )
-        assertFailure(CategoryFailure.NETWORK, offlineRepo.getAllCategories())
+        assertFailure(CategoryFailure.NETWORK, offlineRepo.getAdminCategoriesPage(page = 0, size = 10))
     }
 
     @Test
-    fun `viewModel builds hierarchy, manages single-open swipe reveal, filters parents, and handles 409 delete guard`() = runTest {
-        val electronics = AdminCategory(1L, "Electronics", "Devices", parentId = null, isActive = true)
-        val audio = AdminCategory(2L, "Audio", parentId = 1L, parentName = "Electronics", isActive = true)
-        val earbuds = AdminCategory(3L, "Earbuds", parentId = 2L, parentName = "Audio", isActive = true)
-        val seasonal = AdminCategory(4L, "Seasonal Gear", parentId = null, isActive = false)
-
-        val repo = FakeAdminCategoryRepository(listOf(electronics, audio, earbuds, seasonal))
+    fun `viewModel paginates 10 root nodes per page, appends next page on scroll, debounces search, and handles 409 delete`() = runTest {
+        val roots = (1L..12L).map { idx ->
+            AdminCategory(
+                id = idx,
+                name = "Category ${idx.toString().padStart(2, '0')}",
+                description = "Desc $idx",
+                parentId = null,
+                isActive = idx != 12L
+            )
+        }
+        val audio = AdminCategory(101L, "Audio", parentId = 1L, parentName = "Category 01", isActive = true)
+        val repo = FakeAdminCategoryRepository(roots + audio)
         val vm = buildViewModel(repo)
 
         advanceUntilIdle()
-        assertEquals(4, vm.uiState.value.totalCount)
-        assertEquals(3, vm.uiState.value.activeCount)
+        assertEquals(10, vm.uiState.value.visibleNodes.size)
+        assertEquals(0, vm.uiState.value.currentPage)
+        assertTrue(vm.uiState.value.hasNextPage)
+        assertEquals(13, vm.uiState.value.totalCount)
+        assertEquals(12, vm.uiState.value.activeCount)
         assertEquals(1, vm.uiState.value.inactiveCount)
-        assertEquals(2, vm.uiState.value.visibleNodes.size)
+
+        // Infinite scroll appends page 1 (remaining 2 root nodes)
+        vm.loadNextPage()
+        advanceUntilIdle()
+        assertEquals(12, vm.uiState.value.visibleNodes.size)
+        assertEquals(1, vm.uiState.value.currentPage)
+        assertFalse(vm.uiState.value.hasNextPage)
 
         // Single-open swipe reveal state
         vm.onCategoryRevealChanged(1L, true)
         assertEquals(1L, vm.uiState.value.revealedCategoryId)
-        vm.onCategoryRevealChanged(4L, true)
-        assertEquals(4L, vm.uiState.value.revealedCategoryId)
+        vm.onCategoryRevealChanged(2L, true)
+        assertEquals(2L, vm.uiState.value.revealedCategoryId)
         vm.onCategoryRevealChanged(1L, false)
-        assertEquals(4L, vm.uiState.value.revealedCategoryId)
+        assertEquals(2L, vm.uiState.value.revealedCategoryId)
 
-        // Edit sheet excludes self and descendants (1, 2, 3) plus inactive (4)
-        vm.onOpenEditSheet(electronics)
-        assertNull(vm.uiState.value.revealedCategoryId)
-        assertTrue(vm.uiState.value.formSheet!!.availableParents.isEmpty())
-        vm.onDismissFormSheet()
-
-        // Search auto-expands parent matching subcategory
+        // Debounced server search resets to page 0 and auto-expands matching subcategory parent
         vm.onSearchQueryChanged("Audio")
-        assertTrue(1L in vm.uiState.value.expandedRootIds)
-        vm.onSearchQueryChanged("")
-
-        // Inactive filter shows only Seasonal Gear
-        vm.onFilterSelected(CategoryFilter.INACTIVE)
+        advanceTimeBy(AdminCategoriesViewModel.SEARCH_DEBOUNCE_MS + 50L)
+        advanceUntilIdle()
         assertEquals(1, vm.uiState.value.visibleNodes.size)
-        assertEquals("Seasonal Gear", vm.uiState.value.visibleNodes.first().category.name)
+        assertTrue(1L in vm.uiState.value.expandedRootIds)
 
-        // 409 Delete guard -> switches dialog to Deactivate instead -> succeeds
+        // Filter resets to page 0 immediately
+        vm.onSearchQueryChanged("")
+        advanceTimeBy(AdminCategoriesViewModel.SEARCH_DEBOUNCE_MS + 50L)
+        advanceUntilIdle()
+        vm.onFilterSelected(CategoryFilter.INACTIVE)
+        advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.visibleNodes.size)
+        assertEquals("Category 12", vm.uiState.value.visibleNodes.first().category.name)
+
+        // 409 Delete guard -> Deactivate instead
+        val cat1 = roots.first()
         repo.nextDeleteFailure = CategoryFailure.DELETE_BLOCKED
-        vm.onRequestDelete(electronics)
+        vm.onRequestDelete(cat1)
         vm.onConfirmDelete()
         advanceUntilIdle()
         assertTrue(vm.uiState.value.deleteDialog!!.isBlocked)
@@ -163,6 +184,7 @@ class AdminCategoryTest {
 
     private fun buildViewModel(repo: AdminCategoryRepository) = AdminCategoriesViewModel(
         getAdminCategoriesUseCase = GetAdminCategoriesUseCase(repo),
+        getEligibleParentCategoriesUseCase = GetEligibleParentCategoriesUseCase(repo),
         validateCategoryInputUseCase = validateUseCase,
         createCategoryUseCase = CreateCategoryUseCase(repo),
         updateCategoryUseCase = UpdateCategoryUseCase(repo),
@@ -180,12 +202,23 @@ class AdminCategoryTest {
         HttpException(Response.error<Any>(code, body.toResponseBody("application/json".toMediaType())))
 
     private fun fakeApi(
-        listBlock: suspend (Boolean?) -> ApiResponseDto<List<CategoryResponseDto>> = { ApiResponseDto(true, emptyList()) },
+        pageBlock: suspend (Int, Int, Boolean?, Boolean, String?) -> ApiResponseDto<AdminCategoryPageResponseDto> = { _, _, _, _, _ ->
+            ApiResponseDto(true, AdminCategoryPageResponseDto(PagedAdminCategoryNodesDto()))
+        },
+        activeBlock: suspend () -> ApiResponseDto<List<CategoryResponseDto>> = { ApiResponseDto(true, emptyList()) },
         createBlock: suspend (CreateCategoryRequestDto) -> ApiResponseDto<CategoryResponseDto> = { error("Unused") },
         updateBlock: suspend (Long, UpdateCategoryRequestDto) -> ApiResponseDto<CategoryResponseDto> = { _, _ -> error("Unused") },
         deleteBlock: suspend (Long) -> ApiResponseDto<Map<String, String>> = { error("Unused") }
     ): CategoryAdminApiService = object : CategoryAdminApiService {
-        override suspend fun getAllCategories(active: Boolean?) = listBlock(active)
+        override suspend fun getAdminCategoriesPage(
+            page: Int,
+            size: Int,
+            active: Boolean?,
+            rootOnly: Boolean,
+            query: String?
+        ) = pageBlock(page, size, active, rootOnly, query)
+
+        override suspend fun getActiveCategories() = activeBlock()
         override suspend fun createCategory(request: CreateCategoryRequestDto) = createBlock(request)
         override suspend fun updateCategory(id: Long, request: UpdateCategoryRequestDto) = updateBlock(id, request)
         override suspend fun updateCategoryStatus(id: Long, request: UpdateCategoryStatusRequestDto) = error("Unused")
@@ -196,8 +229,58 @@ class AdminCategoryTest {
         private val items = initial.toMutableList()
         var nextDeleteFailure: CategoryFailure? = null
 
-        override suspend fun getAllCategories(active: Boolean?): Result<List<AdminCategory>> =
-            Result.success(items.toList())
+        override suspend fun getAdminCategoriesPage(
+            page: Int,
+            size: Int,
+            active: Boolean?,
+            rootOnly: Boolean,
+            query: String?
+        ): Result<AdminCategoryPage> {
+            val q = query?.trim()?.lowercase().orEmpty()
+            val roots = items.filter { it.parentId == null }.sortedBy { it.name.lowercase() }
+            val matchingNodes = roots.mapNotNull { root ->
+                val children = if (rootOnly) emptyList() else items.filter { it.parentId == root.id }
+                val filteredChildren = children.filter { child ->
+                    (active == null || child.isActive == active) &&
+                        (q.isEmpty() || child.name.lowercase().contains(q) || child.description.orEmpty().lowercase().contains(q))
+                }
+                val rootMatches = (active == null || root.isActive == active) &&
+                    (q.isEmpty() || root.name.lowercase().contains(q) || root.description.orEmpty().lowercase().contains(q))
+
+                if (rootMatches || filteredChildren.isNotEmpty()) {
+                    AdminCategoryNode(
+                        category = root,
+                        subcategories = if (q.isEmpty() && active == null) children else filteredChildren
+                    )
+                } else {
+                    null
+                }
+            }
+
+            val fromIndex = (page * size).coerceAtMost(matchingNodes.size)
+            val toIndex = (fromIndex + size).coerceAtMost(matchingNodes.size)
+            val slice = matchingNodes.subList(fromIndex, toIndex)
+            val totalPages = if (matchingNodes.isEmpty()) 0 else (matchingNodes.size + size - 1) / size
+            val activeCount = items.count { it.isActive }
+            val inactiveCount = items.size - activeCount
+
+            return Result.success(
+                AdminCategoryPage(
+                    nodes = slice,
+                    page = page,
+                    size = size,
+                    totalElements = matchingNodes.size.toLong(),
+                    totalPages = totalPages,
+                    hasNext = toIndex < matchingNodes.size,
+                    totalCategoriesCount = items.size,
+                    activeCategoriesCount = activeCount,
+                    inactiveCategoriesCount = inactiveCount
+                )
+            )
+        }
+
+        override suspend fun getActiveCategories(): Result<List<AdminCategory>> =
+            Result.success(items.filter { it.isActive })
 
         override suspend fun createCategory(name: String, description: String?, parentId: Long?): Result<AdminCategory> {
             val created = AdminCategory(id = (items.maxOfOrNull { it.id } ?: 0L) + 1L, name = name, description = description, parentId = parentId)

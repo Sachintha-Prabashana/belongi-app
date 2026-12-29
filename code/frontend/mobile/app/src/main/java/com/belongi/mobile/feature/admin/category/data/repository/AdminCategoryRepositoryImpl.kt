@@ -6,6 +6,7 @@ import com.belongi.mobile.feature.admin.category.data.remote.dto.CreateCategoryR
 import com.belongi.mobile.feature.admin.category.data.remote.dto.UpdateCategoryRequestDto
 import com.belongi.mobile.feature.admin.category.data.remote.dto.UpdateCategoryStatusRequestDto
 import com.belongi.mobile.feature.admin.category.domain.model.AdminCategory
+import com.belongi.mobile.feature.admin.category.domain.model.AdminCategoryPage
 import com.belongi.mobile.feature.admin.category.domain.model.CategoryFailure
 import com.belongi.mobile.feature.admin.category.domain.repository.AdminCategoryRepository
 import com.belongi.mobile.feature.admin.category.domain.repository.CategoryDomainException
@@ -25,9 +26,30 @@ class AdminCategoryRepositoryImpl @Inject constructor(
     @Named("is_api_configured") private val isApiConfigured: Boolean
 ) : AdminCategoryRepository {
 
-    override suspend fun getAllCategories(active: Boolean?): Result<List<AdminCategory>> =
+    override suspend fun getAdminCategoriesPage(
+        page: Int,
+        size: Int,
+        active: Boolean?,
+        rootOnly: Boolean,
+        query: String?
+    ): Result<AdminCategoryPage> = executeCall(isDelete = false) {
+        val response = apiService.getAdminCategoriesPage(
+            page = page,
+            size = size,
+            active = active,
+            rootOnly = rootOnly,
+            query = query?.trim()?.takeIf { it.isNotEmpty() }
+        )
+        val data = response.data
+        if (!response.success || data == null) {
+            throw CategoryDomainException(CategoryFailure.SERVER)
+        }
+        data.toDomain()
+    }
+
+    override suspend fun getActiveCategories(): Result<List<AdminCategory>> =
         executeCall(isDelete = false) {
-            val response = apiService.getAllCategories(active)
+            val response = apiService.getActiveCategories()
             val data = response.data
             if (!response.success || data == null) {
                 throw CategoryDomainException(CategoryFailure.SERVER)

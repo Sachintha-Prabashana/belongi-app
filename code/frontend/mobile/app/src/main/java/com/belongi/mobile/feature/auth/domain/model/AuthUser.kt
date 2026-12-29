@@ -25,6 +25,9 @@ data class AuthUser(
     val isAdmin: Boolean
         get() = userRole == UserRole.ADMIN
 
+    val firstName: String
+        get() = fullName.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+
     val initials: String
         get() = fullName
             .trim()

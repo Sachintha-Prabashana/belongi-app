@@ -24,3 +24,15 @@ data class AdminCategoryNode(
     val category: AdminCategory,
     val subcategories: List<AdminCategory> = emptyList()
 )
+
+data class AdminCategoryPage(
+    val nodes: List<AdminCategoryNode>,
+    val page: Int,
+    val size: Int,
+    val totalElements: Long,
+    val totalPages: Int,
+    val hasNext: Boolean,
+    val totalCategoriesCount: Int,
+    val activeCategoriesCount: Int,
+    val inactiveCategoriesCount: Int
+)

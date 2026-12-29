@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -26,7 +27,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,7 +73,7 @@ fun AdminCategoriesRoute(
 
     LaunchedEffect(refreshSignal) {
         if (refreshSignal > 0) {
-            viewModel.loadCategories(isRefresh = true)
+            viewModel.loadCategories(isRefresh = true, scrollToTop = true)
         }
     }
 
@@ -80,6 +83,7 @@ fun AdminCategoriesRoute(
         onFilterSelected = viewModel::onFilterSelected,
         onToggleExpand = viewModel::onToggleExpand,
         onRevealChanged = viewModel::onCategoryRevealChanged,
+        onLoadMore = viewModel::loadNextPage,
         onRetryClick = { viewModel.loadCategories(isRefresh = false) },
         onAddCategoryClick = viewModel::onOpenAddSheet,
         onEditCategoryClick = viewModel::onOpenEditSheet,
@@ -103,6 +107,7 @@ fun AdminCategoriesScreen(
     onFilterSelected: (CategoryFilter) -> Unit,
     onToggleExpand: (Long) -> Unit,
     onRevealChanged: (Long, Boolean) -> Unit,
+    onLoadMore: () -> Unit,
     onRetryClick: () -> Unit,
     onAddCategoryClick: () -> Unit,
     onEditCategoryClick: (AdminCategory) -> Unit,
@@ -121,79 +126,120 @@ fun AdminCategoriesScreen(
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+    val listState = rememberLazyListState()
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val totalItems = layoutInfo.totalItemsCount
+            val lastVisibleIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            totalItems > 0 && lastVisibleIndex >= totalItems - 3
+        }
+    }
+
+    LaunchedEffect(
+        shouldLoadMore,
+        uiState.hasNextPage,
+        uiState.isLoading,
+        uiState.isRefreshing,
+        uiState.isLoadingMore,
+        uiState.loadMoreErrorRes
+    ) {
+        if (
+            shouldLoadMore &&
+            uiState.hasNextPage &&
+            !uiState.isLoading &&
+            !uiState.isRefreshing &&
+            !uiState.isLoadingMore &&
+            uiState.loadMoreErrorRes == null
+        ) {
+            onLoadMore()
+        }
+    }
+
+    LaunchedEffect(uiState.scrollToTopSignal) {
+        if (uiState.scrollToTopSignal > 0) {
+            listState.animateScrollToItem(0)
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 8.dp),
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            AppSearchField(
-                query = uiState.searchQuery,
-                onQueryChange = onSearchQueryChange,
-                placeholder = stringResource(R.string.admin_category_search_placeholder),
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-
-            AppFilterChipRow(
-                chips = listOf(
-                    AppFilterChipItem(
-                        id = CategoryFilter.ALL.name,
-                        label = stringResource(R.string.admin_category_filter_all, uiState.totalCount),
-                        isSelected = uiState.selectedFilter == CategoryFilter.ALL
-                    ),
-                    AppFilterChipItem(
-                        id = CategoryFilter.ACTIVE.name,
-                        label = stringResource(R.string.admin_category_filter_active, uiState.activeCount),
-                        isSelected = uiState.selectedFilter == CategoryFilter.ACTIVE
-                    ),
-                    AppFilterChipItem(
-                        id = CategoryFilter.INACTIVE.name,
-                        label = stringResource(R.string.admin_category_filter_inactive, uiState.inactiveCount),
-                        isSelected = uiState.selectedFilter == CategoryFilter.INACTIVE
-                    ),
-                    AppFilterChipItem(
-                        id = CategoryFilter.ROOT_ONLY.name,
-                        label = stringResource(R.string.admin_category_filter_root),
-                        isSelected = uiState.selectedFilter == CategoryFilter.ROOT_ONLY
-                    )
-                ),
-                onChipSelected = { id ->
-                    CategoryFilter.entries.firstOrNull { it.name == id }?.let(onFilterSelected)
-                },
-                contentPadding = PaddingValues(horizontal = 20.dp)
-            )
-
-            if (uiState.banner != null) {
-                AppAlertBanner(
-                    message = stringResource(uiState.banner.messageRes),
-                    variant = uiState.banner.variant,
+            item(key = "header_search") {
+                AppSearchField(
+                    query = uiState.searchQuery,
+                    onQueryChange = onSearchQueryChange,
+                    placeholder = stringResource(R.string.admin_category_search_placeholder),
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
             }
 
+            item(key = "header_filters") {
+                AppFilterChipRow(
+                    chips = listOf(
+                        AppFilterChipItem(
+                            id = CategoryFilter.ALL.name,
+                            label = stringResource(R.string.admin_category_filter_all, uiState.totalCount),
+                            isSelected = uiState.selectedFilter == CategoryFilter.ALL
+                        ),
+                        AppFilterChipItem(
+                            id = CategoryFilter.ACTIVE.name,
+                            label = stringResource(R.string.admin_category_filter_active, uiState.activeCount),
+                            isSelected = uiState.selectedFilter == CategoryFilter.ACTIVE
+                        ),
+                        AppFilterChipItem(
+                            id = CategoryFilter.INACTIVE.name,
+                            label = stringResource(R.string.admin_category_filter_inactive, uiState.inactiveCount),
+                            isSelected = uiState.selectedFilter == CategoryFilter.INACTIVE
+                        ),
+                        AppFilterChipItem(
+                            id = CategoryFilter.ROOT_ONLY.name,
+                            label = stringResource(R.string.admin_category_filter_root),
+                            isSelected = uiState.selectedFilter == CategoryFilter.ROOT_ONLY
+                        )
+                    ),
+                    onChipSelected = { id ->
+                        CategoryFilter.entries.firstOrNull { it.name == id }?.let(onFilterSelected)
+                    },
+                    contentPadding = PaddingValues(horizontal = 20.dp)
+                )
+            }
+
+            if (uiState.banner != null) {
+                item(key = "header_banner") {
+                    AppAlertBanner(
+                        message = stringResource(uiState.banner.messageRes),
+                        variant = uiState.banner.variant,
+                        modifier = Modifier.padding(horizontal = 20.dp)
+                    )
+                }
+            }
+
             when {
                 uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = colorScheme.primary)
+                    item(key = "state_loading") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 80.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = colorScheme.primary)
+                        }
                     }
                 }
 
                 uiState.loadErrorRes != null -> {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    item(key = "state_error") {
                         Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 48.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
@@ -212,14 +258,11 @@ fun AdminCategoriesScreen(
                 }
 
                 uiState.visibleNodes.isEmpty() -> {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    item(key = "state_empty") {
                         Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 32.dp, vertical = 64.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -245,85 +288,119 @@ fun AdminCategoriesScreen(
                 }
 
                 else -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_move_left),
-                            contentDescription = null,
-                            modifier = Modifier.size(13.dp),
-                            tint = BelongiTheme.colors.textMuted
-                        )
-                        Text(
-                            text = stringResource(R.string.admin_category_swipe_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BelongiTheme.colors.textMuted
-                        )
+                    item(key = "swipe_hint") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_move_left),
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                                tint = BelongiTheme.colors.textMuted
+                            )
+                            Text(
+                                text = stringResource(R.string.admin_category_swipe_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = BelongiTheme.colors.textMuted
+                            )
+                        }
                     }
 
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(
-                            start = 20.dp,
-                            end = 20.dp,
-                            bottom = 96.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(uiState.visibleNodes, key = { it.category.id }) { node ->
-                            val isExpanded = node.category.id in uiState.expandedRootIds
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                AppSwipeRevealCard(
-                                    isRevealed = uiState.revealedCategoryId == node.category.id,
-                                    onRevealChange = { revealed -> onRevealChanged(node.category.id, revealed) },
-                                    editLabel = stringResource(R.string.admin_category_action_edit),
-                                    editIcon = painterResource(R.drawable.ic_pencil),
-                                    onEditClick = { onEditCategoryClick(node.category) },
-                                    deleteLabel = stringResource(R.string.admin_category_action_delete),
-                                    deleteIcon = painterResource(R.drawable.ic_trash_2),
-                                    onDeleteClick = { onDeleteCategoryClick(node.category) }
-                                ) {
-                                    RootCategoryCard(
-                                        category = node.category,
-                                        subcategoryCount = node.subcategories.size,
-                                        isExpanded = isExpanded,
-                                        border = cardBorder,
-                                        onToggleExpand = {
-                                            if (node.subcategories.isNotEmpty()) {
-                                                onToggleExpand(node.category.id)
-                                            }
+                    items(uiState.visibleNodes, key = { it.category.id }) { node ->
+                        val isExpanded = node.category.id in uiState.expandedRootIds
+                        Column(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppSwipeRevealCard(
+                                isRevealed = uiState.revealedCategoryId == node.category.id,
+                                onRevealChange = { revealed -> onRevealChanged(node.category.id, revealed) },
+                                editLabel = stringResource(R.string.admin_category_action_edit),
+                                editIcon = painterResource(R.drawable.ic_pencil),
+                                onEditClick = { onEditCategoryClick(node.category) },
+                                deleteLabel = stringResource(R.string.admin_category_action_delete),
+                                deleteIcon = painterResource(R.drawable.ic_trash_2),
+                                onDeleteClick = { onDeleteCategoryClick(node.category) }
+                            ) {
+                                RootCategoryCard(
+                                    category = node.category,
+                                    subcategoryCount = node.subcategories.size,
+                                    isExpanded = isExpanded,
+                                    border = cardBorder,
+                                    onToggleExpand = {
+                                        if (node.subcategories.isNotEmpty()) {
+                                            onToggleExpand(node.category.id)
                                         }
-                                    )
-                                }
+                                    }
+                                )
+                            }
 
-                                AnimatedVisibility(visible = isExpanded && node.subcategories.isNotEmpty()) {
-                                    Column(
-                                        modifier = Modifier.padding(start = 18.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        node.subcategories.forEach { child ->
-                                            AppSwipeRevealCard(
-                                                isRevealed = uiState.revealedCategoryId == child.id,
-                                                onRevealChange = { revealed -> onRevealChanged(child.id, revealed) },
-                                                editLabel = stringResource(R.string.admin_category_action_edit),
-                                                editIcon = painterResource(R.drawable.ic_pencil),
-                                                onEditClick = { onEditCategoryClick(child) },
-                                                deleteLabel = stringResource(R.string.admin_category_action_delete),
-                                                deleteIcon = painterResource(R.drawable.ic_trash_2),
-                                                onDeleteClick = { onDeleteCategoryClick(child) }
-                                            ) {
-                                                SubcategoryRowCard(
-                                                    category = child,
-                                                    border = cardBorder
-                                                )
-                                            }
+                            AnimatedVisibility(visible = isExpanded && node.subcategories.isNotEmpty()) {
+                                Column(
+                                    modifier = Modifier.padding(start = 18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    node.subcategories.forEach { child ->
+                                        AppSwipeRevealCard(
+                                            isRevealed = uiState.revealedCategoryId == child.id,
+                                            onRevealChange = { revealed -> onRevealChanged(child.id, revealed) },
+                                            editLabel = stringResource(R.string.admin_category_action_edit),
+                                            editIcon = painterResource(R.drawable.ic_pencil),
+                                            onEditClick = { onEditCategoryClick(child) },
+                                            deleteLabel = stringResource(R.string.admin_category_action_delete),
+                                            deleteIcon = painterResource(R.drawable.ic_trash_2),
+                                            onDeleteClick = { onDeleteCategoryClick(child) }
+                                        ) {
+                                            SubcategoryRowCard(
+                                                category = child,
+                                                border = cardBorder
+                                            )
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+
+                    if (uiState.isLoadingMore) {
+                        item(key = "footer_loading_more") {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    strokeWidth = 2.5.dp,
+                                    color = colorScheme.primary
+                                )
+                            }
+                        }
+                    } else if (uiState.loadMoreErrorRes != null) {
+                        item(key = "footer_load_more_error") {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.admin_category_load_more_error),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.error
+                                )
+                                AppButton(
+                                    text = stringResource(R.string.admin_category_load_more_retry),
+                                    onClick = onLoadMore,
+                                    variant = AppButtonVariant.SECONDARY,
+                                    leadingIcon = painterResource(R.drawable.ic_refresh_cw)
+                                )
                             }
                         }
                     }
@@ -572,7 +649,6 @@ private fun AdminCategoriesScreenPreview() {
             AdminCategoriesScreen(
                 uiState = AdminCategoriesUiState(
                     isLoading = false,
-                    allCategories = listOf(wallets, bifold, electronics, seasonal),
                     visibleNodes = listOf(
                         AdminCategoryNode(wallets, listOf(bifold)),
                         AdminCategoryNode(electronics),
@@ -580,14 +656,16 @@ private fun AdminCategoriesScreenPreview() {
                     ),
                     expandedRootIds = setOf(1L),
                     revealedCategoryId = 2L,
-                    totalCount = 4,
-                    activeCount = 3,
-                    inactiveCount = 1
+                    totalCount = 12,
+                    activeCount = 11,
+                    inactiveCount = 1,
+                    hasNextPage = true
                 ),
                 onSearchQueryChange = {},
                 onFilterSelected = {},
                 onToggleExpand = {},
                 onRevealChanged = { _, _ -> },
+                onLoadMore = {},
                 onRetryClick = {},
                 onAddCategoryClick = {},
                 onEditCategoryClick = {},

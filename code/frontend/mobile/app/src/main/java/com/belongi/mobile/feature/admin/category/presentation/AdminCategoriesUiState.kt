@@ -36,8 +36,10 @@ data class CategoryDeleteDialogState(
 data class AdminCategoriesUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
-    val allCategories: List<AdminCategory> = emptyList(),
+    val isLoadingMore: Boolean = false,
     val visibleNodes: List<AdminCategoryNode> = emptyList(),
+    val currentPage: Int = 0,
+    val hasNextPage: Boolean = false,
     val searchQuery: String = "",
     val selectedFilter: CategoryFilter = CategoryFilter.ALL,
     val expandedRootIds: Set<Long> = emptySet(),
@@ -46,6 +48,8 @@ data class AdminCategoriesUiState(
     val activeCount: Int = 0,
     val inactiveCount: Int = 0,
     @param:StringRes val loadErrorRes: Int? = null,
+    @param:StringRes val loadMoreErrorRes: Int? = null,
+    val scrollToTopSignal: Int = 0,
     val banner: CategoryBannerMessage? = null,
     val formSheet: CategoryFormSheetState? = null,
     val deleteDialog: CategoryDeleteDialogState? = null

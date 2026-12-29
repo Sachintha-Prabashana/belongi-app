@@ -1,10 +1,20 @@
 package com.belongi.mobile.feature.admin.category.domain.repository
 
 import com.belongi.mobile.feature.admin.category.domain.model.AdminCategory
+import com.belongi.mobile.feature.admin.category.domain.model.AdminCategoryPage
 import com.belongi.mobile.feature.admin.category.domain.model.CategoryFailure
 
 interface AdminCategoryRepository {
-    suspend fun getAllCategories(active: Boolean? = null): Result<List<AdminCategory>>
+    suspend fun getAdminCategoriesPage(
+        page: Int,
+        size: Int = 10,
+        active: Boolean? = null,
+        rootOnly: Boolean = false,
+        query: String? = null
+    ): Result<AdminCategoryPage>
+
+    suspend fun getActiveCategories(): Result<List<AdminCategory>>
+
     suspend fun createCategory(
         name: String,
         description: String?,

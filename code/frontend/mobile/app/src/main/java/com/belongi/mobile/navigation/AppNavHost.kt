@@ -3,10 +3,7 @@ package com.belongi.mobile.navigation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +26,8 @@ import com.belongi.mobile.feature.admin.presentation.shell.AdminShellRoute
 import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
 import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
+import com.belongi.mobile.feature.user.presentation.shell.UserShellRoute
 import com.belongi.mobile.ui.components.AppBrandMark
-import com.belongi.mobile.ui.components.AppButton
-import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppTopBar
 
 @Composable
@@ -123,59 +119,16 @@ fun AppNavHost(
         }
 
         composable<HomeDest> {
-            val user = (sessionStatus as? AuthSessionStatus.Authenticated)?.user
-            Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    AppBrandMark(size = 56.dp)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = if (user != null) {
-                            stringResource(R.string.home_welcome_user, user.fullName)
-                        } else {
-                            stringResource(R.string.home_dashboard_title)
-                        },
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    if (user != null) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = user.email,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            UserShellRoute(
+                canReturnToAdmin = navController.previousBackStackEntry != null,
+                onReturnToAdminClick = { navController.popBackStack() },
+                onSignedOut = {
+                    navController.navigate(LoginDest()) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
                     }
-                    if (user?.isAdmin == true && navController.previousBackStackEntry != null) {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        AppButton(
-                            text = stringResource(R.string.home_return_to_admin),
-                            onClick = { navController.popBackStack() },
-                            modifier = Modifier.fillMaxWidth(),
-                            variant = AppButtonVariant.SECONDARY
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    AppButton(
-                        text = stringResource(R.string.home_sign_out),
-                        onClick = {
-                            sessionViewModel.signOut()
-                            navController.navigate(LoginDest()) {
-                                popUpTo(0) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        variant = AppButtonVariant.DESTRUCTIVE
-                    )
                 }
-            }
+            )
         }
 
         composable<ForgotPasswordDest> {
