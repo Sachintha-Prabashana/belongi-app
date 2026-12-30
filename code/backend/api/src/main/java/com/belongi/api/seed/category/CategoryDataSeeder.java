@@ -1,7 +1,7 @@
 package com.belongi.api.seed.category;
 
-import com.belongi.api.category.entity.Category;
-import com.belongi.api.category.repository.CategoryRepository;
+import com.belongi.api.modules.category.entity.Category;
+import com.belongi.api.modules.category.repository.CategoryRepository;
 import com.belongi.api.seed.core.DataSeeder;
 import com.belongi.api.seed.core.SeedOrder;
 import com.belongi.api.seed.core.SeedProperties;

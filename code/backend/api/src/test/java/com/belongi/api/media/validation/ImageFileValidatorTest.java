@@ -1,8 +1,9 @@
 package com.belongi.api.media.validation;
 
 import com.belongi.api.common.exception.BadRequestException;
-import com.belongi.api.media.config.R2StorageProperties;
-import com.belongi.api.media.model.DetectedImageFormat;
+import com.belongi.api.modules.media.config.R2StorageProperties;
+import com.belongi.api.modules.media.model.DetectedImageFormat;
+import com.belongi.api.modules.media.validation.ImageFileValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;

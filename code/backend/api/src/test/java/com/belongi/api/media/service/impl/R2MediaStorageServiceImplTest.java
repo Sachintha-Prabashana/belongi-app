@@ -1,10 +1,11 @@
 package com.belongi.api.media.service.impl;
 
 import com.belongi.api.common.exception.MediaStorageException;
-import com.belongi.api.media.config.R2StorageProperties;
-import com.belongi.api.media.model.MediaFolder;
-import com.belongi.api.media.model.UploadedMedia;
-import com.belongi.api.media.validation.ImageFileValidator;
+import com.belongi.api.modules.media.config.R2StorageProperties;
+import com.belongi.api.modules.media.model.MediaFolder;
+import com.belongi.api.modules.media.model.UploadedMedia;
+import com.belongi.api.modules.media.service.impl.R2MediaStorageServiceImpl;
+import com.belongi.api.modules.media.validation.ImageFileValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
