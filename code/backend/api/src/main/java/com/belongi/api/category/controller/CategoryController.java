@@ -8,12 +8,13 @@ import com.belongi.api.category.dto.response.CategoryResponseDTO;
 import com.belongi.api.category.dto.response.CategoryTreeResponseDTO;
 import com.belongi.api.category.service.CategoryService;
 import com.belongi.api.common.response.ApiResponse;
+import com.belongi.api.common.security.AuthenticatedUser;
+import com.belongi.api.common.security.CurrentUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -71,12 +72,9 @@ public class CategoryController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponseDTO>> getCategoryById(
             @PathVariable Long id,
-            Authentication authentication
+            @CurrentUser AuthenticatedUser currentUser
     ) {
-        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-
-        CategoryResponseDTO result = categoryService.getCategoryById(id, isAdmin);
+        CategoryResponseDTO result = categoryService.getCategoryById(id, currentUser.isAdmin());
         return ResponseEntity.ok(ApiResponse.<CategoryResponseDTO>builder()
                 .success(true)
                 .data(result)

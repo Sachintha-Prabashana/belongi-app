@@ -19,3 +19,26 @@ data object HomeDest
 
 @Serializable
 data object AdminDest
+
+@Serializable
+data class ReportItemDest(
+    val itemType: String
+)
+
+@Serializable
+data class EditItemDest(
+    val itemId: Long
+)
+
+@Serializable
+data class ItemDetailDest(
+    val itemId: Long
+)
+
+@Serializable
+data class ExploreDest(
+    val initialType: String? = null,
+    val initialCategoryId: Long? = null,
+    val initialCity: String? = null,
+    val initialQuery: String? = null
+)

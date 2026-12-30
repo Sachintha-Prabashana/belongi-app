@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -30,8 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,23 +39,31 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
+import com.belongi.mobile.feature.category.domain.model.CategoryNode
+import com.belongi.mobile.feature.home.presentation.HomeTabContent
+import com.belongi.mobile.feature.home.presentation.HomeTabRoute
+import com.belongi.mobile.feature.home.presentation.HomeUiState
+import com.belongi.mobile.feature.item.domain.model.ItemStats
+import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.myreports.MyReportsTabRoute
 import com.belongi.mobile.feature.user.presentation.navigation.UserDestination
-import com.belongi.mobile.ui.components.AppAlertBanner
-import com.belongi.mobile.ui.components.AppBannerVariant
 import com.belongi.mobile.ui.components.AppBottomNavItem
 import com.belongi.mobile.ui.components.AppBrandRow
 import com.belongi.mobile.ui.components.AppButton
 import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppCenterFabBottomBar
 import com.belongi.mobile.ui.components.AppStatusPill
-import com.belongi.mobile.ui.components.AppWorkspaceTopBar
+import com.belongi.mobile.ui.components.AppTopBar
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
 fun UserShellRoute(
     canReturnToAdmin: Boolean = false,
+    itemsRefreshSignal: Int = 0,
     onReturnToAdminClick: () -> Unit = {},
     onStartReport: (ReportIntentType) -> Unit = {},
+    onOpenExplore: (type: ItemType?, categoryId: Long?, city: String?) -> Unit = { _, _, _ -> },
+    onOpenItemDetail: (Long) -> Unit = {},
     onSignedOut: () -> Unit,
     viewModel: UserShellViewModel = hiltViewModel()
 ) {
@@ -81,7 +86,25 @@ fun UserShellRoute(
         onReportTypeSelected = viewModel::onReportTypeSelected,
         onDismissReportSheet = viewModel::onDismissReportSheet,
         onReturnToAdminClick = onReturnToAdminClick,
-        onSignOutClick = viewModel::onSignOutClicked
+        onSignOutClick = viewModel::onSignOutClicked,
+        homeContent = {
+            HomeTabRoute(
+                infoBannerRes = uiState.infoBannerRes,
+                refreshSignal = itemsRefreshSignal,
+                onOpenExplore = onOpenExplore,
+                onOpenItemDetail = onOpenItemDetail,
+                onOpenMyReportsTab = {
+                    viewModel.onDestinationSelected(UserDestination.REPORTS)
+                }
+            )
+        },
+        reportsContent = {
+            MyReportsTabRoute(
+                refreshSignal = itemsRefreshSignal,
+                onOpenItemDetail = onOpenItemDetail,
+                onStartReportClick = viewModel::onOpenReportSheet
+            )
+        }
     )
 }
 
@@ -95,7 +118,9 @@ fun UserShellScreen(
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     canReturnToAdmin: Boolean = false,
-    onReturnToAdminClick: () -> Unit = {}
+    onReturnToAdminClick: () -> Unit = {},
+    homeContent: @Composable () -> Unit = {},
+    reportsContent: @Composable () -> Unit = {}
 ) {
     val current = uiState.selectedDestination
 
@@ -126,9 +151,37 @@ fun UserShellScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (current == UserDestination.HOME) {
-                UserHomeTopHeader(firstName = uiState.userFirstName)
+                val colorScheme = MaterialTheme.colorScheme
+                val isDark = isSystemInDarkTheme()
+                AppTopBar(
+                    leadingContent = { AppBrandRow(markSize = 26.dp) },
+                    actions = {
+                        Surface(
+                            modifier = Modifier.size(38.dp),
+                            shape = CircleShape,
+                            color = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surface,
+                            border = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_bell),
+                                    contentDescription = stringResource(R.string.cd_user_notifications),
+                                    modifier = Modifier.size(19.dp),
+                                    tint = colorScheme.onSurface
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 8.dp, end = 8.dp)
+                                        .size(8.dp)
+                                        .background(colorScheme.error, CircleShape)
+                                )
+                            }
+                        }
+                    }
+                )
             } else {
-                AppWorkspaceTopBar(
+                AppTopBar(
                     title = stringResource(current.topTitleRes),
                     subtitle = stringResource(current.topSubtitleRes)
                 )
@@ -153,20 +206,15 @@ fun UserShellScreen(
                 .padding(innerPadding)
         ) {
             when (current) {
-                UserDestination.HOME -> UserHomeShellContent(
-                    infoBannerRes = uiState.infoBannerRes,
-                    onLostQuickClick = { onReportTypeSelected(ReportIntentType.LOST) },
-                    onFoundQuickClick = { onReportTypeSelected(ReportIntentType.FOUND) }
-                )
-
+                UserDestination.HOME -> homeContent()
+                UserDestination.REPORTS -> reportsContent()
                 UserDestination.PROFILE -> UserProfileShellContent(
                     uiState = uiState,
                     canReturnToAdmin = canReturnToAdmin,
                     onReturnToAdminClick = onReturnToAdminClick,
                     onSignOutClick = onSignOutClick
                 )
-
-                else -> UserSectionPlaceholder(destination = current)
+                UserDestination.CHAT -> UserSectionPlaceholder(destination = current)
             }
         }
     }
@@ -176,199 +224,6 @@ fun UserShellScreen(
             onSelectType = onReportTypeSelected,
             onDismiss = onDismissReportSheet
         )
-    }
-}
-
-@Composable
-private fun UserHomeTopHeader(firstName: String) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = isSystemInDarkTheme()
-    val bellContainer = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surface
-    val bellBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colorScheme.background)
-            .statusBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppBrandRow(markSize = 26.dp)
-
-            Surface(
-                modifier = Modifier.size(38.dp),
-                shape = CircleShape,
-                color = bellContainer,
-                border = bellBorder
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_bell),
-                        contentDescription = stringResource(R.string.cd_user_notifications),
-                        modifier = Modifier.size(19.dp),
-                        tint = colorScheme.onSurface
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 8.dp, end = 8.dp)
-                            .size(8.dp)
-                            .background(colorScheme.error, CircleShape)
-                    )
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = if (firstName.isNotBlank()) {
-                    stringResource(R.string.user_home_greeting, firstName)
-                } else {
-                    stringResource(R.string.user_home_greeting_default)
-                },
-                style = MaterialTheme.typography.headlineMedium,
-                color = colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.user_home_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun UserHomeShellContent(
-    infoBannerRes: Int?,
-    onLostQuickClick: () -> Unit,
-    onFoundQuickClick: () -> Unit
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val extended = BelongiTheme.colors
-    val isDark = isSystemInDarkTheme()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        if (infoBannerRes != null) {
-            AppAlertBanner(
-                message = stringResource(infoBannerRes),
-                variant = AppBannerVariant.INFO
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            QuickReportActionCard(
-                title = stringResource(R.string.user_quick_lost_title),
-                subtitle = stringResource(R.string.user_quick_lost_subtitle),
-                icon = painterResource(R.drawable.ic_search_x),
-                cardColor = extended.lostQuickCard,
-                borderColor = if (isDark) null else extended.lostQuickBorder,
-                iconBgColor = extended.lostQuickIconBg,
-                iconTint = colorScheme.error,
-                textColor = extended.onLostQuickCard,
-                onClick = onLostQuickClick,
-                modifier = Modifier.weight(1f)
-            )
-            QuickReportActionCard(
-                title = stringResource(R.string.user_quick_found_title),
-                subtitle = stringResource(R.string.user_quick_found_subtitle),
-                icon = painterResource(R.drawable.ic_package_check),
-                cardColor = extended.foundQuickCard,
-                borderColor = if (isDark) null else extended.foundQuickBorder,
-                iconBgColor = extended.foundQuickIconBg,
-                iconTint = if (isDark) colorScheme.secondary else colorScheme.onSecondaryContainer,
-                textColor = extended.onFoundQuickCard,
-                onClick = onFoundQuickClick,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 36.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.user_tab_placeholder_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickReportActionCard(
-    title: String,
-    subtitle: String,
-    icon: Painter,
-    cardColor: Color,
-    borderColor: Color?,
-    iconBgColor: Color,
-    iconTint: Color,
-    textColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = cardColor,
-        border = borderColor?.let { BorderStroke(1.dp, it) }
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(iconBgColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(19.dp),
-                    tint = iconTint
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
     }
 }
 
@@ -520,7 +375,34 @@ private fun UserShellScreenPreview() {
             onReportFabClick = {},
             onReportTypeSelected = {},
             onDismissReportSheet = {},
-            onSignOutClick = {}
+            onSignOutClick = {},
+            homeContent = {
+                HomeTabContent(
+                    uiState = HomeUiState(
+                        isLoading = false,
+                        stats = ItemStats(
+                            openFoundCount = 24,
+                            openLostCount = 18,
+                            resolvedCount = 312
+                        ),
+                        categories = listOf(
+                            CategoryNode(id = 1L, name = "Wallets"),
+                            CategoryNode(id = 2L, name = "Phones")
+                        )
+                    ),
+                    onSearchBarClick = {},
+                    onLocationFilterClick = {},
+                    onDismissLocationSheet = {},
+                    onSelectCity = {},
+                    onCategoryChipClick = {},
+                    onSeeAllCategoriesClick = {},
+                    onSeeAllFoundClick = {},
+                    onSeeAllLostClick = {},
+                    onOpenMyReportsClick = {},
+                    onItemClick = {},
+                    onRetryClick = {}
+                )
+            }
         )
     }
 }

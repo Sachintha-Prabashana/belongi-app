@@ -58,7 +58,21 @@ class UserShellViewModel @Inject constructor(
     }
 
     fun onOpenReportSheet() {
-        _uiState.update { it.copy(isReportSheetVisible = true) }
+        if (_uiState.value.isAdmin) {
+            _uiState.update {
+                it.copy(
+                    isReportSheetVisible = false,
+                    infoBannerRes = R.string.item_error_admin_cannot_report
+                )
+            }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                isReportSheetVisible = true,
+                infoBannerRes = null
+            )
+        }
     }
 
     fun onDismissReportSheet() {
@@ -69,7 +83,7 @@ class UserShellViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isReportSheetVisible = false,
-                infoBannerRes = R.string.user_report_coming_next_banner
+                infoBannerRes = null
             )
         }
         viewModelScope.launch {

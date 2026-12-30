@@ -69,7 +69,8 @@ fun AppTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
     enabled: Boolean = true,
-    readOnly: Boolean = false
+    readOnly: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
@@ -115,93 +116,108 @@ fun AppTextField(
         )
         Spacer(modifier = Modifier.height(7.dp))
 
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .clip(MaterialTheme.shapes.small)
-                .background(containerColor, MaterialTheme.shapes.small)
-                .border(borderWidth, borderColor, MaterialTheme.shapes.small),
-            enabled = enabled,
-            readOnly = readOnly,
-            singleLine = singleLine,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                color = if (enabled) colorScheme.onSurface else colorScheme.onSurfaceVariant
-            ),
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            interactionSource = interactionSource,
-            visualTransformation = visualTransformation,
-            cursorBrush = SolidColor(if (hasError) colorScheme.error else colorScheme.primary),
-            decorationBox = { innerTextField ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (leadingIcon != null) {
-                        Icon(
-                            painter = leadingIcon,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = leadingIconTint
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                    }
-
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.CenterStart
+        Box(modifier = Modifier.fillMaxWidth()) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(containerColor, MaterialTheme.shapes.small)
+                    .border(borderWidth, borderColor, MaterialTheme.shapes.small),
+                enabled = enabled && onClick == null,
+                readOnly = readOnly || onClick != null,
+                singleLine = singleLine,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = if (enabled) colorScheme.onSurface else colorScheme.onSurfaceVariant
+                ),
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                interactionSource = interactionSource,
+                visualTransformation = visualTransformation,
+                cursorBrush = SolidColor(if (hasError) colorScheme.error else colorScheme.primary),
+                decorationBox = { innerTextField ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (value.isEmpty() && placeholder.isNotEmpty()) {
-                            Text(
-                                text = placeholder,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+                        if (leadingIcon != null) {
+                            Icon(
+                                painter = leadingIcon,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = leadingIconTint
                             )
+                            Spacer(modifier = Modifier.width(10.dp))
                         }
-                        innerTextField()
-                    }
 
-                    when {
-                        isPassword -> {
-                            val toggleLabel = stringResource(
-                                if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .clickable(
-                                        enabled = enabled,
-                                        role = Role.Button,
-                                        onClickLabel = toggleLabel
-                                    ) { passwordVisible = !passwordVisible },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(
-                                        if (passwordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
-                                    ),
-                                    contentDescription = toggleLabel,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = colorScheme.onSurfaceVariant
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (value.isEmpty() && placeholder.isNotEmpty()) {
+                                Text(
+                                    text = placeholder,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                                 )
                             }
+                            innerTextField()
                         }
 
-                        trailingContent != null -> {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            trailingContent()
+                        when {
+                            isPassword -> {
+                                val toggleLabel = stringResource(
+                                    if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            enabled = enabled,
+                                            role = Role.Button,
+                                            onClickLabel = toggleLabel
+                                        ) { passwordVisible = !passwordVisible },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (passwordVisible) R.drawable.ic_eye_off else R.drawable.ic_eye
+                                        ),
+                                        contentDescription = toggleLabel,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            trailingContent != null -> {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                trailingContent()
+                            }
                         }
                     }
                 }
+            )
+
+            if (onClick != null) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = onClick
+                        )
+                )
             }
-        )
+        }
 
         // Inline error label directly below input field (replaces supportingText when present)
         val message = if (hasError) errorMessage else supportingText

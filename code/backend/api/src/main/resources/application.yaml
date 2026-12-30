@@ -19,6 +19,12 @@ spring:
   flyway:
     enabled: true
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: ${MAX_IMAGE_FILE_SIZE:5MB}
+      max-request-size: ${MAX_MULTIPART_REQUEST_SIZE:22MB}
+
 server:
   port: ${SERVER_PORT:8080}
   servlet:
@@ -47,3 +53,16 @@ app:
       phone-number: ${ADMIN_PHONE_NUMBER:}
     category:
       enabled: ${CATEGORY_SEED_ENABLED:true}
+
+  storage:
+    r2:
+      enabled: ${R2_ENABLED:true}
+      account-id: ${R2_ACCOUNT_ID:}
+      endpoint: ${R2_ENDPOINT:}
+      access-key-id: ${R2_ACCESS_KEY_ID:}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+      bucket-name: ${R2_BUCKET_NAME:belongi-media}
+      public-base-url: ${R2_PUBLIC_BASE_URL:}
+      base-folder: ${R2_BASE_FOLDER:belongi}
+      max-image-size-bytes: ${R2_MAX_IMAGE_SIZE_BYTES:5242880}
+      max-item-images: ${R2_MAX_ITEM_IMAGES:4}

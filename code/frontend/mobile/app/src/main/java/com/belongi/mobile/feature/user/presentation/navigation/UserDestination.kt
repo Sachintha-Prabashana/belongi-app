@@ -20,12 +20,12 @@ enum class UserDestination(
         iconRes = R.drawable.ic_house,
         isLeadingSlot = true
     ),
-    SEARCH(
-        routeKey = "user_search",
-        labelRes = R.string.user_tab_search,
-        topTitleRes = R.string.user_explore_top_title,
-        topSubtitleRes = R.string.user_explore_top_subtitle,
-        iconRes = R.drawable.ic_search,
+    REPORTS(
+        routeKey = "user_reports",
+        labelRes = R.string.user_tab_reports,
+        topTitleRes = R.string.user_reports_top_title,
+        topSubtitleRes = R.string.user_reports_top_subtitle,
+        iconRes = R.drawable.ic_clipboard_list,
         isLeadingSlot = true
     ),
     CHAT(

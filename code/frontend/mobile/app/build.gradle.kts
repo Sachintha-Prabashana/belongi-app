@@ -89,6 +89,9 @@ dependencies {
     // Local Storage
     implementation(libs.androidx.datastore.preferences)
 
+    // Image Loading (Cloudflare R2 + Local URIs)
+    implementation(libs.coil.compose)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

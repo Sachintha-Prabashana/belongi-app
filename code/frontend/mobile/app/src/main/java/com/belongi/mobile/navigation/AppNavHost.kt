@@ -10,7 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,6 +30,13 @@ import com.belongi.mobile.feature.admin.presentation.shell.AdminShellRoute
 import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
 import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
+import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.detail.ItemDetailRoute
+import com.belongi.mobile.feature.item.presentation.explore.ExploreInitialFilter
+import com.belongi.mobile.feature.item.presentation.explore.ExploreRoute
+import com.belongi.mobile.feature.item.presentation.report.ReportFormMode
+import com.belongi.mobile.feature.item.presentation.report.ReportItemRoute
+import com.belongi.mobile.feature.user.presentation.shell.ReportIntentType
 import com.belongi.mobile.feature.user.presentation.shell.UserShellRoute
 import com.belongi.mobile.ui.components.AppBrandMark
 import com.belongi.mobile.ui.components.AppTopBar
@@ -118,15 +129,155 @@ fun AppNavHost(
             )
         }
 
-        composable<HomeDest> {
+        composable<HomeDest> { backStackEntry ->
+            val refreshNeeded by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_ITEMS_REFRESH_NEEDED, false)
+                .collectAsStateWithLifecycle()
+            var itemsRefreshSignal by rememberSaveable { mutableIntStateOf(0) }
+
+            LaunchedEffect(refreshNeeded) {
+                if (refreshNeeded) {
+                    backStackEntry.savedStateHandle[NAV_KEY_ITEMS_REFRESH_NEEDED] = false
+                    itemsRefreshSignal++
+                }
+            }
+
             UserShellRoute(
                 canReturnToAdmin = navController.previousBackStackEntry != null,
+                itemsRefreshSignal = itemsRefreshSignal,
                 onReturnToAdminClick = { navController.popBackStack() },
+                onStartReport = { intentType ->
+                    val wireType = when (intentType) {
+                        ReportIntentType.LOST -> ItemType.LOST.name
+                        ReportIntentType.FOUND -> ItemType.FOUND.name
+                    }
+                    navController.navigate(ReportItemDest(itemType = wireType))
+                },
+                onOpenExplore = { type, categoryId, city ->
+                    navController.navigate(
+                        ExploreDest(
+                            initialType = type?.name,
+                            initialCategoryId = categoryId,
+                            initialCity = city
+                        )
+                    )
+                },
+                onOpenItemDetail = { itemId ->
+                    navController.navigate(ItemDetailDest(itemId = itemId))
+                },
                 onSignedOut = {
                     navController.navigate(LoginDest()) {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
+                }
+            )
+        }
+
+        composable<ExploreDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ExploreDest>()
+            val refreshNeeded by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_ITEMS_REFRESH_NEEDED, false)
+                .collectAsStateWithLifecycle()
+            var exploreRefreshSignal by rememberSaveable { mutableIntStateOf(0) }
+
+            LaunchedEffect(refreshNeeded) {
+                if (refreshNeeded) {
+                    backStackEntry.savedStateHandle[NAV_KEY_ITEMS_REFRESH_NEEDED] = false
+                    exploreRefreshSignal++
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                }
+            }
+
+            ExploreRoute(
+                initialFilter = ExploreInitialFilter(
+                    type = route.initialType?.let { ItemType.fromWire(it) },
+                    categoryId = route.initialCategoryId,
+                    city = route.initialCity,
+                    query = route.initialQuery
+                ),
+                refreshSignal = exploreRefreshSignal,
+                onBackClick = { navController.popBackStack() },
+                onItemClick = { itemId ->
+                    navController.navigate(ItemDetailDest(itemId = itemId))
+                }
+            )
+        }
+
+        composable<ReportItemDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ReportItemDest>()
+            val itemType = ItemType.fromWire(route.itemType)
+            ReportItemRoute(
+                mode = ReportFormMode.Create(itemType),
+                onBackClick = { navController.popBackStack() },
+                onViewSubmittedReport = { createdId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.navigate(ItemDetailDest(itemId = createdId)) {
+                        popUpTo<ReportItemDest> { inclusive = true }
+                    }
+                },
+                onBackToHome = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                },
+                onEditCompleted = { navController.popBackStack() }
+            )
+        }
+
+        composable<EditItemDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<EditItemDest>()
+            ReportItemRoute(
+                mode = ReportFormMode.Edit(route.itemId),
+                onBackClick = { navController.popBackStack() },
+                onViewSubmittedReport = { navController.popBackStack() },
+                onBackToHome = { navController.popBackStack() },
+                onEditCompleted = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEM_EDITED, true)
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable<ItemDetailDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ItemDetailDest>()
+            val refreshAfterEdit by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_ITEM_EDITED, false)
+                .collectAsStateWithLifecycle()
+
+            ItemDetailRoute(
+                itemId = route.itemId,
+                refreshAfterEdit = refreshAfterEdit,
+                onConsumedRefreshAfterEdit = {
+                    backStackEntry.savedStateHandle[NAV_KEY_ITEM_EDITED] = false
+                },
+                onBackClick = {
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                },
+                onEditClick = { id ->
+                    navController.navigate(EditItemDest(itemId = id))
+                },
+                onItemDeleted = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
                 }
             )
         }
@@ -166,3 +317,6 @@ private fun PlaceholderAuthSubScreen(
         }
     }
 }
+
+internal const val NAV_KEY_ITEM_EDITED = "belongi_item_edited"
+internal const val NAV_KEY_ITEMS_REFRESH_NEEDED = "belongi_items_refresh_needed"

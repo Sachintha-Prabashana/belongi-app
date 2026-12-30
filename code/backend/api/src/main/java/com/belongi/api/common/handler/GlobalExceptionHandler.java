@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -103,6 +104,16 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(
                 new BadRequestException("Uploaded file exceeds the maximum allowed size of 5 MB"),
                 HttpStatus.CONTENT_TOO_LARGE
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestPart(
+            MissingServletRequestPartException exception) {
+
+        return buildErrorResponse(
+                new BadRequestException("Required part '" + exception.getRequestPartName() + "' is not present"),
+                HttpStatus.BAD_REQUEST
         );
     }
 

@@ -39,6 +39,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/categories/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/categories/**").hasRole("ADMIN")
 
+                        // User-only item creation
+                        .requestMatchers(HttpMethod.POST, "/items").hasRole("USER")
+
+                        // Admin-only item moderation endpoints
+                        .requestMatchers(HttpMethod.GET, "/items/admin").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/items/*/moderate").hasRole("ADMIN")
+
                         // All remaining endpoints require authentication
                         .anyRequest().authenticated()
 
