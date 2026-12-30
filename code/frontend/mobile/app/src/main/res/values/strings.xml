@@ -460,4 +460,32 @@
     <string name="my_reports_filter_empty_subtitle">You don\'t have any reports matching this status or type yet.</string>
     <string name="my_reports_show_all_cta">Show all reports</string>
     <string name="my_reports_info_note">You can close or reopen an active report from its details page at any time.</string>
+
+    <!-- Admin Items Moderation Tab (Phase 3C — ad00842 / ad01990) -->
+    <string name="cd_admin_refresh_items">Refresh items</string>
+    <string name="admin_items_search_placeholder">Search item title, location, or city…</string>
+    <string name="admin_items_filter_all">All</string>
+    <string name="admin_items_filter_lost">Lost</string>
+    <string name="admin_items_filter_found">Found</string>
+    <string name="admin_items_filter_open">Open</string>
+    <string name="admin_items_filter_closed">Closed</string>
+    <string name="admin_items_filter_resolved">Resolved</string>
+    <string name="admin_items_filter_removed">Removed</string>
+    <string name="admin_items_action_close">Close</string>
+    <string name="admin_items_action_reopen">Reopen</string>
+    <string name="admin_items_action_remove">Remove post</string>
+    <string name="admin_items_action_restore">Restore to Open</string>
+    <string name="admin_items_resolved_note">Handover completed — read only</string>
+    <string name="admin_items_remove_dialog_title">Remove this post?</string>
+    <string name="admin_items_remove_dialog_body">\'%1$s\' will be hidden from Explore and regular users. You can restore it to Open at any time.</string>
+    <string name="admin_items_remove_confirm">Remove post</string>
+    <string name="admin_items_remove_cancel">Cancel</string>
+    <string name="admin_items_success_removed">Post removed from public feed.</string>
+    <string name="admin_items_success_restored">Post restored to Open.</string>
+    <string name="admin_items_success_closed">Post marked as Closed.</string>
+    <string name="admin_items_empty_title">No items found</string>
+    <string name="admin_items_empty_filtered_subtitle">No reported items match your current search or filter.</string>
+    <string name="admin_items_empty_unfiltered_subtitle">Reported lost and found items will appear here for moderation.</string>
+    <string name="admin_items_clear_filters">Clear filters</string>
+    <string name="admin_items_load_more_error">Couldn\'t load more items.</string>
 </resources>

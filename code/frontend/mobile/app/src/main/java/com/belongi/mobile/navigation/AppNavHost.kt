@@ -120,6 +120,9 @@ fun AppNavHost(
         composable<AdminDest> {
             AdminShellRoute(
                 onSwitchToUserView = { navController.navigate(HomeDest) },
+                onOpenItemDetail = { itemId ->
+                    navController.navigate(ItemDetailDest(itemId = itemId))
+                },
                 onSignedOut = {
                     navController.navigate(LoginDest()) {
                         popUpTo<AdminDest> { inclusive = true }

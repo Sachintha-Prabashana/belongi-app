@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
 import com.belongi.mobile.feature.admin.category.presentation.AdminCategoriesRoute
 import com.belongi.mobile.feature.admin.domain.usecase.GetAdminOverviewUseCase
+import com.belongi.mobile.feature.admin.item.presentation.AdminItemsRoute
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDestination
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDrawerGroup
 import com.belongi.mobile.feature.admin.presentation.overview.AdminOverviewScreen
@@ -47,6 +48,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AdminShellRoute(
     onSwitchToUserView: () -> Unit,
+    onOpenItemDetail: (Long) -> Unit = {},
     onSignedOut: () -> Unit,
     viewModel: AdminShellViewModel = hiltViewModel()
 ) {
@@ -65,6 +67,8 @@ fun AdminShellRoute(
         onDestinationSelected = viewModel::onDestinationSelected,
         onCategoriesCountUpdated = viewModel::onCategoriesCountUpdated,
         onRefreshCategoriesClick = viewModel::onRefreshCategoriesRequested,
+        onRefreshItemsClick = viewModel::onRefreshItemsRequested,
+        onOpenItemDetail = onOpenItemDetail,
         onSwitchToUserViewClick = onSwitchToUserView,
         onSignOutClick = viewModel::onSignOutClicked
     )
@@ -76,6 +80,8 @@ fun AdminShellScreen(
     onDestinationSelected: (AdminDestination) -> Unit,
     onCategoriesCountUpdated: (Int) -> Unit = {},
     onRefreshCategoriesClick: () -> Unit = {},
+    onRefreshItemsClick: () -> Unit = {},
+    onOpenItemDetail: (Long) -> Unit = {},
     onSwitchToUserViewClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -181,6 +187,8 @@ fun AdminShellScreen(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 val isCategories = current == AdminDestination.CATEGORIES
+                val isItems = current == AdminDestination.ITEMS
+                val isRefreshable = isCategories || isItems
                 AppWorkspaceTopBar(
                     title = stringResource(current.topBarTitleRes),
                     subtitle = stringResource(current.topBarSubtitleRes),
@@ -189,13 +197,21 @@ fun AdminShellScreen(
                     navigationContentDescription = stringResource(R.string.cd_admin_open_drawer),
                     onNavigationClick = { scope.launch { drawerState.open() } },
                     actionIcon = painterResource(
-                        if (isCategories) R.drawable.ic_refresh_cw else R.drawable.ic_bell
+                        if (isRefreshable) R.drawable.ic_refresh_cw else R.drawable.ic_bell
                     ),
                     actionContentDescription = stringResource(
-                        if (isCategories) R.string.cd_admin_refresh_categories else R.string.cd_admin_notifications
+                        when {
+                            isCategories -> R.string.cd_admin_refresh_categories
+                            isItems -> R.string.cd_admin_refresh_items
+                            else -> R.string.cd_admin_notifications
+                        }
                     ),
                     showActionUnreadDot = current == AdminDestination.OVERVIEW,
-                    onActionClick = if (isCategories) onRefreshCategoriesClick else null
+                    onActionClick = when {
+                        isCategories -> onRefreshCategoriesClick
+                        isItems -> onRefreshItemsClick
+                        else -> null
+                    }
                 )
             },
             bottomBar = {
@@ -217,6 +233,10 @@ fun AdminShellScreen(
                     AdminDestination.CATEGORIES -> AdminCategoriesRoute(
                         onCategoriesCountUpdated = onCategoriesCountUpdated,
                         refreshSignal = uiState.categoriesRefreshSignal
+                    )
+                    AdminDestination.ITEMS -> AdminItemsRoute(
+                        refreshSignal = uiState.itemsRefreshSignal,
+                        onItemClick = onOpenItemDetail
                     )
                     else -> AdminSectionPlaceholder(destination = current)
                 }
