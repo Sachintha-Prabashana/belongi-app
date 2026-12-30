@@ -2,10 +2,10 @@ package com.belongi.api.seed.admin;
 
 import com.belongi.api.seed.core.SeedOrder;
 import com.belongi.api.seed.core.SeedProperties;
-import com.belongi.api.user.entity.AccountStatus;
-import com.belongi.api.user.entity.User;
-import com.belongi.api.user.entity.UserRole;
-import com.belongi.api.user.repository.UserRepository;
+import com.belongi.api.modules.user.entity.AccountStatus;
+import com.belongi.api.modules.user.entity.User;
+import com.belongi.api.modules.user.entity.UserRole;
+import com.belongi.api.modules.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
