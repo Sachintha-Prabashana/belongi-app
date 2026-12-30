@@ -96619,12 +96619,12 @@
             },
             {
               "type": "frame",
-              "id": "ps0002",
+              "id": "psc2000",
               "x": 0,
-              "y": 510,
+              "y": 656,
               "name": "Add Photo Source Sheet",
               "width": 390,
-              "height": 334,
+              "height": 188,
               "fill": "#FFFFFF",
               "cornerRadius": [
                 24,
@@ -96633,234 +96633,136 @@
                 0
               ],
               "layout": "vertical",
-              "gap": 14,
+              "gap": 18,
               "padding": [
                 12,
-                20,
-                26,
-                20
+                24,
+                28,
+                24
               ],
               "alignItems": "center",
               "children": [
                 {
                   "type": "rectangle",
-                  "id": "ps0003",
+                  "id": "psc2001",
                   "name": "Drag Handle",
-                  "width": 38,
+                  "width": 36,
                   "height": 4,
                   "fill": "#D6E0EB",
                   "cornerRadius": 2
                 },
                 {
-                  "type": "frame",
-                  "id": "ps0004",
-                  "name": "Sheet Head",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": 3,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "ps0005",
-                      "name": "Sheet Title",
-                      "fill": "#172B40",
-                      "fontFamily": "Inter",
-                      "fontSize": 18,
-                      "fontWeight": "bold",
-                      "textAlign": "center",
-                      "content": "Add a photo"
-                    },
-                    {
-                      "type": "text",
-                      "id": "ps0006",
-                      "name": "Sheet Sub",
-                      "fill": "#718096",
-                      "fontFamily": "Inter",
-                      "fontSize": 11.5,
-                      "fontWeight": "regular",
-                      "textAlign": "center",
-                      "content": "JPEG, PNG or WebP · large photos are auto-optimized."
-                    }
-                  ]
+                  "type": "text",
+                  "id": "psc2002",
+                  "name": "Sheet Title",
+                  "fill": "#172B40",
+                  "fontFamily": "Inter",
+                  "fontSize": 17,
+                  "fontWeight": "bold",
+                  "textAlign": "center",
+                  "content": "Add photo"
                 },
                 {
                   "type": "frame",
-                  "id": "ps0007",
-                  "name": "Option Take a photo",
-                  "width": "fill_container",
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1,
-                  "fill": "#FFFFFF",
-                  "cornerRadius": 14,
-                  "gap": 13,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "ps0008",
-                      "name": "Icon Circle",
-                      "width": 44,
-                      "height": 44,
-                      "fill": "#E8EFFB",
-                      "cornerRadius": 22,
-                      "layout": "vertical",
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "ps0009",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "camera",
-                          "fill": "#1049AD"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ps0010",
-                      "name": "Copy",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ps0011",
-                          "name": "Option Title",
-                          "fill": "#172B40",
-                          "fontFamily": "Inter",
-                          "fontSize": 13.5,
-                          "fontWeight": "bold",
-                          "content": "Take a photo"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ps0012",
-                          "name": "Option Sub",
-                          "fill": "#718096",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "regular",
-                          "content": "Use your camera to capture the item"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "icon",
-                      "id": "ps0013",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "chevron-right",
-                      "fill": "#9AAFC7"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ps0014",
-                  "name": "Option Choose from gallery",
-                  "width": "fill_container",
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1,
-                  "fill": "#FFFFFF",
-                  "cornerRadius": 14,
-                  "gap": 13,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "ps0015",
-                      "name": "Icon Circle",
-                      "width": 44,
-                      "height": 44,
-                      "fill": "#E8EFFB",
-                      "cornerRadius": 22,
-                      "layout": "vertical",
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "ps0016",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "image",
-                          "fill": "#1049AD"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ps0017",
-                      "name": "Copy",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ps0018",
-                          "name": "Option Title",
-                          "fill": "#172B40",
-                          "fontFamily": "Inter",
-                          "fontSize": 13.5,
-                          "fontWeight": "bold",
-                          "content": "Choose from gallery"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ps0019",
-                          "name": "Option Sub",
-                          "fill": "#718096",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "regular",
-                          "content": "Pick up to 4 existing photos"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "icon",
-                      "id": "ps0020",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "chevron-right",
-                      "fill": "#9AAFC7"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ps0021",
-                  "name": "Button Cancel",
-                  "width": "fill_container",
-                  "height": 44,
-                  "layout": "vertical",
+                  "id": "psc2003",
+                  "name": "Source Actions",
+                  "gap": 48,
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "text",
-                      "id": "ps0022",
-                      "name": "Label",
-                      "fill": "#1049AD",
-                      "fontFamily": "Inter",
-                      "fontSize": 14,
-                      "fontWeight": "semibold",
-                      "content": "Cancel"
+                      "type": "frame",
+                      "id": "psc2004",
+                      "name": "Action Camera",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "psc2005",
+                          "name": "Icon Circle",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#E8EFFB",
+                          "cornerRadius": 30,
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "psc2006",
+                              "name": "Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "lucide",
+                              "icon": "camera",
+                              "fill": "#1049AD"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "psc2007",
+                          "name": "Label",
+                          "fill": "#172B40",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "medium",
+                          "textAlign": "center",
+                          "content": "Camera"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "psc2008",
+                      "name": "Action Gallery",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "psc2009",
+                          "name": "Icon Circle",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#E8EFFB",
+                          "cornerRadius": 30,
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "psc2010",
+                              "name": "Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "lucide",
+                              "icon": "image",
+                              "fill": "#1049AD"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "psc2011",
+                          "name": "Label",
+                          "fill": "#172B40",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "medium",
+                          "textAlign": "center",
+                          "content": "Gallery"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -96892,12 +96794,12 @@
             },
             {
               "type": "frame",
-              "id": "ps0024",
+              "id": "psc2012",
               "x": 0,
-              "y": 510,
+              "y": 656,
               "name": "Add Photo Source Sheet",
               "width": 390,
-              "height": 334,
+              "height": 188,
               "fill": "#252826",
               "cornerRadius": [
                 24,
@@ -96906,230 +96808,136 @@
                 0
               ],
               "layout": "vertical",
-              "gap": 14,
+              "gap": 18,
               "padding": [
                 12,
-                20,
-                26,
-                20
+                24,
+                28,
+                24
               ],
               "alignItems": "center",
               "children": [
                 {
                   "type": "rectangle",
-                  "id": "ps0025",
+                  "id": "psc2013",
                   "name": "Drag Handle",
-                  "width": 38,
+                  "width": 36,
                   "height": 4,
                   "fill": "#3B423E",
                   "cornerRadius": 2
                 },
                 {
-                  "type": "frame",
-                  "id": "ps0026",
-                  "name": "Sheet Head",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": 3,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "ps0027",
-                      "name": "Sheet Title",
-                      "fill": "#EAEDE9",
-                      "fontFamily": "Inter",
-                      "fontSize": 18,
-                      "fontWeight": "bold",
-                      "textAlign": "center",
-                      "content": "Add a photo"
-                    },
-                    {
-                      "type": "text",
-                      "id": "ps0028",
-                      "name": "Sheet Sub",
-                      "fill": "#9CA6A0",
-                      "fontFamily": "Inter",
-                      "fontSize": 11.5,
-                      "fontWeight": "regular",
-                      "textAlign": "center",
-                      "content": "JPEG, PNG or WebP · large photos are auto-optimized."
-                    }
-                  ]
+                  "type": "text",
+                  "id": "psc2014",
+                  "name": "Sheet Title",
+                  "fill": "#EAEDE9",
+                  "fontFamily": "Inter",
+                  "fontSize": 17,
+                  "fontWeight": "bold",
+                  "textAlign": "center",
+                  "content": "Add photo"
                 },
                 {
                   "type": "frame",
-                  "id": "ps0029",
-                  "name": "Option Take a photo",
-                  "width": "fill_container",
-                  "fill": "#303431",
-                  "cornerRadius": 14,
-                  "gap": 13,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "ps0030",
-                      "name": "Icon Circle",
-                      "width": 44,
-                      "height": 44,
-                      "fill": "#183834",
-                      "cornerRadius": 22,
-                      "layout": "vertical",
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "ps0031",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "camera",
-                          "fill": "#36D6C5"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ps0032",
-                      "name": "Copy",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ps0033",
-                          "name": "Option Title",
-                          "fill": "#EAEDE9",
-                          "fontFamily": "Inter",
-                          "fontSize": 13.5,
-                          "fontWeight": "bold",
-                          "content": "Take a photo"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ps0034",
-                          "name": "Option Sub",
-                          "fill": "#9CA6A0",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "regular",
-                          "content": "Use your camera to capture the item"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "icon",
-                      "id": "ps0035",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "chevron-right",
-                      "fill": "#9CA6A0"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ps0036",
-                  "name": "Option Choose from gallery",
-                  "width": "fill_container",
-                  "fill": "#303431",
-                  "cornerRadius": 14,
-                  "gap": 13,
-                  "padding": 14,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "ps0037",
-                      "name": "Icon Circle",
-                      "width": 44,
-                      "height": 44,
-                      "fill": "#183834",
-                      "cornerRadius": 22,
-                      "layout": "vertical",
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "ps0038",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "image",
-                          "fill": "#36D6C5"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "ps0039",
-                      "name": "Copy",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ps0040",
-                          "name": "Option Title",
-                          "fill": "#EAEDE9",
-                          "fontFamily": "Inter",
-                          "fontSize": 13.5,
-                          "fontWeight": "bold",
-                          "content": "Choose from gallery"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ps0041",
-                          "name": "Option Sub",
-                          "fill": "#9CA6A0",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "regular",
-                          "content": "Pick up to 4 existing photos"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "icon",
-                      "id": "ps0042",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "library": "lucide",
-                      "icon": "chevron-right",
-                      "fill": "#9CA6A0"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ps0043",
-                  "name": "Button Cancel",
-                  "width": "fill_container",
-                  "height": 44,
-                  "layout": "vertical",
+                  "id": "psc2015",
+                  "name": "Source Actions",
+                  "gap": 48,
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "text",
-                      "id": "ps0044",
-                      "name": "Label",
-                      "fill": "#36D6C5",
-                      "fontFamily": "Inter",
-                      "fontSize": 14,
-                      "fontWeight": "semibold",
-                      "content": "Cancel"
+                      "type": "frame",
+                      "id": "psc2016",
+                      "name": "Action Camera",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "psc2017",
+                          "name": "Icon Circle",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#183834",
+                          "cornerRadius": 30,
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "psc2018",
+                              "name": "Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "lucide",
+                              "icon": "camera",
+                              "fill": "#36D6C5"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "psc2019",
+                          "name": "Label",
+                          "fill": "#EAEDE9",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "medium",
+                          "textAlign": "center",
+                          "content": "Camera"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "psc2020",
+                      "name": "Action Gallery",
+                      "width": 96,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "psc2021",
+                          "name": "Icon Circle",
+                          "width": 60,
+                          "height": 60,
+                          "fill": "#183834",
+                          "cornerRadius": 30,
+                          "layout": "vertical",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "psc2022",
+                              "name": "Icon",
+                              "width": 24,
+                              "height": 24,
+                              "library": "lucide",
+                              "icon": "image",
+                              "fill": "#36D6C5"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "psc2023",
+                          "name": "Label",
+                          "fill": "#EAEDE9",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "medium",
+                          "textAlign": "center",
+                          "content": "Gallery"
+                        }
+                      ]
                     }
                   ]
                 }
