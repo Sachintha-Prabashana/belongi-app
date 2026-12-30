@@ -262,6 +262,16 @@
     <string name="photo_picker_add_label">Add photo</string>
     <string name="photo_picker_hint_title">Up to %1$d photos</string>
     <string name="photo_picker_hint_subtitle">JPEG, PNG or WebP · max 5 MB each.</string>
+    <string name="photo_source_sheet_title">Add a photo</string>
+    <string name="photo_source_sheet_subtitle">JPEG, PNG or WebP · large photos are auto-optimized.</string>
+    <string name="photo_source_camera_title">Take a photo</string>
+    <string name="photo_source_camera_subtitle">Use your camera to capture the item</string>
+    <string name="photo_source_gallery_title">Choose from gallery</string>
+    <string name="photo_source_gallery_subtitle">Pick up to %1$d existing photos</string>
+    <string name="photo_source_gallery_subtitle_single">Pick 1 existing photo</string>
+    <string name="photo_source_cancel">Cancel</string>
+    <string name="item_error_camera_permission_denied">Camera permission is required to take a photo. You can allow it in Settings or choose from gallery.</string>
+    <string name="item_error_camera_unavailable">No camera app is available on this device. Please choose a photo from gallery.</string>
     <string name="cd_remove_photo">Remove photo</string>
     <string name="cd_item_photo">Item photo</string>
     <string name="text_area_char_counter">%1$d / %2$d</string>

@@ -10900,13 +10900,14 @@
               "id": "kr8U6",
               "name": "Header",
               "width": "fill_container",
+              "height": 60,
               "fill": "#F5F8FC",
               "layout": "vertical",
-              "gap": 0,
               "padding": [
                 0,
                 20
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -11054,9 +11055,7 @@
                     }
                   ]
                 }
-              ],
-              "height": 60,
-              "alignItems": "center"
+              ]
             },
             {
               "type": "frame",
@@ -11077,6 +11076,8 @@
                   "name": "Search Bar",
                   "width": "fill_container",
                   "height": 44,
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
                   "gap": 8,
@@ -11102,19 +11103,19 @@
                           "name": "Search Icon",
                           "width": 16,
                           "height": 16,
-                          "icon": "search",
                           "library": "lucide",
+                          "icon": "search",
                           "fill": "#9AAFC7"
                         },
                         {
                           "type": "text",
                           "id": "hdLSrchTxt",
                           "name": "Placeholder",
-                          "content": "Search items...",
+                          "fill": "#9AAFC7",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "regular",
-                          "fill": "#9AAFC7"
+                          "content": "Search items..."
                         }
                       ]
                     },
@@ -11130,12 +11131,12 @@
                       "type": "frame",
                       "id": "hdLLocBtn",
                       "name": "Location Filter",
+                      "cornerRadius": 8,
                       "gap": 4,
                       "padding": [
                         4,
                         6
                       ],
-                      "cornerRadius": 8,
                       "alignItems": "center",
                       "children": [
                         {
@@ -11144,19 +11145,19 @@
                           "name": "Pin",
                           "width": 13,
                           "height": 13,
-                          "icon": "map-pin",
                           "library": "lucide",
+                          "icon": "map-pin",
                           "fill": "#1049AD"
                         },
                         {
                           "type": "text",
                           "id": "hdLLocTxt",
                           "name": "City",
-                          "content": "Colombo 07",
+                          "fill": "#172B40",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "semibold",
-                          "fill": "#172B40"
+                          "content": "Colombo 07"
                         },
                         {
                           "type": "icon",
@@ -11164,15 +11165,13 @@
                           "name": "Chevron",
                           "width": 12,
                           "height": 12,
-                          "icon": "chevron-down",
                           "library": "lucide",
+                          "icon": "chevron-down",
                           "fill": "#718096"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -11376,6 +11375,8 @@
                   "name": "Stats Card",
                   "width": "fill_container",
                   "height": 62,
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 14,
                   "padding": [
@@ -11391,28 +11392,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdLStN0",
                           "name": "Value",
-                          "content": "24",
+                          "fill": "#08755C",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#08755C"
+                          "content": "24"
                         },
                         {
                           "type": "text",
                           "id": "hdLStL0",
                           "name": "Label",
-                          "content": "Found",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Found"
                         }
                       ]
                     },
@@ -11431,28 +11432,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdLStN1",
                           "name": "Value",
-                          "content": "18",
+                          "fill": "#B83834",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#B83834"
+                          "content": "18"
                         },
                         {
                           "type": "text",
                           "id": "hdLStL1",
                           "name": "Label",
-                          "content": "Lost",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Lost"
                         }
                       ]
                     },
@@ -11471,34 +11472,32 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdLStN2",
                           "name": "Value",
-                          "content": "312",
+                          "fill": "#1049AD",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#1049AD"
+                          "content": "312"
                         },
                         {
                           "type": "text",
                           "id": "hdLStL2",
                           "name": "Label",
-                          "content": "Returned",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Returned"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -12048,6 +12047,8 @@
                   "id": "hdLRL2Card",
                   "name": "Lost Item Card",
                   "width": "fill_container",
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 14,
                   "gap": 11,
@@ -12075,8 +12076,8 @@
                           "name": "Icon",
                           "width": 18,
                           "height": 18,
-                          "icon": "smartphone",
                           "library": "lucide",
+                          "icon": "smartphone",
                           "fill": "#718096"
                         }
                       ]
@@ -12093,21 +12094,21 @@
                           "type": "text",
                           "id": "hdLRL2Name",
                           "name": "Name",
-                          "content": "iPhone 15 Pro (black case)",
+                          "fill": "#172B40",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "semibold",
-                          "fill": "#172B40"
+                          "content": "iPhone 15 Pro (black case)"
                         },
                         {
                           "type": "text",
                           "id": "hdLRL2Meta",
                           "name": "Meta",
-                          "content": "Galle Face · 6 hours ago",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "regular",
-                          "fill": "#718096"
+                          "content": "Galle Face · 6 hours ago"
                         }
                       ]
                     },
@@ -12136,17 +12137,15 @@
                           "type": "text",
                           "id": "hdLRL2BT",
                           "name": "Label",
-                          "content": "LOST",
+                          "fill": "#B83834",
                           "fontFamily": "Inter",
                           "fontSize": 9.5,
                           "fontWeight": "bold",
-                          "fill": "#B83834"
+                          "content": "LOST"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -15590,13 +15589,14 @@
               "id": "G3Map",
               "name": "Header",
               "width": "fill_container",
+              "height": 60,
               "fill": "#F5F8FC",
               "layout": "vertical",
-              "gap": 0,
               "padding": [
                 0,
                 20
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -15744,9 +15744,7 @@
                     }
                   ]
                 }
-              ],
-              "height": 60,
-              "alignItems": "center"
+              ]
             },
             {
               "type": "frame",
@@ -15767,6 +15765,8 @@
                   "name": "Search Bar",
                   "width": "fill_container",
                   "height": 44,
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 12,
                   "gap": 8,
@@ -15792,19 +15792,19 @@
                           "name": "Search Icon",
                           "width": 16,
                           "height": 16,
-                          "icon": "search",
                           "library": "lucide",
+                          "icon": "search",
                           "fill": "#9AAFC7"
                         },
                         {
                           "type": "text",
                           "id": "hdBSrchTxt",
                           "name": "Placeholder",
-                          "content": "Search items...",
+                          "fill": "#9AAFC7",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "regular",
-                          "fill": "#9AAFC7"
+                          "content": "Search items..."
                         }
                       ]
                     },
@@ -15820,12 +15820,12 @@
                       "type": "frame",
                       "id": "hdBLocBtn",
                       "name": "Location Filter",
+                      "cornerRadius": 8,
                       "gap": 4,
                       "padding": [
                         4,
                         6
                       ],
-                      "cornerRadius": 8,
                       "alignItems": "center",
                       "children": [
                         {
@@ -15834,19 +15834,19 @@
                           "name": "Pin",
                           "width": 13,
                           "height": 13,
-                          "icon": "map-pin",
                           "library": "lucide",
+                          "icon": "map-pin",
                           "fill": "#1049AD"
                         },
                         {
                           "type": "text",
                           "id": "hdBLocTxt",
                           "name": "City",
-                          "content": "Colombo 07",
+                          "fill": "#172B40",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "semibold",
-                          "fill": "#172B40"
+                          "content": "Colombo 07"
                         },
                         {
                           "type": "icon",
@@ -15854,15 +15854,13 @@
                           "name": "Chevron",
                           "width": 12,
                           "height": 12,
-                          "icon": "chevron-down",
                           "library": "lucide",
+                          "icon": "chevron-down",
                           "fill": "#718096"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -16066,6 +16064,8 @@
                   "name": "Stats Card",
                   "width": "fill_container",
                   "height": 62,
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 14,
                   "padding": [
@@ -16081,28 +16081,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdBStN0",
                           "name": "Value",
-                          "content": "24",
+                          "fill": "#08755C",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#08755C"
+                          "content": "24"
                         },
                         {
                           "type": "text",
                           "id": "hdBStL0",
                           "name": "Label",
-                          "content": "Found",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Found"
                         }
                       ]
                     },
@@ -16121,28 +16121,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdBStN1",
                           "name": "Value",
-                          "content": "18",
+                          "fill": "#B83834",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#B83834"
+                          "content": "18"
                         },
                         {
                           "type": "text",
                           "id": "hdBStL1",
                           "name": "Label",
-                          "content": "Lost",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Lost"
                         }
                       ]
                     },
@@ -16161,34 +16161,32 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdBStN2",
                           "name": "Value",
-                          "content": "312",
+                          "fill": "#1049AD",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#1049AD"
+                          "content": "312"
                         },
                         {
                           "type": "text",
                           "id": "hdBStL2",
                           "name": "Label",
-                          "content": "Returned",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#718096"
+                          "content": "Returned"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -16738,6 +16736,8 @@
                   "id": "hdBRL2Card",
                   "name": "Lost Item Card",
                   "width": "fill_container",
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 14,
                   "gap": 11,
@@ -16765,8 +16765,8 @@
                           "name": "Icon",
                           "width": 18,
                           "height": 18,
-                          "icon": "smartphone",
                           "library": "lucide",
+                          "icon": "smartphone",
                           "fill": "#718096"
                         }
                       ]
@@ -16783,21 +16783,21 @@
                           "type": "text",
                           "id": "hdBRL2Name",
                           "name": "Name",
-                          "content": "iPhone 15 Pro (black case)",
+                          "fill": "#172B40",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "semibold",
-                          "fill": "#172B40"
+                          "content": "iPhone 15 Pro (black case)"
                         },
                         {
                           "type": "text",
                           "id": "hdBRL2Meta",
                           "name": "Meta",
-                          "content": "Galle Face · 6 hours ago",
+                          "fill": "#718096",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "regular",
-                          "fill": "#718096"
+                          "content": "Galle Face · 6 hours ago"
                         }
                       ]
                     },
@@ -16826,17 +16826,15 @@
                           "type": "text",
                           "id": "hdBRL2BT",
                           "name": "Label",
-                          "content": "LOST",
+                          "fill": "#B83834",
                           "fontFamily": "Inter",
                           "fontSize": 9.5,
                           "fontWeight": "bold",
-                          "fill": "#B83834"
+                          "content": "LOST"
                         }
                       ]
                     }
-                  ],
-                  "stroke": "#E2EAF2",
-                  "strokeWidth": 1
+                  ]
                 }
               ]
             },
@@ -17251,8 +17249,10 @@
                   "type": "frame",
                   "id": "a1L9z",
                   "name": "Sheet Head",
+                  "width": "fill_container",
                   "layout": "vertical",
                   "gap": 3,
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "text",
@@ -17264,8 +17264,7 @@
                       "fontWeight": "bold",
                       "letterSpacing": -0.3,
                       "textAlign": "center",
-                      "content": "What would you like to report?",
-                      "width": "fill_container"
+                      "content": "What would you like to report?"
                     },
                     {
                       "type": "text",
@@ -17275,13 +17274,10 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "regular",
-                      "content": "Your photos and details help Belongi find a match faster.",
-                      "width": "fill_container",
-                      "textAlign": "center"
+                      "textAlign": "center",
+                      "content": "Your photos and details help Belongi find a match faster."
                     }
-                  ],
-                  "width": "fill_container",
-                  "alignItems": "center"
+                  ]
                 },
                 {
                   "type": "frame",
@@ -64488,13 +64484,14 @@
               "id": "dk00650",
               "name": "Header",
               "width": "fill_container",
+              "height": 60,
               "fill": "#151718",
               "layout": "vertical",
-              "gap": 0,
               "padding": [
                 0,
                 20
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -64640,9 +64637,7 @@
                     }
                   ]
                 }
-              ],
-              "height": 60,
-              "alignItems": "center"
+              ]
             },
             {
               "type": "frame",
@@ -64688,19 +64683,19 @@
                           "name": "Search Icon",
                           "width": 16,
                           "height": 16,
-                          "icon": "search",
                           "library": "lucide",
+                          "icon": "search",
                           "fill": "#71787E"
                         },
                         {
                           "type": "text",
                           "id": "hdDSrchTxt",
                           "name": "Placeholder",
-                          "content": "Search items...",
+                          "fill": "#71787E",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "regular",
-                          "fill": "#71787E"
+                          "content": "Search items..."
                         }
                       ]
                     },
@@ -64716,12 +64711,12 @@
                       "type": "frame",
                       "id": "hdDLocBtn",
                       "name": "Location Filter",
+                      "cornerRadius": 8,
                       "gap": 4,
                       "padding": [
                         4,
                         6
                       ],
-                      "cornerRadius": 8,
                       "alignItems": "center",
                       "children": [
                         {
@@ -64730,19 +64725,19 @@
                           "name": "Pin",
                           "width": 13,
                           "height": 13,
-                          "icon": "map-pin",
                           "library": "lucide",
+                          "icon": "map-pin",
                           "fill": "#36D6C5"
                         },
                         {
                           "type": "text",
                           "id": "hdDLocTxt",
                           "name": "City",
-                          "content": "Colombo 07",
+                          "fill": "#E8EAEB",
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "semibold",
-                          "fill": "#E8EAEB"
+                          "content": "Colombo 07"
                         },
                         {
                           "type": "icon",
@@ -64750,8 +64745,8 @@
                           "name": "Chevron",
                           "width": 12,
                           "height": 12,
-                          "icon": "chevron-down",
                           "library": "lucide",
+                          "icon": "chevron-down",
                           "fill": "#A0A6AB"
                         }
                       ]
@@ -64975,28 +64970,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdDStN0",
                           "name": "Value",
-                          "content": "24",
+                          "fill": "#5BD68E",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#5BD68E"
+                          "content": "24"
                         },
                         {
                           "type": "text",
                           "id": "hdDStL0",
                           "name": "Label",
-                          "content": "Found",
+                          "fill": "#A0A6AB",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#A0A6AB"
+                          "content": "Found"
                         }
                       ]
                     },
@@ -65015,28 +65010,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdDStN1",
                           "name": "Value",
-                          "content": "18",
+                          "fill": "#F07A7A",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#F07A7A"
+                          "content": "18"
                         },
                         {
                           "type": "text",
                           "id": "hdDStL1",
                           "name": "Label",
-                          "content": "Lost",
+                          "fill": "#A0A6AB",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#A0A6AB"
+                          "content": "Lost"
                         }
                       ]
                     },
@@ -65055,28 +65050,28 @@
                       "width": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
-                      "alignItems": "center",
                       "justifyContent": "center",
+                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
                           "id": "hdDStN2",
                           "name": "Value",
-                          "content": "312",
+                          "fill": "#36D6C5",
                           "fontFamily": "Inter",
                           "fontSize": 19,
                           "fontWeight": "bold",
-                          "fill": "#36D6C5"
+                          "content": "312"
                         },
                         {
                           "type": "text",
                           "id": "hdDStL2",
                           "name": "Label",
-                          "content": "Returned",
+                          "fill": "#A0A6AB",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "medium",
-                          "fill": "#A0A6AB"
+                          "content": "Returned"
                         }
                       ]
                     }
@@ -65651,8 +65646,8 @@
                           "name": "Icon",
                           "width": 18,
                           "height": 18,
-                          "icon": "smartphone",
                           "library": "lucide",
+                          "icon": "smartphone",
                           "fill": "#A0A6AB"
                         }
                       ]
@@ -65669,21 +65664,21 @@
                           "type": "text",
                           "id": "hdDRL2Name",
                           "name": "Name",
-                          "content": "iPhone 15 Pro (black case)",
+                          "fill": "#E8EAEB",
                           "fontFamily": "Inter",
                           "fontSize": 12.5,
                           "fontWeight": "semibold",
-                          "fill": "#E8EAEB"
+                          "content": "iPhone 15 Pro (black case)"
                         },
                         {
                           "type": "text",
                           "id": "hdDRL2Meta",
                           "name": "Meta",
-                          "content": "Galle Face · 6 hours ago",
+                          "fill": "#A0A6AB",
                           "fontFamily": "Inter",
                           "fontSize": 10.5,
                           "fontWeight": "regular",
-                          "fill": "#A0A6AB"
+                          "content": "Galle Face · 6 hours ago"
                         }
                       ]
                     },
@@ -65712,11 +65707,11 @@
                           "type": "text",
                           "id": "hdDRL2BT",
                           "name": "Label",
-                          "content": "LOST",
+                          "fill": "#F9B9B6",
                           "fontFamily": "Inter",
                           "fontSize": 9.5,
                           "fontWeight": "bold",
-                          "fill": "#F9B9B6"
+                          "content": "LOST"
                         }
                       ]
                     }
@@ -96593,6 +96588,548 @@
                           "content": "Save changes"
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "psLight",
+          "x": 2000,
+          "y": 6280,
+          "name": "Add Photo Source Sheet",
+          "width": 390,
+          "height": 844,
+          "fill": "#F5F8FC",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ps0001",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "width": 390,
+              "height": 844,
+              "fill": "#172B4066"
+            },
+            {
+              "type": "frame",
+              "id": "ps0002",
+              "x": 0,
+              "y": 510,
+              "name": "Add Photo Source Sheet",
+              "width": 390,
+              "height": 334,
+              "fill": "#FFFFFF",
+              "cornerRadius": [
+                24,
+                24,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                12,
+                20,
+                26,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "ps0003",
+                  "name": "Drag Handle",
+                  "width": 38,
+                  "height": 4,
+                  "fill": "#D6E0EB",
+                  "cornerRadius": 2
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0004",
+                  "name": "Sheet Head",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ps0005",
+                      "name": "Sheet Title",
+                      "fill": "#172B40",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "textAlign": "center",
+                      "content": "Add a photo"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ps0006",
+                      "name": "Sheet Sub",
+                      "fill": "#718096",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "regular",
+                      "textAlign": "center",
+                      "content": "JPEG, PNG or WebP · large photos are auto-optimized."
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0007",
+                  "name": "Option Take a photo",
+                  "width": "fill_container",
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 14,
+                  "gap": 13,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ps0008",
+                      "name": "Icon Circle",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#E8EFFB",
+                      "cornerRadius": 22,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ps0009",
+                          "name": "Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "camera",
+                          "fill": "#1049AD"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ps0010",
+                      "name": "Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ps0011",
+                          "name": "Option Title",
+                          "fill": "#172B40",
+                          "fontFamily": "Inter",
+                          "fontSize": 13.5,
+                          "fontWeight": "bold",
+                          "content": "Take a photo"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ps0012",
+                          "name": "Option Sub",
+                          "fill": "#718096",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "regular",
+                          "content": "Use your camera to capture the item"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ps0013",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "#9AAFC7"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0014",
+                  "name": "Option Choose from gallery",
+                  "width": "fill_container",
+                  "stroke": "#E2EAF2",
+                  "strokeWidth": 1,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 14,
+                  "gap": 13,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ps0015",
+                      "name": "Icon Circle",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#E8EFFB",
+                      "cornerRadius": 22,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ps0016",
+                          "name": "Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "image",
+                          "fill": "#1049AD"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ps0017",
+                      "name": "Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ps0018",
+                          "name": "Option Title",
+                          "fill": "#172B40",
+                          "fontFamily": "Inter",
+                          "fontSize": 13.5,
+                          "fontWeight": "bold",
+                          "content": "Choose from gallery"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ps0019",
+                          "name": "Option Sub",
+                          "fill": "#718096",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "regular",
+                          "content": "Pick up to 4 existing photos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ps0020",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "#9AAFC7"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0021",
+                  "name": "Button Cancel",
+                  "width": "fill_container",
+                  "height": 44,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ps0022",
+                      "name": "Label",
+                      "fill": "#1049AD",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "semibold",
+                      "content": "Cancel"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "psDark",
+          "x": 4623,
+          "y": 6280,
+          "name": "Add Photo Source Sheet (Dark)",
+          "width": 390,
+          "height": 844,
+          "fill": "#1C1E1D",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ps0023",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "width": 390,
+              "height": 844,
+              "fill": "#00000099"
+            },
+            {
+              "type": "frame",
+              "id": "ps0024",
+              "x": 0,
+              "y": 510,
+              "name": "Add Photo Source Sheet",
+              "width": 390,
+              "height": 334,
+              "fill": "#252826",
+              "cornerRadius": [
+                24,
+                24,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                12,
+                20,
+                26,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "ps0025",
+                  "name": "Drag Handle",
+                  "width": 38,
+                  "height": 4,
+                  "fill": "#3B423E",
+                  "cornerRadius": 2
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0026",
+                  "name": "Sheet Head",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ps0027",
+                      "name": "Sheet Title",
+                      "fill": "#EAEDE9",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "textAlign": "center",
+                      "content": "Add a photo"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ps0028",
+                      "name": "Sheet Sub",
+                      "fill": "#9CA6A0",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "regular",
+                      "textAlign": "center",
+                      "content": "JPEG, PNG or WebP · large photos are auto-optimized."
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0029",
+                  "name": "Option Take a photo",
+                  "width": "fill_container",
+                  "fill": "#303431",
+                  "cornerRadius": 14,
+                  "gap": 13,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ps0030",
+                      "name": "Icon Circle",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#183834",
+                      "cornerRadius": 22,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ps0031",
+                          "name": "Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "camera",
+                          "fill": "#36D6C5"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ps0032",
+                      "name": "Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ps0033",
+                          "name": "Option Title",
+                          "fill": "#EAEDE9",
+                          "fontFamily": "Inter",
+                          "fontSize": 13.5,
+                          "fontWeight": "bold",
+                          "content": "Take a photo"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ps0034",
+                          "name": "Option Sub",
+                          "fill": "#9CA6A0",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "regular",
+                          "content": "Use your camera to capture the item"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ps0035",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "#9CA6A0"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0036",
+                  "name": "Option Choose from gallery",
+                  "width": "fill_container",
+                  "fill": "#303431",
+                  "cornerRadius": 14,
+                  "gap": 13,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ps0037",
+                      "name": "Icon Circle",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#183834",
+                      "cornerRadius": 22,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ps0038",
+                          "name": "Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "image",
+                          "fill": "#36D6C5"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ps0039",
+                      "name": "Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ps0040",
+                          "name": "Option Title",
+                          "fill": "#EAEDE9",
+                          "fontFamily": "Inter",
+                          "fontSize": 13.5,
+                          "fontWeight": "bold",
+                          "content": "Choose from gallery"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ps0041",
+                          "name": "Option Sub",
+                          "fill": "#9CA6A0",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "regular",
+                          "content": "Pick up to 4 existing photos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "ps0042",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "#9CA6A0"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ps0043",
+                  "name": "Button Cancel",
+                  "width": "fill_container",
+                  "height": 44,
+                  "layout": "vertical",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ps0044",
+                      "name": "Label",
+                      "fill": "#36D6C5",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "semibold",
+                      "content": "Cancel"
                     }
                   ]
                 }

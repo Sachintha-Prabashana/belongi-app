@@ -1,9 +1,15 @@
 package com.belongi.mobile.feature.item.presentation.report
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -37,10 +43,14 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,14 +77,17 @@ import com.belongi.mobile.ui.components.AppButton
 import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppPhotoPickerRow
 import com.belongi.mobile.ui.components.AppPhotoSlot
+import com.belongi.mobile.ui.components.AppPhotoSourceSheet
 import com.belongi.mobile.ui.components.AppStatusPill
 import com.belongi.mobile.ui.components.AppTextArea
 import com.belongi.mobile.ui.components.AppTextField
 import com.belongi.mobile.ui.components.AppTopBar
 import com.belongi.mobile.ui.theme.BelongiTheme
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.UUID
 
 @Composable
 fun ReportItemRoute(
@@ -86,6 +99,10 @@ fun ReportItemRoute(
     viewModel: ReportItemViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    var isPhotoSourceSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var pendingCameraUriString by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(mode) {
         viewModel.initialize(mode)
@@ -117,7 +134,58 @@ fun ReportItemRoute(
         }
     }
 
-    val launchPhotoPicker = {
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val capturedUri = pendingCameraUriString
+        pendingCameraUriString = null
+        if (success && !capturedUri.isNullOrBlank()) {
+            viewModel.onPhotosPicked(listOf(capturedUri))
+        } else if (!capturedUri.isNullOrBlank()) {
+            deleteTempCameraFile(context, capturedUri)
+        }
+    }
+
+    val launchCameraCapture = {
+        val tempFile = createTempCameraPhotoFile(context)
+        if (tempFile == null) {
+            viewModel.onPhotoError(R.string.item_error_camera_unavailable)
+        } else {
+            val contentUri = runCatching {
+                FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    tempFile
+                )
+            }.getOrNull()
+
+            if (contentUri == null) {
+                tempFile.delete()
+                viewModel.onPhotoError(R.string.item_error_camera_unavailable)
+            } else {
+                pendingCameraUriString = contentUri.toString()
+                runCatching {
+                    takePictureLauncher.launch(contentUri)
+                }.onFailure {
+                    pendingCameraUriString = null
+                    tempFile.delete()
+                    viewModel.onPhotoError(R.string.item_error_camera_unavailable)
+                }
+            }
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            launchCameraCapture()
+        } else {
+            viewModel.onPhotoError(R.string.item_error_camera_permission_denied)
+        }
+    }
+
+    val launchGalleryPicker = {
         val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
         if (uiState.remainingPhotoSlots <= 1) {
             singlePhotoLauncher.launch(request)
@@ -137,7 +205,7 @@ fun ReportItemRoute(
         ReportItemScreen(
             uiState = uiState,
             onBackClick = onBackClick,
-            onAddPhotosClick = launchPhotoPicker,
+            onAddPhotosClick = { isPhotoSourceSheetVisible = true },
             onRemovePhotoSlot = viewModel::onRemovePhotoSlot,
             onTitleChange = viewModel::onTitleChanged,
             onDescriptionChange = viewModel::onDescriptionChanged,
@@ -157,6 +225,29 @@ fun ReportItemRoute(
             },
             onRetryInitialLoad = viewModel::retryInitialLoad
         )
+
+        if (isPhotoSourceSheetVisible) {
+            AppPhotoSourceSheet(
+                remainingSlots = uiState.remainingPhotoSlots,
+                onTakePhotoClick = {
+                    isPhotoSourceSheetVisible = false
+                    val hasCameraPermission = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (hasCameraPermission) {
+                        launchCameraCapture()
+                    } else {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                },
+                onChooseGalleryClick = {
+                    isPhotoSourceSheetVisible = false
+                    launchGalleryPicker()
+                },
+                onDismiss = { isPhotoSourceSheetVisible = false }
+            )
+        }
     }
 }
 
@@ -763,6 +854,36 @@ private fun SubmittedStepRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+private const val CAMERA_CACHE_DIR = "camera_photos"
+private const val STALE_CAMERA_FILE_MAX_AGE_MS = 24L * 60L * 60L * 1000L
+
+private fun createTempCameraPhotoFile(context: Context): File? {
+    return runCatching {
+        val dir = File(context.cacheDir, CAMERA_CACHE_DIR).apply {
+            if (!exists()) mkdirs()
+        }
+        val cutoff = System.currentTimeMillis() - STALE_CAMERA_FILE_MAX_AGE_MS
+        dir.listFiles()?.forEach { file ->
+            if (file.isFile && file.lastModified() < cutoff) {
+                file.delete()
+            }
+        }
+        File(dir, "belongi_${UUID.randomUUID()}.jpg").apply {
+            createNewFile()
+        }
+    }.getOrNull()
+}
+
+private fun deleteTempCameraFile(context: Context, uriString: String) {
+    runCatching {
+        val fileName = Uri.parse(uriString).lastPathSegment ?: return
+        val file = File(File(context.cacheDir, CAMERA_CACHE_DIR), fileName)
+        if (file.exists()) {
+            file.delete()
+        }
     }
 }
 

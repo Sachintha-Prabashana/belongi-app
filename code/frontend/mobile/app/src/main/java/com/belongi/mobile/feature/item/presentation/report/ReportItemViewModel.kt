@@ -170,6 +170,15 @@ class ReportItemViewModel @Inject constructor(
         }
     }
 
+    fun onPhotoError(@androidx.annotation.StringRes errorRes: Int) {
+        _uiState.update {
+            it.copy(
+                photoErrorRes = errorRes,
+                bannerErrorRes = null
+            )
+        }
+    }
+
     fun onRemovePhotoSlot(slotId: String) {
         _uiState.update { state ->
             if (slotId.startsWith(REMOTE_SLOT_PREFIX)) {
