@@ -81,15 +81,15 @@ class UserShellTest {
         viewModel.onDismissReportSheet()
         assertFalse(viewModel.uiState.value.isReportSheetVisible)
 
-        // Choose "I lost something" -> closes sheet, emits StartReport(LOST), shows info banner
+        // Choose "Report lost" -> closes sheet and emits StartReport(LOST)
         viewModel.onOpenReportSheet()
         viewModel.onReportTypeSelected(ReportIntentType.LOST)
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.isReportSheetVisible)
-        assertNotNull(viewModel.uiState.value.infoBannerRes)
+        assertNull(viewModel.uiState.value.infoBannerRes)
         assertEquals(UserShellEvent.StartReport(ReportIntentType.LOST), viewModel.events.first())
 
-        // Switching tabs clears info banner
+        // Switching tabs keeps info banner clear
         viewModel.onDestinationSelected(UserDestination.REPORTS)
         assertEquals(UserDestination.REPORTS, viewModel.uiState.value.selectedDestination)
         assertNull(viewModel.uiState.value.infoBannerRes)
@@ -102,6 +102,30 @@ class UserShellTest {
         advanceUntilIdle()
         assertTrue(fakeRepo.loggedOut)
         assertEquals(UserShellEvent.SignedOut, viewModel.events.first())
+    }
+
+    @Test
+    fun `admin user in user view sees role guard banner instead of report sheet`() = runTest {
+        val fakeRepo = FakeUserAuthRepository(
+            AuthSessionStatus.Authenticated(
+                AuthUser(
+                    id = 1L,
+                    fullName = "Belongi Admin",
+                    email = "admin@belongi.com",
+                    role = "ADMIN"
+                )
+            )
+        )
+        val viewModel = UserShellViewModel(
+            observeAuthSessionUseCase = ObserveAuthSessionUseCase(fakeRepo),
+            logoutUseCase = LogoutUseCase(fakeRepo)
+        )
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.isAdmin)
+        viewModel.onOpenReportSheet()
+        assertFalse(viewModel.uiState.value.isReportSheetVisible)
+        assertNotNull(viewModel.uiState.value.infoBannerRes)
     }
 
     private class FakeUserAuthRepository(initial: AuthSessionStatus) : AuthRepository {

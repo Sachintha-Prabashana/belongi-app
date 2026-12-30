@@ -296,4 +296,96 @@
     <string name="item_error_not_found">This item is no longer available.</string>
     <string name="item_error_forbidden">You don\'t have permission to modify this report.</string>
     <string name="item_error_inactive_category">The selected category is no longer active. Please pick another.</string>
+    <string name="item_error_media_storage">Cloud photo storage is temporarily unavailable. Please try again.</string>
+
+    <!-- Relative Time & Card Labels -->
+    <string name="item_time_just_now">Just now</string>
+    <string name="item_time_minutes_ago">%1$d min ago</string>
+    <string name="item_time_hours_ago">%1$d hr ago</string>
+    <string name="item_time_yesterday">Yesterday</string>
+    <string name="item_time_days_ago">%1$d days ago</string>
+    <string name="item_photo_count_badge">%1$d</string>
+
+    <!-- Unified Report Lost / Found & Edit Screen (F5uii, dk00953, E693k) -->
+    <string name="report_lost_top_title">Report a lost item</string>
+    <string name="report_found_top_title">Report a found item</string>
+    <string name="report_edit_top_title">Edit report</string>
+    <string name="report_top_subtitle">Photos &amp; item details</string>
+    <string name="report_lost_form_hint">Tell us what you lost — clear details help nearby members recognize it.</string>
+    <string name="report_found_form_hint">Tell us what you found — clear details help the owner confirm it.</string>
+    <string name="report_edit_form_hint">Update your item details or photos below.</string>
+
+    <string name="report_field_title_label">Item name</string>
+    <string name="report_field_title_lost_placeholder">e.g. Black leather bifold wallet</string>
+    <string name="report_field_title_found_placeholder">e.g. Blue canvas backpack</string>
+    <string name="report_field_desc_label">Description</string>
+    <string name="report_field_desc_placeholder">Brand, color, size, and any visible distinguishing details…</string>
+    <string name="report_field_category_label">Category</string>
+    <string name="report_field_category_placeholder">Select category</string>
+    <string name="report_field_date_lost_label">Date lost</string>
+    <string name="report_field_date_found_label">Date found</string>
+    <string name="report_field_date_placeholder">Select date</string>
+    <string name="report_field_location_lost_label">Where did you lose it?</string>
+    <string name="report_field_location_found_label">Where did you find it?</string>
+    <string name="report_field_location_placeholder">e.g. Main Library Entrance</string>
+    <string name="report_field_city_label">City or area</string>
+    <string name="report_field_city_placeholder">e.g. Colombo 07</string>
+    <string name="report_field_phone_label">Contact phone (optional)</string>
+    <string name="report_field_phone_placeholder">+94 77 123 4567</string>
+    <string name="report_field_phone_helper">Shown on your report only if you provide it.</string>
+
+    <string name="report_submit_button">Submit report</string>
+    <string name="report_save_changes_button">Save changes</string>
+    <string name="report_stage_saving_details">Saving report details…</string>
+    <string name="report_stage_uploading_photos">Uploading photos…</string>
+    <string name="report_retry_photos_button">Retry photo upload</string>
+    <string name="report_view_without_photos_button">View report now</string>
+    <string name="report_date_picker_confirm">Confirm</string>
+    <string name="report_date_picker_cancel">Cancel</string>
+
+    <!-- Category Picker Bottom Sheet -->
+    <string name="category_picker_title">Choose a category</string>
+    <string name="category_picker_subtitle">Pick a specific subcategory or general parent</string>
+    <string name="category_picker_search_placeholder">Filter categories…</string>
+    <string name="category_picker_general_option">All %1$s (general)</string>
+    <string name="category_picker_empty_title">No matching categories</string>
+    <string name="category_picker_empty_subtitle">Try a different search term.</string>
+    <string name="category_picker_load_error">Unable to load categories right now.</string>
+
+    <!-- Report Submitted Confirmation View (IP17c — Non-AI v1) -->
+    <string name="report_submitted_title">Your report is live</string>
+    <string name="report_submitted_subtitle">Your report is now published in Explore so nearby community members can recognize it and reach out.</string>
+    <string name="report_submitted_id_chip">Report #%1$d</string>
+    <string name="report_submitted_published_label">Published to Explore</string>
+    <string name="report_submitted_summary_meta">%1$s · %2$s · %3$s</string>
+    <string name="report_submitted_step_1">Visible immediately in Explore &amp; Search</string>
+    <string name="report_submitted_step_2">Members can contact you or submit a claim</string>
+    <string name="report_submitted_step_3">Ownership is verified before handover</string>
+    <string name="report_submitted_view_button">View my report</string>
+    <string name="report_submitted_home_button">Back to home</string>
+
+    <!-- Item Details Screen (lwSYa / dk00884 — Non-AI v1) -->
+    <string name="item_detail_top_title">Item details</string>
+    <string name="item_detail_reported_meta">Reported %1$s · %2$s</string>
+    <string name="item_detail_event_date_tag">%1$s %2$s</string>
+    <string name="item_detail_event_lost_prefix">Lost</string>
+    <string name="item_detail_event_found_prefix">Found</string>
+    <string name="item_detail_description_heading">Description</string>
+    <string name="item_detail_reported_by_heading">Reported by</string>
+    <string name="item_detail_reporter_verified_sub">Community member · Verified account</string>
+    <string name="item_detail_contact_phone_label">Phone: %1$s</string>
+    <string name="item_detail_action_edit">Edit</string>
+    <string name="item_detail_action_mark_closed">Mark closed</string>
+    <string name="item_detail_action_reopen">Reopen</string>
+    <string name="item_detail_action_delete">Delete</string>
+    <string name="item_detail_action_call_reporter">Call reporter</string>
+    <string name="item_detail_action_contact_reporter">Contact reporter</string>
+    <string name="item_detail_no_phone_info">This reporter didn\'t share a direct phone number. In-app claims &amp; chat arrive in Phase 4.</string>
+    <string name="item_detail_status_closed_success">Report marked as closed.</string>
+    <string name="item_detail_status_reopened_success">Report reopened and visible in Explore.</string>
+    <string name="item_detail_updated_success">Report updated successfully.</string>
+    <string name="item_detail_delete_title">Delete this report?</string>
+    <string name="item_detail_delete_body">This removes your report from Explore and your active reports list.</string>
+    <string name="item_detail_delete_confirm">Delete report</string>
+    <string name="item_detail_delete_cancel">Cancel</string>
 </resources>

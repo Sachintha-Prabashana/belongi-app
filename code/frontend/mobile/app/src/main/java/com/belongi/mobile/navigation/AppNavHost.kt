@@ -26,6 +26,11 @@ import com.belongi.mobile.feature.admin.presentation.shell.AdminShellRoute
 import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
 import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
+import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.detail.ItemDetailRoute
+import com.belongi.mobile.feature.item.presentation.report.ReportFormMode
+import com.belongi.mobile.feature.item.presentation.report.ReportItemRoute
+import com.belongi.mobile.feature.user.presentation.shell.ReportIntentType
 import com.belongi.mobile.feature.user.presentation.shell.UserShellRoute
 import com.belongi.mobile.ui.components.AppBrandMark
 import com.belongi.mobile.ui.components.AppTopBar
@@ -122,11 +127,93 @@ fun AppNavHost(
             UserShellRoute(
                 canReturnToAdmin = navController.previousBackStackEntry != null,
                 onReturnToAdminClick = { navController.popBackStack() },
+                onStartReport = { intentType ->
+                    val wireType = when (intentType) {
+                        ReportIntentType.LOST -> ItemType.LOST.name
+                        ReportIntentType.FOUND -> ItemType.FOUND.name
+                    }
+                    navController.navigate(ReportItemDest(itemType = wireType))
+                },
                 onSignedOut = {
                     navController.navigate(LoginDest()) {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
+                }
+            )
+        }
+
+        composable<ReportItemDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ReportItemDest>()
+            val itemType = ItemType.fromWire(route.itemType)
+            ReportItemRoute(
+                mode = ReportFormMode.Create(itemType),
+                onBackClick = { navController.popBackStack() },
+                onViewSubmittedReport = { createdId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.navigate(ItemDetailDest(itemId = createdId)) {
+                        popUpTo<ReportItemDest> { inclusive = true }
+                    }
+                },
+                onBackToHome = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                },
+                onEditCompleted = { navController.popBackStack() }
+            )
+        }
+
+        composable<EditItemDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<EditItemDest>()
+            ReportItemRoute(
+                mode = ReportFormMode.Edit(route.itemId),
+                onBackClick = { navController.popBackStack() },
+                onViewSubmittedReport = { navController.popBackStack() },
+                onBackToHome = { navController.popBackStack() },
+                onEditCompleted = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEM_EDITED, true)
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable<ItemDetailDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ItemDetailDest>()
+            val refreshAfterEdit by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_ITEM_EDITED, false)
+                .collectAsStateWithLifecycle()
+
+            ItemDetailRoute(
+                itemId = route.itemId,
+                refreshAfterEdit = refreshAfterEdit,
+                onConsumedRefreshAfterEdit = {
+                    backStackEntry.savedStateHandle[NAV_KEY_ITEM_EDITED] = false
+                },
+                onBackClick = {
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                },
+                onEditClick = { id ->
+                    navController.navigate(EditItemDest(itemId = id))
+                },
+                onItemDeleted = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
                 }
             )
         }
@@ -166,3 +253,6 @@ private fun PlaceholderAuthSubScreen(
         }
     }
 }
+
+internal const val NAV_KEY_ITEM_EDITED = "belongi_item_edited"
+internal const val NAV_KEY_ITEMS_REFRESH_NEEDED = "belongi_items_refresh_needed"
