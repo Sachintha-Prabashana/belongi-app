@@ -257,4 +257,43 @@
     <string name="user_profile_top_subtitle">Your Belongi account</string>
     <string name="user_profile_verified_badge">MEMBER</string>
     <string name="user_tab_placeholder_message">This section will connect to live item data in Phase 3.</string>
+
+    <!-- Shared Item & Photo Picker UI Components -->
+    <string name="photo_picker_add_label">Add photo</string>
+    <string name="photo_picker_hint_title">Up to %1$d photos</string>
+    <string name="photo_picker_hint_subtitle">JPEG, PNG or WebP · max 5 MB each.</string>
+    <string name="cd_remove_photo">Remove photo</string>
+    <string name="cd_item_photo">Item photo</string>
+    <string name="text_area_char_counter">%1$d / %2$d</string>
+
+    <!-- Item Types & Status Badges -->
+    <string name="item_badge_lost">LOST</string>
+    <string name="item_badge_found">FOUND</string>
+    <string name="item_badge_open">OPEN</string>
+    <string name="item_badge_closed">CLOSED</string>
+    <string name="item_badge_resolved">RESOLVED</string>
+    <string name="item_badge_removed">REMOVED</string>
+
+    <!-- Item Report Validation & Upload Errors -->
+    <string name="item_error_title_required">Item name is required</string>
+    <string name="item_error_title_too_long">Item name must not exceed 150 characters</string>
+    <string name="item_error_description_required">Description is required</string>
+    <string name="item_error_description_too_long">Description must not exceed 2000 characters</string>
+    <string name="item_error_category_required">Please select a category</string>
+    <string name="item_error_location_required">Location is required</string>
+    <string name="item_error_location_too_long">Location must not exceed 200 characters</string>
+    <string name="item_error_city_required">City or area is required</string>
+    <string name="item_error_city_too_long">City must not exceed 100 characters</string>
+    <string name="item_error_date_required">Please select the date</string>
+    <string name="item_error_date_future">Date cannot be in the future</string>
+    <string name="item_error_phone_too_long">Contact phone must not exceed 20 characters</string>
+    <string name="item_error_photo_max_count">You can attach at most 4 photos per item.</string>
+    <string name="item_error_photo_invalid_format">Only JPEG, JPG, PNG, and WebP images are supported.</string>
+    <string name="item_error_photo_too_large">Each photo must be 5 MB or smaller.</string>
+    <string name="item_error_photo_read_failed">Couldn\'t read one of the selected photos. Please pick it again.</string>
+    <string name="item_error_photo_upload_partial">Your report was saved, but uploading photos failed. Retry uploading photos or view your report.</string>
+    <string name="item_error_admin_cannot_report">Switch to a standard user account to submit lost or found reports.</string>
+    <string name="item_error_not_found">This item is no longer available.</string>
+    <string name="item_error_forbidden">You don\'t have permission to modify this report.</string>
+    <string name="item_error_inactive_category">The selected category is no longer active. Please pick another.</string>
 </resources>

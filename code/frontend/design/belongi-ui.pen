@@ -14449,83 +14449,62 @@
                 {
                   "type": "frame",
                   "id": "GN2Ts",
-                  "name": "Matches",
+                  "name": "Reporter Section",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 9,
+                  "gap": 8,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "iHMmc",
-                      "name": "Section Header",
-                      "width": "fill_container",
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "AJ4Ns",
-                          "name": "Section Title",
-                          "fill": "#172B40",
-                          "fontFamily": "Inter",
-                          "fontSize": 15,
-                          "fontWeight": "bold",
-                          "letterSpacing": -0.2,
-                          "content": "Possible matches"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Js4Lg",
-                          "name": "Section Link",
-                          "fill": "#1049AD",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "semibold",
-                          "content": "2 found"
-                        }
-                      ]
+                      "type": "text",
+                      "id": "AJ4Ns",
+                      "name": "Section Title",
+                      "fill": "#172B40",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "bold",
+                      "content": "Reported by"
                     },
                     {
                       "type": "frame",
                       "id": "pt2bu",
-                      "name": "Match Row",
+                      "name": "Reporter Card",
                       "width": "fill_container",
                       "stroke": "#E2EAF2",
                       "strokeWidth": 1,
                       "fill": "#FFFFFF",
                       "cornerRadius": 13,
                       "gap": 11,
-                      "padding": 11,
+                      "padding": 12,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
                           "id": "y6r3E",
-                          "name": "Match Thumb",
-                          "width": 42,
-                          "height": 42,
-                          "fill": "#EAF3F8",
-                          "cornerRadius": 11,
+                          "name": "Avatar",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "#E8EFFB",
+                          "cornerRadius": 20,
                           "layout": "vertical",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
+                              "type": "text",
                               "id": "j34Na",
-                              "name": "Icon",
-                              "width": 19,
-                              "height": 19,
-                              "library": "lucide",
-                              "icon": "wallet",
-                              "fill": "#6E96C6"
+                              "name": "Initials",
+                              "fill": "#1049AD",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "bold",
+                              "content": "KS"
                             }
                           ]
                         },
                         {
                           "type": "frame",
                           "id": "q9KWg8",
-                          "name": "Match Copy",
+                          "name": "Reporter Copy",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
@@ -14533,80 +14512,47 @@
                             {
                               "type": "text",
                               "id": "m0Oh9",
-                              "name": "Match Title",
+                              "name": "Reporter Name",
                               "fill": "#172B40",
                               "fontFamily": "Inter",
-                              "fontSize": 11.5,
+                              "fontSize": 12.5,
                               "fontWeight": "semibold",
-                              "content": "Your lost wallet report"
+                              "content": "Kasun Silva"
                             },
                             {
                               "type": "text",
                               "id": "e50GJ",
-                              "name": "Match Sub",
+                              "name": "Reporter Sub",
                               "fill": "#718096",
                               "fontFamily": "Inter",
-                              "fontSize": 10,
+                              "fontSize": 10.5,
                               "fontWeight": "regular",
-                              "content": "Colombo 07 · matched 2h ago"
+                              "content": "Community member · Verified account"
                             }
                           ]
                         },
                         {
                           "type": "frame",
                           "id": "Qhvfd",
-                          "name": "Mini Ring",
-                          "width": 40,
-                          "height": 40,
-                          "layout": "none",
+                          "name": "Status Pill",
+                          "height": 24,
+                          "fill": "#E7F8F3",
+                          "cornerRadius": 12,
+                          "padding": [
+                            0,
+                            9
+                          ],
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "ellipse",
-                              "id": "iyAWd",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Track",
-                              "width": 40,
-                              "height": 40,
-                              "fill": "#DCEDE8",
-                              "innerRadius": 0.82
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "RRu6j",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Arc",
-                              "width": 40,
-                              "height": 40,
-                              "fill": "#16C9A0",
-                              "innerRadius": 0.82,
-                              "startAngle": 90,
-                              "sweepAngle": -338.4
-                            },
-                            {
-                              "type": "frame",
-                              "id": "h4pmq",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Center",
-                              "width": 40,
-                              "height": 40,
-                              "layout": "vertical",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "p7IwQo",
-                                  "name": "Pct",
-                                  "fill": "#16C9A0",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "bold",
-                                  "content": "94"
-                                }
-                              ]
+                              "type": "text",
+                              "id": "p7IwQo",
+                              "name": "Pill Text",
+                              "fill": "#0B8F71",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "bold",
+                              "content": "OPEN"
                             }
                           ]
                         }
@@ -17672,51 +17618,9 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "medium",
-                      "content": "Step 1 of 3 · Item details"
+                      "content": "Photos & item details"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "UZ0v4",
-              "name": "Progress",
-              "width": "fill_container",
-              "gap": 6,
-              "padding": [
-                2,
-                20,
-                12,
-                20
-              ],
-              "children": [
-                {
-                  "type": "rectangle",
-                  "id": "d99UE",
-                  "name": "Seg 1",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#1049AD",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "vSh4a",
-                  "name": "Seg 2",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#DBE6F2",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "ebGDS",
-                  "name": "Seg 3",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#DBE6F2",
-                  "cornerRadius": 2
                 }
               ]
             },
@@ -17743,7 +17647,7 @@
                   "fontSize": 11.5,
                   "fontWeight": "regular",
                   "lineHeight": 1.45,
-                  "content": "Tell us what you lost — the more detail, the better the match.",
+                  "content": "Tell us what you lost — clear details help nearby members recognize it.",
                   "textGrowth": "fixed-width"
                 },
                 {
@@ -17894,7 +17798,7 @@
                           "fontSize": 9.5,
                           "fontWeight": "regular",
                           "lineHeight": 1.35,
-                          "content": "Clear, well-lit photos match best.",
+                          "content": "JPEG, PNG or WebP · max 5 MB each.",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -18217,49 +18121,20 @@
                 {
                   "type": "frame",
                   "id": "X4Kze3",
-                  "name": "Private Field",
+                  "name": "Contact Phone Field",
                   "width": "fill_container",
                   "layout": "vertical",
                   "gap": 6,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "vmfuE",
-                      "name": "Label Row",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "lGpp9",
-                          "name": "Lock",
-                          "width": 12,
-                          "height": 12,
-                          "library": "lucide",
-                          "icon": "lock",
-                          "fill": "#2362C9"
-                        },
-                        {
-                          "type": "text",
-                          "id": "wBTyH",
-                          "name": "Field Label",
-                          "fill": "#172B40",
-                          "fontFamily": "Inter",
-                          "fontSize": 11.5,
-                          "fontWeight": "semibold",
-                          "content": "Private identifying detail"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Z65cT",
-                          "name": "Optional",
-                          "fill": "#9AAFC7",
-                          "fontFamily": "Inter",
-                          "fontSize": 9.5,
-                          "fontWeight": "medium",
-                          "content": "Optional"
-                        }
-                      ]
+                      "type": "text",
+                      "id": "wBTyH",
+                      "name": "Field Label",
+                      "fill": "#172B40",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "semibold",
+                      "content": "Contact phone (optional)"
                     },
                     {
                       "type": "frame",
@@ -18271,12 +18146,23 @@
                       "strokeWidth": 1,
                       "fill": "#FFFFFF",
                       "cornerRadius": 11,
+                      "gap": 8,
                       "padding": [
                         0,
                         12
                       ],
                       "alignItems": "center",
                       "children": [
+                        {
+                          "type": "icon",
+                          "id": "lGpp9",
+                          "name": "Phone",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "icon": "phone",
+                          "fill": "#718096"
+                        },
                         {
                           "type": "text",
                           "id": "k6VCn",
@@ -18286,20 +18172,10 @@
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "regular",
-                          "content": "e.g. a name sticker inside the card slot",
+                          "content": "+94 77 123 4567",
                           "textGrowth": "fixed-width"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "p2XxgQ",
-                      "name": "Helper",
-                      "fill": "#718096",
-                      "fontFamily": "Inter",
-                      "fontSize": 10,
-                      "fontWeight": "regular",
-                      "content": "Only shown to people who claim this item."
                     }
                   ]
                 }
@@ -18328,7 +18204,7 @@
                 {
                   "type": "frame",
                   "id": "FfW5a",
-                  "name": "Button Continue to preview",
+                  "name": "Button Submit report",
                   "width": "fill_container",
                   "height": 50,
                   "fill": "#1049AD",
@@ -18359,7 +18235,7 @@
                       "fontFamily": "Inter",
                       "fontSize": 14.5,
                       "fontWeight": "semibold",
-                      "content": "Continue to preview"
+                      "content": "Submit report"
                     }
                   ]
                 }
@@ -18510,51 +18386,9 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "medium",
-                      "content": "Step 1 of 3 · Item details"
+                      "content": "Photos & item details"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "tPkqT",
-              "name": "Progress",
-              "width": "fill_container",
-              "gap": 6,
-              "padding": [
-                2,
-                20,
-                12,
-                20
-              ],
-              "children": [
-                {
-                  "type": "rectangle",
-                  "id": "MYgO7",
-                  "name": "Seg 1",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#1049AD",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "M66QvL",
-                  "name": "Seg 2",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#DBE6F2",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "fQPKR",
-                  "name": "Seg 3",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#DBE6F2",
-                  "cornerRadius": 2
                 }
               ]
             },
@@ -18732,7 +18566,7 @@
                           "fontSize": 9.5,
                           "fontWeight": "regular",
                           "lineHeight": 1.35,
-                          "content": "Clear, well-lit photos match best.",
+                          "content": "JPEG, PNG or WebP · max 5 MB each.",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -19055,7 +18889,7 @@
                 {
                   "type": "frame",
                   "id": "bu8IV",
-                  "name": "Handover Field",
+                  "name": "Contact Phone Field",
                   "width": "fill_container",
                   "layout": "vertical",
                   "gap": 6,
@@ -19068,90 +18902,46 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "semibold",
-                      "content": "Handover preference"
+                      "content": "Contact phone (optional)"
                     },
                     {
                       "type": "frame",
                       "id": "ahkRU",
-                      "name": "Segmented",
+                      "name": "Input",
                       "width": "fill_container",
-                      "gap": 6,
+                      "height": 46,
+                      "stroke": "#E2EAF2",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 11,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
                       "children": [
                         {
-                          "type": "frame",
+                          "type": "icon",
                           "id": "QLc8q",
-                          "name": "Seg Meet in public",
-                          "width": "fill_container",
-                          "height": 38,
-                          "fill": "#E8EFFB",
-                          "cornerRadius": 10,
-                          "layout": "vertical",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "lHEDW",
-                              "name": "Seg Label",
-                              "fill": "#1049AD",
-                              "fontFamily": "Inter",
-                              "fontSize": 9.5,
-                              "fontWeight": "semibold",
-                              "content": "Public"
-                            }
-                          ]
+                          "name": "Phone",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "icon": "phone",
+                          "fill": "#718096"
                         },
                         {
-                          "type": "frame",
-                          "id": "k8BNd",
-                          "name": "Seg Police station",
+                          "type": "text",
+                          "id": "lHEDW",
+                          "name": "Value",
                           "width": "fill_container",
-                          "height": 38,
-                          "stroke": "#E2EAF2",
-                          "strokeWidth": 1,
-                          "fill": "#FFFFFF",
-                          "cornerRadius": 10,
-                          "layout": "vertical",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "yCXhb",
-                              "name": "Seg Label",
-                              "fill": "#718096",
-                              "fontFamily": "Inter",
-                              "fontSize": 9.5,
-                              "fontWeight": "semibold",
-                              "content": "Police"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "rCgN3",
-                          "name": "Seg Front desk",
-                          "width": "fill_container",
-                          "height": 38,
-                          "stroke": "#E2EAF2",
-                          "strokeWidth": 1,
-                          "fill": "#FFFFFF",
-                          "cornerRadius": 10,
-                          "layout": "vertical",
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "B3RbLg",
-                              "name": "Seg Label",
-                              "fill": "#718096",
-                              "fontFamily": "Inter",
-                              "fontSize": 9.5,
-                              "fontWeight": "semibold",
-                              "content": "Front desk"
-                            }
-                          ]
+                          "fill": "#9AAFC7",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "regular",
+                          "content": "+94 77 123 4567",
+                          "textGrowth": "fixed-width"
                         }
                       ]
                     }
@@ -20090,7 +19880,7 @@
                   "fontWeight": "regular",
                   "lineHeight": 1.55,
                   "textAlign": "center",
-                  "content": "We're scanning nearby found reports and will notify you the moment something looks like a match.",
+                  "content": "Your report is now published in Explore so nearby community members can recognize it and reach out.",
                   "textGrowth": "fixed-width"
                 },
                 {
@@ -20134,20 +19924,20 @@
                 {
                   "type": "frame",
                   "id": "u4c1Qs",
-                  "name": "Scan Card",
+                  "name": "Published Summary Card",
                   "width": "fill_container",
                   "stroke": "#E2EAF2",
                   "strokeWidth": 1,
                   "fill": "#FFFFFF",
                   "cornerRadius": 14,
                   "layout": "vertical",
-                  "gap": 9,
+                  "gap": 8,
                   "padding": 14,
                   "children": [
                     {
                       "type": "frame",
                       "id": "ampc0",
-                      "name": "Scan Row",
+                      "name": "Summary Header",
                       "width": "fill_container",
                       "justifyContent": "space_between",
                       "alignItems": "center",
@@ -20155,73 +19945,79 @@
                         {
                           "type": "frame",
                           "id": "y8cYuI",
-                          "name": "Scan Label",
-                          "gap": 7,
+                          "name": "Published Label",
+                          "gap": 6,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
                               "id": "p5NQL",
-                              "name": "Sparkles",
+                              "name": "Check Circle",
                               "width": 14,
                               "height": 14,
                               "library": "lucide",
-                              "icon": "sparkles",
-                              "fill": "#2362C9"
+                              "icon": "circle-check",
+                              "fill": "#0B8F71"
                             },
                             {
                               "type": "text",
                               "id": "BOtib",
-                              "name": "Scan Text",
-                              "fill": "#172B40",
+                              "name": "Published Text",
+                              "fill": "#0B8F71",
                               "fontFamily": "Inter",
-                              "fontSize": 11.5,
+                              "fontSize": 11,
                               "fontWeight": "semibold",
-                              "content": "Scanning 128 nearby reports"
+                              "content": "Published to Explore"
                             }
                           ]
                         },
                         {
-                          "type": "text",
-                          "id": "e2Lpdz",
-                          "name": "Scan Pct",
-                          "fill": "#2362C9",
-                          "fontFamily": "Inter",
-                          "fontSize": 11,
-                          "fontWeight": "bold",
-                          "content": "62%"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "sS6fP",
-                      "name": "Scan Track",
-                      "width": "fill_container",
-                      "height": 6,
-                      "fill": "#E4EDF7",
-                      "cornerRadius": 3,
-                      "children": [
-                        {
-                          "type": "rectangle",
-                          "id": "PoRKm",
-                          "name": "Scan Fill",
-                          "width": 210,
-                          "height": 6,
-                          "fill": "#2362C9",
-                          "cornerRadius": 3
+                          "type": "frame",
+                          "id": "sS6fP",
+                          "name": "Badge OPEN",
+                          "height": 22,
+                          "fill": "#E8EFFB",
+                          "cornerRadius": 7,
+                          "padding": [
+                            0,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "e2Lpdz",
+                              "name": "Status Text",
+                              "fill": "#1049AD",
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "bold",
+                              "letterSpacing": 0.5,
+                              "content": "OPEN"
+                            }
+                          ]
                         }
                       ]
                     },
                     {
                       "type": "text",
+                      "id": "PoRKm",
+                      "name": "Summary Title",
+                      "fill": "#172B40",
+                      "fontFamily": "Inter",
+                      "fontSize": 13.5,
+                      "fontWeight": "bold",
+                      "content": "Black leather wallet"
+                    },
+                    {
+                      "type": "text",
                       "id": "VaNFm",
-                      "name": "Scan Sub",
+                      "name": "Summary Meta",
                       "fill": "#718096",
                       "fontFamily": "Inter",
-                      "fontSize": 10,
-                      "fontWeight": "regular",
-                      "content": "Usually takes under a minute. You can close the app."
+                      "fontSize": 11,
+                      "fontWeight": "medium",
+                      "content": "Lost · Accessories · Colombo 07"
                     }
                   ]
                 },
@@ -20253,7 +20049,7 @@
                           "width": 13,
                           "height": 13,
                           "library": "lucide",
-                          "icon": "bell",
+                          "icon": "search",
                           "fill": "#2362C9"
                         },
                         {
@@ -20264,7 +20060,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "medium",
-                          "content": "We notify matching owners"
+                          "content": "Visible immediately in Explore & Search"
                         }
                       ]
                     },
@@ -20293,7 +20089,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "medium",
-                          "content": "Chat opens only when both agree"
+                          "content": "Members can contact you or submit a claim"
                         }
                       ]
                     },
@@ -20549,7 +20345,7 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "medium",
-                      "content": "6 reports · 2 matched"
+                      "content": "4 reports · 2 active"
                     }
                   ]
                 },
@@ -20623,7 +20419,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 17,
                           "fontWeight": "bold",
-                          "content": "3"
+                          "content": "2"
                         },
                         {
                           "type": "text",
@@ -20640,7 +20436,7 @@
                     {
                       "type": "frame",
                       "id": "NiN2y",
-                      "name": "Stat Matched",
+                      "name": "Stat Closed",
                       "width": "fill_container",
                       "fill": "#E7F8F3",
                       "cornerRadius": 12,
@@ -20659,7 +20455,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 17,
                           "fontWeight": "bold",
-                          "content": "2"
+                          "content": "1"
                         },
                         {
                           "type": "text",
@@ -20669,7 +20465,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 9.5,
                           "fontWeight": "semibold",
-                          "content": "Matched"
+                          "content": "Closed"
                         }
                       ]
                     },
@@ -20695,7 +20491,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 17,
                           "fontWeight": "bold",
-                          "content": "4"
+                          "content": "1"
                         },
                         {
                           "type": "text",
@@ -20799,7 +20595,7 @@
                     {
                       "type": "frame",
                       "id": "R53Aak",
-                      "name": "Chip Matched",
+                      "name": "Chip Open",
                       "height": 32,
                       "stroke": "#E2EAF2",
                       "strokeWidth": 1,
@@ -20819,7 +20615,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11.5,
                           "fontWeight": "medium",
-                          "content": "Matched"
+                          "content": "Open"
                         }
                       ]
                     },
@@ -20939,7 +20735,7 @@
                             {
                               "type": "frame",
                               "id": "S08n0u",
-                              "name": "Badge MATCHED",
+                              "name": "Badge OPEN",
                               "height": 24,
                               "fill": "#E8EFFB",
                               "cornerRadius": 7,
@@ -20967,7 +20763,7 @@
                                   "fontSize": 10,
                                   "fontWeight": "bold",
                                   "letterSpacing": 0.6,
-                                  "content": "MATCHED"
+                                  "content": "OPEN"
                                 }
                               ]
                             },
@@ -20980,56 +20776,6 @@
                               "library": "lucide",
                               "icon": "chevron-right",
                               "fill": "#9AAFC7"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "dUXU1",
-                          "name": "Match Strip",
-                          "width": "fill_container",
-                          "stroke": "#CFEDE3",
-                          "strokeWidth": 1,
-                          "fill": "#F2FBF8",
-                          "cornerRadius": 10,
-                          "gap": 8,
-                          "padding": [
-                            9,
-                            10
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "sew8u",
-                              "name": "Sparkles",
-                              "width": 13,
-                              "height": 13,
-                              "library": "lucide",
-                              "icon": "sparkles",
-                              "fill": "#0B8F71"
-                            },
-                            {
-                              "type": "text",
-                              "id": "R6it5W",
-                              "name": "Strip Text",
-                              "width": "fill_container",
-                              "fill": "#0B8F71",
-                              "fontFamily": "Inter",
-                              "fontSize": 10.5,
-                              "fontWeight": "semibold",
-                              "content": "94% match found in Colombo 07",
-                              "textGrowth": "fixed-width"
-                            },
-                            {
-                              "type": "text",
-                              "id": "xTSPX",
-                              "name": "Strip Link",
-                              "fill": "#0B8F71",
-                              "fontFamily": "Inter",
-                              "fontSize": 10.5,
-                              "fontWeight": "bold",
-                              "content": "Review"
                             }
                           ]
                         }
@@ -21364,7 +21110,7 @@
                             {
                               "type": "frame",
                               "id": "Pejay",
-                              "name": "Badge PENDING",
+                              "name": "Badge CLOSED",
                               "height": 24,
                               "fill": "#FFF4E3",
                               "cornerRadius": 7,
@@ -21392,7 +21138,7 @@
                                   "fontSize": 10,
                                   "fontWeight": "bold",
                                   "letterSpacing": 0.6,
-                                  "content": "PENDING"
+                                  "content": "CLOSED"
                                 }
                               ]
                             },
@@ -21841,7 +21587,7 @@
                     {
                       "type": "frame",
                       "id": "l4Xidj",
-                      "name": "Stat Matched",
+                      "name": "Stat Closed",
                       "width": "fill_container",
                       "fill": "#EDF1F6",
                       "cornerRadius": 12,
@@ -21870,7 +21616,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 9.5,
                           "fontWeight": "semibold",
-                          "content": "Matched"
+                          "content": "Closed"
                         }
                       ]
                     },
@@ -22059,7 +21805,7 @@
                       "fontWeight": "regular",
                       "lineHeight": 1.5,
                       "textAlign": "center",
-                      "content": "When you report a lost or found item it appears here, with its match status and recovery progress.",
+                      "content": "When you report a lost or found item it appears here so you can manage its status and recovery progress.",
                       "textGrowth": "fixed-width"
                     },
                     {
@@ -68195,81 +67941,60 @@
                 {
                   "type": "frame",
                   "id": "dk00932",
-                  "name": "Matches",
+                  "name": "Reporter Section",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 9,
+                  "gap": 8,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "dk00933",
-                      "name": "Section Header",
-                      "width": "fill_container",
-                      "justifyContent": "space_between",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "dk00934",
-                          "name": "Section Title",
-                          "fill": "#E8EAEB",
-                          "fontFamily": "Inter",
-                          "fontSize": 15,
-                          "fontWeight": "bold",
-                          "letterSpacing": -0.2,
-                          "content": "Possible matches"
-                        },
-                        {
-                          "type": "text",
-                          "id": "dk00935",
-                          "name": "Section Link",
-                          "fill": "#36D6C5",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "semibold",
-                          "content": "2 found"
-                        }
-                      ]
+                      "type": "text",
+                      "id": "dk00934",
+                      "name": "Section Title",
+                      "fill": "#EAEDE9",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "bold",
+                      "content": "Reported by"
                     },
                     {
                       "type": "frame",
                       "id": "dk00936",
-                      "name": "Match Row",
+                      "name": "Reporter Card",
                       "width": "fill_container",
-                      "fill": "#202325",
+                      "fill": "#252826",
                       "cornerRadius": 13,
                       "gap": 11,
-                      "padding": 11,
+                      "padding": 12,
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
                           "id": "dk00937",
-                          "name": "Match Thumb",
-                          "width": 42,
-                          "height": 42,
-                          "fill": "#272A2D",
-                          "cornerRadius": 11,
+                          "name": "Avatar",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "#183834",
+                          "cornerRadius": 20,
                           "layout": "vertical",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "icon",
+                              "type": "text",
                               "id": "dk00938",
-                              "name": "Icon",
-                              "width": 19,
-                              "height": 19,
-                              "library": "lucide",
-                              "icon": "wallet",
-                              "fill": "#5E666C"
+                              "name": "Initials",
+                              "fill": "#36D6C5",
+                              "fontFamily": "Inter",
+                              "fontSize": 12.5,
+                              "fontWeight": "bold",
+                              "content": "KS"
                             }
                           ]
                         },
                         {
                           "type": "frame",
                           "id": "dk00939",
-                          "name": "Match Copy",
+                          "name": "Reporter Copy",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
@@ -68277,80 +68002,47 @@
                             {
                               "type": "text",
                               "id": "dk00940",
-                              "name": "Match Title",
-                              "fill": "#E8EAEB",
+                              "name": "Reporter Name",
+                              "fill": "#EAEDE9",
                               "fontFamily": "Inter",
-                              "fontSize": 11.5,
+                              "fontSize": 12.5,
                               "fontWeight": "semibold",
-                              "content": "Your lost wallet report"
+                              "content": "Kasun Silva"
                             },
                             {
                               "type": "text",
                               "id": "dk00941",
-                              "name": "Match Sub",
-                              "fill": "#A0A6AB",
+                              "name": "Reporter Sub",
+                              "fill": "#9CA6A0",
                               "fontFamily": "Inter",
-                              "fontSize": 10,
+                              "fontSize": 10.5,
                               "fontWeight": "regular",
-                              "content": "Colombo 07 · matched 2h ago"
+                              "content": "Community member · Verified account"
                             }
                           ]
                         },
                         {
                           "type": "frame",
                           "id": "dk00942",
-                          "name": "Mini Ring",
-                          "width": 40,
-                          "height": 40,
-                          "layout": "none",
+                          "name": "Status Pill",
+                          "height": 24,
+                          "fill": "#183834",
+                          "cornerRadius": 12,
+                          "padding": [
+                            0,
+                            9
+                          ],
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "ellipse",
-                              "id": "dk00943",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Track",
-                              "width": 40,
-                              "height": 40,
-                              "fill": "#2F3336",
-                              "innerRadius": 0.82
-                            },
-                            {
-                              "type": "ellipse",
-                              "id": "dk00944",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Arc",
-                              "width": 40,
-                              "height": 40,
+                              "type": "text",
+                              "id": "dk00946",
+                              "name": "Pill Text",
                               "fill": "#36D6C5",
-                              "innerRadius": 0.82,
-                              "startAngle": 90,
-                              "sweepAngle": -338.4
-                            },
-                            {
-                              "type": "frame",
-                              "id": "dk00945",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Center",
-                              "width": 40,
-                              "height": 40,
-                              "layout": "vertical",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "dk00946",
-                                  "name": "Pct",
-                                  "fill": "#36D6C5",
-                                  "fontFamily": "Inter",
-                                  "fontSize": 11,
-                                  "fontWeight": "bold",
-                                  "content": "94"
-                                }
-                              ]
+                              "fontFamily": "Inter",
+                              "fontSize": 9.5,
+                              "fontWeight": "bold",
+                              "content": "OPEN"
                             }
                           ]
                         }
@@ -68583,51 +68275,9 @@
                       "fontFamily": "Inter",
                       "fontSize": 11.5,
                       "fontWeight": "medium",
-                      "content": "Step 1 of 3 · Item details"
+                      "content": "Photos & item details"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "dk00966",
-              "name": "Progress",
-              "width": "fill_container",
-              "gap": 6,
-              "padding": [
-                2,
-                20,
-                12,
-                20
-              ],
-              "children": [
-                {
-                  "type": "rectangle",
-                  "id": "dk00967",
-                  "name": "Seg 1",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#36D6C5",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "dk00968",
-                  "name": "Seg 2",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#2F3336",
-                  "cornerRadius": 2
-                },
-                {
-                  "type": "rectangle",
-                  "id": "dk00969",
-                  "name": "Seg 3",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "#2F3336",
-                  "cornerRadius": 2
                 }
               ]
             },
@@ -68654,7 +68304,7 @@
                   "fontSize": 11.5,
                   "fontWeight": "regular",
                   "lineHeight": 1.45,
-                  "content": "Tell us what you lost — the more detail, the better the match.",
+                  "content": "Tell us what you lost — clear details help nearby members recognize it.",
                   "textGrowth": "fixed-width"
                 },
                 {
@@ -68805,7 +68455,7 @@
                           "fontSize": 9.5,
                           "fontWeight": "regular",
                           "lineHeight": 1.35,
-                          "content": "Clear, well-lit photos match best.",
+                          "content": "JPEG, PNG or WebP · max 5 MB each.",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -69128,49 +68778,20 @@
                 {
                   "type": "frame",
                   "id": "dk01010",
-                  "name": "Private Field",
+                  "name": "Contact Phone Field",
                   "width": "fill_container",
                   "layout": "vertical",
                   "gap": 6,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "dk01011",
-                      "name": "Label Row",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "dk01012",
-                          "name": "Lock",
-                          "width": 12,
-                          "height": 12,
-                          "library": "lucide",
-                          "icon": "lock",
-                          "fill": "#36D6C5"
-                        },
-                        {
-                          "type": "text",
-                          "id": "dk01013",
-                          "name": "Field Label",
-                          "fill": "#E8EAEB",
-                          "fontFamily": "Inter",
-                          "fontSize": 11.5,
-                          "fontWeight": "semibold",
-                          "content": "Private identifying detail"
-                        },
-                        {
-                          "type": "text",
-                          "id": "dk01014",
-                          "name": "Optional",
-                          "fill": "#71787E",
-                          "fontFamily": "Inter",
-                          "fontSize": 9.5,
-                          "fontWeight": "medium",
-                          "content": "Optional"
-                        }
-                      ]
+                      "type": "text",
+                      "id": "dk01013",
+                      "name": "Field Label",
+                      "fill": "#EAEDE9",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "semibold",
+                      "content": "Contact phone (optional)"
                     },
                     {
                       "type": "frame",
@@ -69178,10 +68799,11 @@
                       "name": "Input",
                       "width": "fill_container",
                       "height": 46,
-                      "stroke": "#33373A",
+                      "stroke": "#3B423E",
                       "strokeWidth": 1,
-                      "fill": "#272A2D",
+                      "fill": "#303431",
                       "cornerRadius": 11,
+                      "gap": 8,
                       "padding": [
                         0,
                         12
@@ -69189,28 +68811,28 @@
                       "alignItems": "center",
                       "children": [
                         {
+                          "type": "icon",
+                          "id": "dk01012",
+                          "name": "Phone",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "icon": "phone",
+                          "fill": "#9CA6A0"
+                        },
+                        {
                           "type": "text",
                           "id": "dk01016",
                           "name": "Value",
                           "width": "fill_container",
-                          "fill": "#71787E",
+                          "fill": "#9CA6A0",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "regular",
-                          "content": "e.g. a name sticker inside the card slot",
+                          "content": "+94 77 123 4567",
                           "textGrowth": "fixed-width"
                         }
                       ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "dk01017",
-                      "name": "Helper",
-                      "fill": "#A0A6AB",
-                      "fontFamily": "Inter",
-                      "fontSize": 10,
-                      "fontWeight": "regular",
-                      "content": "Only shown to people who claim this item."
                     }
                   ]
                 }
@@ -69235,7 +68857,7 @@
                 {
                   "type": "frame",
                   "id": "dk01019",
-                  "name": "Button Continue to preview",
+                  "name": "Button Submit report",
                   "width": "fill_container",
                   "height": 50,
                   "fill": "#36D6C5",
@@ -69266,7 +68888,7 @@
                       "fontFamily": "Inter",
                       "fontSize": 14.5,
                       "fontWeight": "semibold",
-                      "content": "Continue to preview"
+                      "content": "Submit report"
                     }
                   ]
                 }
