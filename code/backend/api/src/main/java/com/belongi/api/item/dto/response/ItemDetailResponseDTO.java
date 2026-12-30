@@ -2,6 +2,7 @@ package com.belongi.api.item.dto.response;
 
 import com.belongi.api.item.entity.ItemStatus;
 import com.belongi.api.item.entity.ItemType;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -30,7 +31,11 @@ public class ItemDetailResponseDTO {
     private String contactPhone;
     private List<ItemImageResponseDTO> images;
     private ItemReporterResponseDTO reporter;
+
+    @JsonProperty("isOwner")
+    @Getter(onMethod_ = @JsonProperty("isOwner"))
     private boolean isOwner;
+
     private Instant createdAt;
     private Instant updatedAt;
 }

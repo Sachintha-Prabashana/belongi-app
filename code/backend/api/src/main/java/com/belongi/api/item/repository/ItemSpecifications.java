@@ -3,6 +3,7 @@ package com.belongi.api.item.repository;
 import com.belongi.api.item.entity.Item;
 import com.belongi.api.item.entity.ItemStatus;
 import com.belongi.api.item.entity.ItemType;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -26,6 +27,10 @@ public final class ItemSpecifications {
             String query
     ) {
         return (root, cq, cb) -> {
+            if (cq != null && cq.getResultType() != Long.class && cq.getResultType() != long.class) {
+                root.fetch("category", JoinType.LEFT);
+            }
+
             List<Predicate> predicates = new ArrayList<>();
 
             if (userId != null) {
