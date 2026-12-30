@@ -1,7 +1,7 @@
-package com.belongi.mobile.feature.item.domain.usecase
+package com.belongi.mobile.feature.home.domain.usecase
 
 import com.belongi.mobile.feature.category.domain.repository.CategoryRepository
-import com.belongi.mobile.feature.item.domain.model.HomeFeedSnapshot
+import com.belongi.mobile.feature.home.domain.model.HomeFeedSnapshot
 import com.belongi.mobile.feature.item.domain.model.ItemType
 import com.belongi.mobile.feature.item.domain.repository.ItemRepository
 import kotlinx.coroutines.async

@@ -388,4 +388,61 @@
     <string name="item_detail_delete_body">This removes your report from Explore and your active reports list.</string>
     <string name="item_detail_delete_confirm">Delete report</string>
     <string name="item_detail_delete_cancel">Cancel</string>
+
+    <!-- Shared Location Filter Bottom Sheet -->
+    <string name="location_filter_title">Filter by location</string>
+    <string name="location_filter_all">All locations</string>
+    <string name="location_filter_custom_label">Or enter city / area</string>
+    <string name="location_filter_reset">All locations</string>
+    <string name="location_filter_apply">Apply filter</string>
+
+    <!-- Live Home Dashboard (Aoya4 / dk00643) -->
+    <string name="home_browse_categories_title">Browse by category</string>
+    <string name="home_recently_found_title">Recently found</string>
+    <string name="home_recently_lost_title">Recently lost</string>
+    <string name="home_your_reports_title">Your reports</string>
+    <string name="home_action_see_all">See all</string>
+    <string name="home_action_my_reports">My reports</string>
+    <string name="home_chip_all_categories">All</string>
+    <string name="home_empty_found_message">No open found reports in this area yet.</string>
+    <string name="home_empty_lost_message">No open lost reports in this area yet.</string>
+    <string name="home_row_meta_format">%1$s · %2$s · %3$s</string>
+
+    <!-- Explore Screen (sEUkV / dk00771 / HILaj) -->
+    <string name="explore_top_title">Explore</string>
+    <string name="explore_top_subtitle_all">%1$d open items</string>
+    <string name="explore_top_subtitle_city">%1$d open items near %2$s</string>
+    <string name="explore_search_placeholder">Search item name, details, or place…</string>
+    <string name="explore_filter_type_all">All types</string>
+    <string name="explore_filter_type_lost">Lost</string>
+    <string name="explore_filter_type_found">Found</string>
+    <string name="explore_filter_category_all">All categories</string>
+    <string name="explore_results_count">%1$d results</string>
+    <string name="explore_results_count_single">1 result</string>
+    <string name="cd_explore_grid_view">Grid view</string>
+    <string name="cd_explore_list_view">List view</string>
+    <string name="cd_explore_location_filter">Filter by location</string>
+    <string name="explore_empty_title">No matching items</string>
+    <string name="explore_empty_filtered_subtitle">Nothing matches your active search or filters right now. Try a wider location or clear filters.</string>
+    <string name="explore_empty_unfiltered_subtitle">When community members report lost or found items, they appear here.</string>
+    <string name="explore_clear_filters_button">Clear filters</string>
+    <string name="explore_load_more_error">Couldn\'t load more items.</string>
+
+    <!-- My Reports Tab (nyooO / p1Nnqm — Non-AI v1) -->
+    <string name="my_reports_stat_active">Active</string>
+    <string name="my_reports_stat_closed">Closed</string>
+    <string name="my_reports_stat_recovered">Recovered</string>
+    <string name="my_reports_filter_all">All</string>
+    <string name="my_reports_filter_lost">Lost</string>
+    <string name="my_reports_filter_found">Found</string>
+    <string name="my_reports_filter_open">Open</string>
+    <string name="my_reports_filter_closed">Closed</string>
+    <string name="my_reports_filter_resolved">Resolved</string>
+    <string name="my_reports_empty_title">No reports yet</string>
+    <string name="my_reports_empty_subtitle">When you report a lost or found item it appears here so you can manage its status and recovery progress.</string>
+    <string name="my_reports_empty_cta">Report an item</string>
+    <string name="my_reports_filter_empty_title">No reports in this filter</string>
+    <string name="my_reports_filter_empty_subtitle">You don\'t have any reports matching this status or type yet.</string>
+    <string name="my_reports_show_all_cta">Show all reports</string>
+    <string name="my_reports_info_note">You can close or reopen an active report from its details page at any time.</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.belongi.mobile.feature.item.domain.model
 
-import com.belongi.mobile.feature.category.domain.model.CategoryNode
 import java.time.LocalDate
 
 enum class ItemType {
@@ -106,15 +105,6 @@ data class MyItemsPage(
     val openCount: Long,
     val resolvedCount: Long,
     val closedCount: Long
-)
-
-data class HomeFeedSnapshot(
-    val stats: ItemStats,
-    val categories: List<CategoryNode>,
-    val recentFound: List<ItemSummary>,
-    val recentLost: List<ItemSummary>,
-    val latestMyReport: ItemSummary?,
-    val myTotalReportsCount: Long
 )
 
 data class CreateItemDraft(

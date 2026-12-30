@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -30,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,9 +39,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
+import com.belongi.mobile.feature.category.domain.model.CategoryNode
+import com.belongi.mobile.feature.home.presentation.HomeTabContent
+import com.belongi.mobile.feature.home.presentation.HomeTabRoute
+import com.belongi.mobile.feature.home.presentation.HomeUiState
+import com.belongi.mobile.feature.item.domain.model.ItemStats
+import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.myreports.MyReportsTabRoute
 import com.belongi.mobile.feature.user.presentation.navigation.UserDestination
-import com.belongi.mobile.ui.components.AppAlertBanner
-import com.belongi.mobile.ui.components.AppBannerVariant
 import com.belongi.mobile.ui.components.AppBottomNavItem
 import com.belongi.mobile.ui.components.AppBrandRow
 import com.belongi.mobile.ui.components.AppButton
@@ -56,8 +59,11 @@ import com.belongi.mobile.ui.theme.BelongiTheme
 @Composable
 fun UserShellRoute(
     canReturnToAdmin: Boolean = false,
+    itemsRefreshSignal: Int = 0,
     onReturnToAdminClick: () -> Unit = {},
     onStartReport: (ReportIntentType) -> Unit = {},
+    onOpenExplore: (type: ItemType?, categoryId: Long?, city: String?) -> Unit = { _, _, _ -> },
+    onOpenItemDetail: (Long) -> Unit = {},
     onSignedOut: () -> Unit,
     viewModel: UserShellViewModel = hiltViewModel()
 ) {
@@ -80,7 +86,25 @@ fun UserShellRoute(
         onReportTypeSelected = viewModel::onReportTypeSelected,
         onDismissReportSheet = viewModel::onDismissReportSheet,
         onReturnToAdminClick = onReturnToAdminClick,
-        onSignOutClick = viewModel::onSignOutClicked
+        onSignOutClick = viewModel::onSignOutClicked,
+        homeContent = {
+            HomeTabRoute(
+                infoBannerRes = uiState.infoBannerRes,
+                refreshSignal = itemsRefreshSignal,
+                onOpenExplore = onOpenExplore,
+                onOpenItemDetail = onOpenItemDetail,
+                onOpenMyReportsTab = {
+                    viewModel.onDestinationSelected(UserDestination.REPORTS)
+                }
+            )
+        },
+        reportsContent = {
+            MyReportsTabRoute(
+                refreshSignal = itemsRefreshSignal,
+                onOpenItemDetail = onOpenItemDetail,
+                onStartReportClick = viewModel::onOpenReportSheet
+            )
+        }
     )
 }
 
@@ -94,7 +118,9 @@ fun UserShellScreen(
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
     canReturnToAdmin: Boolean = false,
-    onReturnToAdminClick: () -> Unit = {}
+    onReturnToAdminClick: () -> Unit = {},
+    homeContent: @Composable () -> Unit = {},
+    reportsContent: @Composable () -> Unit = {}
 ) {
     val current = uiState.selectedDestination
 
@@ -180,18 +206,15 @@ fun UserShellScreen(
                 .padding(innerPadding)
         ) {
             when (current) {
-                UserDestination.HOME -> UserHomeShellContent(
-                    infoBannerRes = uiState.infoBannerRes
-                )
-
+                UserDestination.HOME -> homeContent()
+                UserDestination.REPORTS -> reportsContent()
                 UserDestination.PROFILE -> UserProfileShellContent(
                     uiState = uiState,
                     canReturnToAdmin = canReturnToAdmin,
                     onReturnToAdminClick = onReturnToAdminClick,
                     onSignOutClick = onSignOutClick
                 )
-
-                else -> UserSectionPlaceholder(destination = current)
+                UserDestination.CHAT -> UserSectionPlaceholder(destination = current)
             }
         }
     }
@@ -200,189 +223,6 @@ fun UserShellScreen(
         ReportTypeBottomSheet(
             onSelectType = onReportTypeSelected,
             onDismiss = onDismissReportSheet
-        )
-    }
-}
-
-@Composable
-private fun UserHomeShellContent(
-    infoBannerRes: Int?
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = isSystemInDarkTheme()
-    val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        if (infoBannerRes != null) {
-            AppAlertBanner(
-                message = stringResource(infoBannerRes),
-                variant = AppBannerVariant.INFO
-            )
-        }
-
-        // Unified Search + Location Filter bar (matches belongi-ui.pen)
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp),
-            shape = MaterialTheme.shapes.small,
-            color = colorScheme.surface,
-            border = cardBorder
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 14.dp, end = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = BelongiTheme.colors.textMuted
-                    )
-                    Text(
-                        text = stringResource(R.string.user_home_search_placeholder),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = BelongiTheme.colors.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(22.dp)
-                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_map_pin),
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                        tint = colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(R.string.user_home_location_default),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_down),
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp),
-                        tint = colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // 3-column Community Activity Strip (demo preview until Phase 3A summary endpoint)
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
-            shape = MaterialTheme.shapes.medium,
-            color = colorScheme.surface,
-            border = cardBorder
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                CommunityStatCell(
-                    value = "24",
-                    label = stringResource(R.string.user_home_stat_found),
-                    valueColor = if (isDark) colorScheme.secondary else colorScheme.onSecondaryContainer,
-                    modifier = Modifier.weight(1f)
-                )
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(30.dp)
-                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
-                )
-                CommunityStatCell(
-                    value = "18",
-                    label = stringResource(R.string.user_home_stat_lost),
-                    valueColor = colorScheme.error,
-                    modifier = Modifier.weight(1f)
-                )
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(30.dp)
-                        .background(if (isDark) colorScheme.surfaceContainerHighest else colorScheme.outline)
-                )
-                CommunityStatCell(
-                    value = "312",
-                    label = stringResource(R.string.user_home_stat_returned),
-                    valueColor = colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 36.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.user_tab_placeholder_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun CommunityStatCell(
-    value: String,
-    label: String,
-    valueColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            color = valueColor,
-            maxLines = 1
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1
         )
     }
 }
@@ -535,7 +375,34 @@ private fun UserShellScreenPreview() {
             onReportFabClick = {},
             onReportTypeSelected = {},
             onDismissReportSheet = {},
-            onSignOutClick = {}
+            onSignOutClick = {},
+            homeContent = {
+                HomeTabContent(
+                    uiState = HomeUiState(
+                        isLoading = false,
+                        stats = ItemStats(
+                            openFoundCount = 24,
+                            openLostCount = 18,
+                            resolvedCount = 312
+                        ),
+                        categories = listOf(
+                            CategoryNode(id = 1L, name = "Wallets"),
+                            CategoryNode(id = 2L, name = "Phones")
+                        )
+                    ),
+                    onSearchBarClick = {},
+                    onLocationFilterClick = {},
+                    onDismissLocationSheet = {},
+                    onSelectCity = {},
+                    onCategoryChipClick = {},
+                    onSeeAllCategoriesClick = {},
+                    onSeeAllFoundClick = {},
+                    onSeeAllLostClick = {},
+                    onOpenMyReportsClick = {},
+                    onItemClick = {},
+                    onRetryClick = {}
+                )
+            }
         )
     }
 }
