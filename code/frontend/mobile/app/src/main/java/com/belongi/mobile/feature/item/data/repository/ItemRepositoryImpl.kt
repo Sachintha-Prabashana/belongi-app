@@ -1,7 +1,9 @@
 package com.belongi.mobile.feature.item.data.repository
 
+import com.belongi.mobile.core.media.LocalImagePreparer
+import com.belongi.mobile.core.media.MediaPrepException
+import com.belongi.mobile.core.media.MediaPrepFailure
 import com.belongi.mobile.core.network.ErrorResponseDto
-import com.belongi.mobile.feature.item.data.local.LocalImagePreparer
 import com.belongi.mobile.feature.item.data.remote.ItemApiService
 import com.belongi.mobile.feature.item.data.remote.dto.CreateItemRequestDto
 import com.belongi.mobile.feature.item.data.remote.dto.UpdateItemRequestDto
@@ -39,8 +41,11 @@ class ItemRepositoryImpl @Inject constructor(
     override suspend fun validateLocalImages(
         localUriStrings: List<String>,
         maxAllowedCount: Int
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = try {
         imagePreparer.validateUris(localUriStrings, maxAllowedCount)
+        Result.success(Unit)
+    } catch (e: MediaPrepException) {
+        Result.failure(ItemDomainException(e.failure.toItemFailure()))
     }
 
     override suspend fun createItem(draft: CreateItemDraft): Result<ItemDetail> = executeCall {
@@ -209,6 +214,8 @@ class ItemRepositoryImpl @Inject constructor(
             throw ce
         } catch (domain: ItemDomainException) {
             Result.failure(domain)
+        } catch (media: MediaPrepException) {
+            Result.failure(ItemDomainException(media.failure.toItemFailure()))
         } catch (http: HttpException) {
             Result.failure(ItemDomainException(mapHttpException(http)))
         } catch (_: SerializationException) {
@@ -252,5 +259,12 @@ class ItemRepositoryImpl @Inject constructor(
             }
             else -> ItemFailure.SERVER
         }
+    }
+
+    private fun MediaPrepFailure.toItemFailure(): ItemFailure = when (this) {
+        MediaPrepFailure.MAX_COUNT_EXCEEDED -> ItemFailure.PHOTO_MAX_COUNT_EXCEEDED
+        MediaPrepFailure.INVALID_FORMAT -> ItemFailure.PHOTO_INVALID_FORMAT
+        MediaPrepFailure.TOO_LARGE -> ItemFailure.PHOTO_TOO_LARGE
+        MediaPrepFailure.READ_FAILED -> ItemFailure.PHOTO_READ_FAILED
     }
 }

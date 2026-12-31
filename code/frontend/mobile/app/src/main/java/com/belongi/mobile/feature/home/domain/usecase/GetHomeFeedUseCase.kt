@@ -1,6 +1,7 @@
 package com.belongi.mobile.feature.home.domain.usecase
 
 import com.belongi.mobile.feature.category.domain.repository.CategoryRepository
+import com.belongi.mobile.feature.claim.domain.repository.ClaimRepository
 import com.belongi.mobile.feature.home.domain.model.HomeFeedSnapshot
 import com.belongi.mobile.feature.item.domain.model.ItemType
 import com.belongi.mobile.feature.item.domain.repository.ItemRepository
@@ -10,7 +11,8 @@ import javax.inject.Inject
 
 class GetHomeFeedUseCase @Inject constructor(
     private val itemRepository: ItemRepository,
-    private val categoryRepository: CategoryRepository
+    private val categoryRepository: CategoryRepository,
+    private val claimRepository: ClaimRepository
 ) {
     suspend operator fun invoke(
         city: String? = null,
@@ -42,6 +44,11 @@ class GetHomeFeedUseCase @Inject constructor(
         } else {
             null
         }
+        val myClaimsDeferred = if (includeMyLatestReport) {
+            async { claimRepository.getMyClaims(page = 0, size = 1) }
+        } else {
+            null
+        }
 
         val stats = summaryDeferred.await()
             .getOrElse { return@coroutineScope Result.failure(it) }
@@ -52,6 +59,7 @@ class GetHomeFeedUseCase @Inject constructor(
 
         val categories = categoriesDeferred.await().getOrDefault(emptyList())
         val myPage = myItemsDeferred?.await()?.getOrNull()
+        val myClaims = myClaimsDeferred?.await()?.getOrNull()
 
         Result.success(
             HomeFeedSnapshot(
@@ -60,7 +68,9 @@ class GetHomeFeedUseCase @Inject constructor(
                 recentFound = recentFound.items,
                 recentLost = recentLost.items,
                 latestMyReport = myPage?.pagedItems?.items?.firstOrNull(),
-                myTotalReportsCount = myPage?.totalCount ?: 0L
+                myTotalReportsCount = myPage?.totalCount ?: 0L,
+                myPendingClaimsCount = myClaims?.pendingCount ?: 0L,
+                myApprovedClaimsCount = myClaims?.approvedCount ?: 0L
             )
         )
     }

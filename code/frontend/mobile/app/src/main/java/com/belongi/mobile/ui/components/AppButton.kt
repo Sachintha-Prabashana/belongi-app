@@ -147,10 +147,12 @@ fun AppCircularIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     tint: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.size(48.dp),
         shape = CircleShape,
         color = Color.Transparent

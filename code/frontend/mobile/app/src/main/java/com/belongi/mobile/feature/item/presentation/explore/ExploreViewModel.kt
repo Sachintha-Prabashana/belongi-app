@@ -71,9 +71,24 @@ class ExploreViewModel @Inject constructor(
     }
 
     fun onCategorySelected(categoryId: Long?) {
-        if (_uiState.value.selectedCategoryId == categoryId) return
-        _uiState.update { it.copy(selectedCategoryId = categoryId) }
-        loadFirstPage(scrollToTop = true)
+        val changed = _uiState.value.selectedCategoryId != categoryId
+        _uiState.update {
+            it.copy(
+                selectedCategoryId = categoryId,
+                isCategorySheetOpen = false
+            )
+        }
+        if (changed) {
+            loadFirstPage(scrollToTop = true)
+        }
+    }
+
+    fun onOpenCategorySheet() {
+        _uiState.update { it.copy(isCategorySheetOpen = true) }
+    }
+
+    fun onDismissCategorySheet() {
+        _uiState.update { it.copy(isCategorySheetOpen = false) }
     }
 
     fun onOpenLocationSheet() {

@@ -141,7 +141,7 @@
 
     <string name="admin_queue_section_title">Needs your attention</string>
     <string name="admin_queue_item_1_title">Claim #CL-1042 · Black wallet</string>
-    <string name="admin_queue_item_1_meta">Disputed proof · 94% AI match</string>
+    <string name="admin_queue_item_1_meta">Disputed proof · 2 competing claims</string>
     <string name="admin_queue_item_2_title">Post #IT-889 · iPhone 15 Pro</string>
     <string name="admin_queue_item_2_meta">Flagged 3x as spam · Colombo 03</string>
     <string name="admin_badge_review">REVIEW</string>
@@ -249,8 +249,8 @@
     <string name="user_report_sheet_cancel">Cancel</string>
     <string name="user_report_coming_next_banner">Item reporting form connects in the next step.</string>
 
-    <string name="user_reports_top_title">My reports</string>
-    <string name="user_reports_top_subtitle">Track your lost, found &amp; resolved items</string>
+    <string name="user_reports_top_title">Activity</string>
+    <string name="user_reports_top_subtitle">Track your reports &amp; ownership claims</string>
     <string name="user_chat_top_title">Messages</string>
     <string name="user_chat_top_subtitle">Coordinate safe item handovers</string>
     <string name="user_profile_top_title">Profile</string>
@@ -395,7 +395,7 @@
     <string name="item_detail_action_delete">Delete</string>
     <string name="item_detail_action_call_reporter">Call reporter</string>
     <string name="item_detail_action_contact_reporter">Contact reporter</string>
-    <string name="item_detail_no_phone_info">This reporter didn\'t share a direct phone number. In-app claims &amp; chat arrive in Phase 4.</string>
+    <string name="item_detail_no_phone_info">This reporter didn\'t share a direct phone number. Submit an ownership claim to verify and arrange handover.</string>
     <string name="item_detail_status_closed_success">Report marked as closed.</string>
     <string name="item_detail_status_reopened_success">Report reopened and visible in Explore.</string>
     <string name="item_detail_updated_success">Report updated successfully.</string>
@@ -428,10 +428,19 @@
     <string name="explore_top_subtitle_all">%1$d open items</string>
     <string name="explore_top_subtitle_city">%1$d open items near %2$s</string>
     <string name="explore_search_placeholder">Search item name, details, or place…</string>
-    <string name="explore_filter_type_all">All types</string>
+    <string name="explore_filter_type_all">All</string>
     <string name="explore_filter_type_lost">Lost</string>
     <string name="explore_filter_type_found">Found</string>
+    <string name="explore_filter_category_label">Category</string>
     <string name="explore_filter_category_all">All categories</string>
+    <string name="explore_filter_city_all">All cities</string>
+    <string name="explore_filter_clear">Clear</string>
+    <string name="category_filter_title">Filter by category</string>
+    <string name="category_filter_search_placeholder">Search categories…</string>
+    <string name="category_filter_empty">No matching categories</string>
+    <string name="cd_explore_category_filter">Filter by category</string>
+    <string name="cd_explore_clear_category">Clear category filter</string>
+    <string name="cd_explore_clear_location">Clear location filter</string>
     <string name="explore_results_count">%1$d results</string>
     <string name="explore_results_count_single">1 result</string>
     <string name="cd_explore_grid_view">Grid view</string>
@@ -488,4 +497,162 @@
     <string name="admin_items_empty_unfiltered_subtitle">Reported lost and found items will appear here for moderation.</string>
     <string name="admin_items_clear_filters">Clear filters</string>
     <string name="admin_items_load_more_error">Couldn\'t load more items.</string>
+
+    <!-- Phase 4B: Ownership Claims & 6-Digit Handover (clm01L..clm06L / clm01D..clm06D) -->
+    <string name="activity_segment_my_reports">My Reports</string>
+    <string name="activity_segment_my_claims">My Claims</string>
+    <string name="profile_my_claims_title">My ownership claims</string>
+    <string name="profile_my_claims_subtitle">Track submitted claims &amp; 6-digit pickup codes</string>
+
+    <string name="home_active_claims_title">Your active claims</string>
+    <string name="home_active_claims_action">My claims</string>
+    <string name="home_active_claims_pickup_ready_title">%1$d claim approved for pickup</string>
+    <string name="home_active_claims_pickup_ready_plural">%1$d claims approved for pickup</string>
+    <string name="home_active_claims_pickup_ready_sub">Tap to view your 6-digit in-person handover code</string>
+    <string name="home_active_claims_pending_title">%1$d claim awaiting finder review</string>
+    <string name="home_active_claims_pending_plural">%1$d claims awaiting finder review</string>
+    <string name="home_active_claims_pending_sub">Track status updates and proof attachments</string>
+
+    <string name="item_detail_action_claim_item">Claim this item</string>
+    <string name="item_detail_incoming_claims_heading">Ownership claims</string>
+    <string name="item_detail_incoming_claims_empty">No claims submitted on this item yet</string>
+    <string name="item_detail_incoming_claims_single">1 claim submitted · Tap to review proof</string>
+    <string name="item_detail_incoming_claims_plural">%1$d claims submitted · Tap to review proof</string>
+    <string name="item_detail_incoming_claims_cta">Review</string>
+
+    <!-- Claim Status & Proof Type Labels -->
+    <string name="claim_badge_pending">PENDING</string>
+    <string name="claim_badge_approved">APPROVED</string>
+    <string name="claim_badge_rejected">REJECTED</string>
+    <string name="claim_badge_withdrawn">WITHDRAWN</string>
+    <string name="claim_badge_completed">COMPLETED</string>
+
+    <string name="claim_proof_receipt">Receipt</string>
+    <string name="claim_proof_original_photo">Original photo</string>
+    <string name="claim_proof_document">Document</string>
+    <string name="claim_proof_other">Other</string>
+
+    <!-- 4-Step Recovery Stepper -->
+    <string name="claim_step_submitted">Submitted</string>
+    <string name="claim_step_approved">Approved</string>
+    <string name="claim_step_handover">Handover</string>
+    <string name="claim_step_recovered">Recovered</string>
+
+    <!-- Submit Ownership Claim Screen (clm01L / clm01D) -->
+    <string name="claim_submit_top_title">Claim this item</string>
+    <string name="claim_submit_top_subtitle">Private ownership verification</string>
+    <string name="claim_submit_privacy_banner">Only the finder and Belongi moderators can see your proof details and photos.</string>
+    <string name="claim_submit_target_meta">Found report · %1$s</string>
+    <string name="claim_submit_proof_type_label">Proof type</string>
+    <string name="claim_submit_identifying_label">Hidden identifying details</string>
+    <string name="claim_submit_identifying_placeholder">Marks, scratches, lock-screen wallpaper, last 4 card digits, or items inside…</string>
+    <string name="claim_submit_description_label">How &amp; where you lost it</string>
+    <string name="claim_submit_description_placeholder">Explain when and how you lost the item so the finder can confirm…</string>
+    <string name="claim_submit_location_label">Where lost (optional)</string>
+    <string name="claim_submit_location_placeholder">e.g. City Park fountain bench</string>
+    <string name="claim_submit_date_label">Date lost (optional)</string>
+    <string name="claim_submit_date_placeholder">Select date</string>
+    <string name="claim_submit_link_lost_label">Link my open lost report (optional)</string>
+    <string name="claim_submit_link_lost_none">Do not link a lost report</string>
+    <string name="claim_submit_link_lost_helper">Both reports automatically mark as RESOLVED upon verified handover.</string>
+    <string name="claim_submit_photos_label">Proof photos (optional)</string>
+    <string name="claim_submit_cta">Submit ownership claim</string>
+    <string name="claim_submit_retry_photos_cta">Retry uploading proof photos</string>
+    <string name="claim_submit_open_without_photos_cta">Open my claim now</string>
+
+    <!-- My Claims Tab (clm02L / clm02D) -->
+    <string name="my_claims_stat_pending">Pending</string>
+    <string name="my_claims_stat_approved">Pickup ready</string>
+    <string name="my_claims_stat_completed">Recovered</string>
+    <string name="my_claims_filter_all">All</string>
+    <string name="my_claims_filter_approved">Approved</string>
+    <string name="my_claims_filter_pending">Pending</string>
+    <string name="my_claims_filter_completed">Completed</string>
+    <string name="my_claims_filter_rejected">Rejected</string>
+    <string name="my_claims_card_meta">#CL-%1$d · %2$s · %3$s</string>
+    <string name="my_claims_pickup_ready_strip">Ready for pickup · Tap to show 6-digit handover code</string>
+    <string name="my_claims_empty_title">No ownership claims yet</string>
+    <string name="my_claims_empty_subtitle">Spot an item you lost in Explore and tap \'Claim this item\' to submit private proof.</string>
+    <string name="my_claims_empty_explore_cta">Browse found items</string>
+    <string name="my_claims_filter_empty_title">No claims in this filter</string>
+    <string name="my_claims_filter_empty_subtitle">You don\'t have any claims with this status right now.</string>
+    <string name="my_claims_show_all_cta">Show all claims</string>
+    <string name="my_claims_load_more_error">Couldn\'t load more claims.</string>
+
+    <!-- Incoming Claims on Item Screen (clm03L / clm03D) -->
+    <string name="item_claims_top_title">Incoming claims</string>
+    <string name="item_claims_top_subtitle">%1$s · %2$d total</string>
+    <string name="item_claims_card_meta">#CL-%1$d · %2$s</string>
+    <string name="item_claims_proof_header_with_photos">%1$s · %2$d photos</string>
+    <string name="item_claims_proof_header_single_photo">%1$s · 1 photo</string>
+    <string name="item_claims_proof_header_no_photos">%1$s</string>
+    <string name="item_claims_linked_lost_note">Linked lost report attached</string>
+    <string name="item_claims_no_linked_lost_note">Direct ownership claim</string>
+    <string name="item_claims_review_cta">Review proof →</string>
+    <string name="item_claims_empty_title">No incoming claims</string>
+    <string name="item_claims_empty_subtitle">When someone claims this found item, their private proof and photos will appear here for your review.</string>
+
+    <!-- Claim Detail, Review & 6-Digit Handover Screen (clm04L..clm06L / clm04D..clm06D) -->
+    <string name="claim_detail_top_title">Claim #CL-%1$d</string>
+    <string name="claim_detail_parties_claimant_role">Claimant</string>
+    <string name="claim_detail_parties_finder_role">Finder</string>
+    <string name="claim_detail_item_section">Claimed found item</string>
+    <string name="claim_detail_linked_lost_section">Linked lost report</string>
+    <string name="claim_detail_proof_section">Ownership proof</string>
+    <string name="claim_detail_identifying_heading">IDENTIFYING DETAILS</string>
+    <string name="claim_detail_lost_context_meta">Lost at %1$s</string>
+    <string name="claim_detail_lost_date_meta">Lost on %1$s</string>
+    <string name="claim_detail_attachments_heading">Proof attachments (%1$d)</string>
+    <string name="cd_delete_claim_attachment">Delete proof photo</string>
+
+    <string name="claim_detail_review_note_label">Note to claimant (optional)</string>
+    <string name="claim_detail_review_note_placeholder">e.g. Details match — meet at City Park security office.</string>
+    <string name="claim_detail_reviewer_note_heading">REVIEW NOTE · %1$s</string>
+    <string name="claim_detail_action_reject">Reject</string>
+    <string name="claim_detail_action_approve">Approve claim</string>
+    <string name="claim_detail_action_withdraw">Withdraw claim</string>
+    <string name="claim_detail_action_cancel_approval">Owner didn\'t show up? Cancel approval</string>
+    <string name="claim_detail_waiting_finder_banner">Waiting for the finder to review your ownership proof.</string>
+
+    <!-- Claimant 6-Digit Pickup Pass (clm05L / clm05D) -->
+    <string name="claim_pass_eyebrow">SHOW THIS CODE AT PICKUP</string>
+    <string name="claim_pass_valid_24h">Valid 24h</string>
+    <string name="claim_pass_tap_to_reveal_hint">Generate your 6-digit pickup code when you are ready to meet the finder in person.</string>
+    <string name="claim_pass_safety_rule">Inspect your item first — only read this 6-digit code to the finder when it is in your hands.</string>
+    <string name="claim_pass_show_code_cta">Show 6-digit handover code</string>
+    <string name="claim_pass_new_code_cta">Generate new 6-digit code</string>
+
+    <!-- Finder 6-Digit OTP Verification (clm06L / clm06D) -->
+    <string name="claim_verify_eyebrow">ENTER OWNER\'S 6-DIGIT CODE</string>
+    <string name="claim_verify_subtitle">Ask %1$s to read the 6-digit pickup code from their Belongi screen when handing over the item.</string>
+    <string name="claim_verify_confirm_cta">Confirm handover</string>
+    <string name="claim_verify_atomic_info">Verifying marks this Found report and any linked Lost report as RESOLVED, and closes other pending claims.</string>
+
+    <string name="claim_completed_banner">Handover confirmed! Item has been marked as RESOLVED.</string>
+    <string name="claim_approved_banner">Claim approved! Handover verification is now enabled.</string>
+    <string name="claim_rejected_banner">Claim marked as rejected.</string>
+    <string name="claim_withdrawn_banner">Your claim has been withdrawn.</string>
+
+    <string name="claim_withdraw_dialog_title">Withdraw this claim?</string>
+    <string name="claim_withdraw_dialog_body">Your claim will be cancelled and any active handover code will be invalidated.</string>
+    <string name="claim_withdraw_dialog_confirm">Withdraw</string>
+    <string name="claim_withdraw_dialog_cancel">Keep claim</string>
+
+    <!-- Claim Validation & API Error Messages -->
+    <string name="claim_error_identifying_required">Please provide specific identifying details (at least 8 characters)</string>
+    <string name="claim_error_identifying_too_long">Identifying details must not exceed 2000 characters</string>
+    <string name="claim_error_description_required">Please describe how or where you lost it (at least 8 characters)</string>
+    <string name="claim_error_description_too_long">Description must not exceed 2000 characters</string>
+    <string name="claim_error_location_too_long">Location must not exceed 200 characters</string>
+    <string name="claim_error_date_future">Lost date cannot be in the future</string>
+    <string name="claim_error_item_not_claimable">This item is no longer open for ownership claims.</string>
+    <string name="claim_error_own_item">You cannot submit an ownership claim on your own report.</string>
+    <string name="claim_error_duplicate_active">You already have an active claim on this item. Check My Claims in the Reports tab.</string>
+    <string name="claim_error_another_approved">Another claim on this item is already approved and awaiting handover.</string>
+    <string name="claim_error_otp_invalid_length">Enter the complete 6-digit handover code.</string>
+    <string name="claim_error_otp_invalid">Invalid 6-digit handover code. Ask the owner to check their screen.</string>
+    <string name="claim_error_otp_expired">This handover code has expired. Ask the owner to tap \'Generate new 6-digit code\'.</string>
+    <string name="claim_error_partial_photo_upload">Your claim was submitted, but uploading proof photos failed. Retry photo upload or open your claim.</string>
+    <string name="claim_error_forbidden">You don\'t have permission to access or modify this claim.</string>
+    <string name="claim_error_not_found">This claim could not be found.</string>
 </resources>

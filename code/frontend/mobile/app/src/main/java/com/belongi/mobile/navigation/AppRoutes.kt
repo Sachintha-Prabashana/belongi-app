@@ -42,3 +42,21 @@ data class ExploreDest(
     val initialCity: String? = null,
     val initialQuery: String? = null
 )
+
+@Serializable
+data class SubmitClaimDest(
+    val itemId: Long,
+    val itemTitle: String,
+    val itemCity: String
+)
+
+@Serializable
+data class ItemClaimsDest(
+    val itemId: Long,
+    val itemTitle: String
+)
+
+@Serializable
+data class ClaimDetailDest(
+    val claimId: Long
+)

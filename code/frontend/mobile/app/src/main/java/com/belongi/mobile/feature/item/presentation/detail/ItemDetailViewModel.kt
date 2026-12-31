@@ -3,9 +3,13 @@ package com.belongi.mobile.feature.item.presentation.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.belongi.mobile.R
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
+import com.belongi.mobile.feature.auth.domain.usecase.ObserveAuthSessionUseCase
+import com.belongi.mobile.feature.claim.domain.usecase.GetItemClaimsUseCase
 import com.belongi.mobile.feature.item.domain.model.ItemDomainException
 import com.belongi.mobile.feature.item.domain.model.ItemFailure
 import com.belongi.mobile.feature.item.domain.model.ItemStatus
+import com.belongi.mobile.feature.item.domain.model.ItemType
 import com.belongi.mobile.feature.item.domain.usecase.DeleteItemUseCase
 import com.belongi.mobile.feature.item.domain.usecase.GetItemDetailUseCase
 import com.belongi.mobile.feature.item.domain.usecase.UpdateItemStatusUseCase
@@ -15,6 +19,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,7 +29,9 @@ import javax.inject.Inject
 class ItemDetailViewModel @Inject constructor(
     private val getItemDetailUseCase: GetItemDetailUseCase,
     private val updateItemStatusUseCase: UpdateItemStatusUseCase,
-    private val deleteItemUseCase: DeleteItemUseCase
+    private val deleteItemUseCase: DeleteItemUseCase,
+    private val getItemClaimsUseCase: GetItemClaimsUseCase,
+    private val observeAuthSessionUseCase: ObserveAuthSessionUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ItemDetailUiState())
@@ -46,9 +53,13 @@ class ItemDetailViewModel @Inject constructor(
         currentItemId = itemId
 
         viewModelScope.launch {
+            val session = observeAuthSessionUseCase().first { it !is AuthSessionStatus.Loading }
+            val isAdmin = (session as? AuthSessionStatus.Authenticated)?.user?.isAdmin == true
+
             _uiState.update {
                 it.copy(
                     isLoading = it.item == null,
+                    isAdminViewer = isAdmin,
                     loadErrorRes = null,
                     errorBannerRes = null,
                     successBannerRes = if (showUpdatedBanner) {
@@ -61,10 +72,18 @@ class ItemDetailViewModel @Inject constructor(
 
             getItemDetailUseCase(itemId).fold(
                 onSuccess = { detail ->
+                    val claimsCount = if (detail.itemType == ItemType.FOUND && (detail.isOwner || isAdmin)) {
+                        getItemClaimsUseCase(itemId = detail.id, page = 0, size = 1)
+                            .getOrNull()?.totalElements ?: 0L
+                    } else {
+                        0L
+                    }
+
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             item = detail,
+                            incomingClaimsCount = claimsCount,
                             loadErrorRes = null
                         )
                     }

@@ -1,4 +1,4 @@
-package com.belongi.mobile.feature.item.data.local
+package com.belongi.mobile.core.media
 
 import android.content.ContentResolver
 import android.content.Context
@@ -8,8 +8,6 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.belongi.mobile.feature.item.domain.model.ItemDomainException
-import com.belongi.mobile.feature.item.domain.model.ItemFailure
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,9 +22,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Validates selected local gallery & camera URIs against Cloudflare R2 backend rules
- * (strictly JPEG, JPG, PNG, WebP; max 5 MB per uploaded file; max 4 total per item)
- * and safely auto-compresses oversized high-MP photos (e.g. 108MP camera captures > 5 MB)
+ * Shared media utility validating selected local gallery & camera URIs against Cloudflare R2 rules
+ * (strictly JPEG, JPG, PNG, WebP; max 5 MB per uploaded file; max 4 total per item/claim)
+ * and safely auto-compressing oversized high-MP photos (e.g. 108MP camera captures > 5 MB)
  * using bounds-only decoding + power-of-2 downsampling + EXIF orientation preservation.
  */
 @Singleton
@@ -39,7 +37,7 @@ class LocalImagePreparer @Inject constructor(
         maxAllowedCount: Int
     ) {
         if (localUriStrings.size > maxAllowedCount) {
-            throw ItemDomainException(ItemFailure.PHOTO_MAX_COUNT_EXCEEDED)
+            throw MediaPrepException(MediaPrepFailure.MAX_COUNT_EXCEEDED)
         }
 
         val resolver = context.contentResolver
@@ -49,10 +47,10 @@ class LocalImagePreparer @Inject constructor(
             resolveCanonicalMimeOrThrow(meta.mimeType, meta.displayName)
             if (meta.sizeBytes != null) {
                 if (meta.sizeBytes <= 0L) {
-                    throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+                    throw MediaPrepException(MediaPrepFailure.READ_FAILED)
                 }
                 if (meta.sizeBytes > MAX_RAW_INPUT_BYTES) {
-                    throw ItemDomainException(ItemFailure.PHOTO_TOO_LARGE)
+                    throw MediaPrepException(MediaPrepFailure.TOO_LARGE)
                 }
             }
         }
@@ -72,10 +70,8 @@ class LocalImagePreparer @Inject constructor(
 
             val rawBytes = readBoundedBytesOrNull(resolver, uri, MAX_UPLOAD_BYTES)
             val payload: EncodedPayload = if (rawBytes != null) {
-                // Fast path: already <= 5 MB — upload untouched with original format & quality.
                 EncodedPayload(bytes = rawBytes, format = originalFormat)
             } else {
-                // Oversized path (> 5 MB, up to 25 MB raw): zero-OOM downscale + EXIF fix + JPEG compress.
                 compressOversizedToJpegOrThrow(resolver, uri)
             }
 
@@ -90,15 +86,13 @@ class LocalImagePreparer @Inject constructor(
         resolver: ContentResolver,
         uri: Uri
     ): EncodedPayload {
-        // Attempt 1: target 2048 px max edge, stepping JPEG quality 85 -> 75 -> 65 -> 55 -> 45
         encodeScaledJpeg(resolver, uri, maxDimension = PRIMARY_MAX_DIMENSION_PX, qualities = PRIMARY_JPEG_QUALITIES)
             ?.let { return EncodedPayload(it, JPEG_FORMAT) }
 
-        // Attempt 2 (fallback for ultra-dense scenes): target 1600 px max edge @ 70%
         encodeScaledJpeg(resolver, uri, maxDimension = FALLBACK_MAX_DIMENSION_PX, qualities = intArrayOf(70, 55))
             ?.let { return EncodedPayload(it, JPEG_FORMAT) }
 
-        throw ItemDomainException(ItemFailure.PHOTO_TOO_LARGE)
+        throw MediaPrepException(MediaPrepFailure.TOO_LARGE)
     }
 
     private fun encodeScaledJpeg(
@@ -109,11 +103,11 @@ class LocalImagePreparer @Inject constructor(
     ): ByteArray? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         val boundsStream = runCatching { resolver.openInputStream(uri) }.getOrNull()
-            ?: throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            ?: throw MediaPrepException(MediaPrepFailure.READ_FAILED)
         boundsStream.use { BitmapFactory.decodeStream(it, null, bounds) }
 
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            throw MediaPrepException(MediaPrepFailure.READ_FAILED)
         }
 
         val sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
@@ -123,9 +117,9 @@ class LocalImagePreparer @Inject constructor(
         }
 
         val decodeStream = runCatching { resolver.openInputStream(uri) }.getOrNull()
-            ?: throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            ?: throw MediaPrepException(MediaPrepFailure.READ_FAILED)
         val decoded: Bitmap = decodeStream.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
-            ?: throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            ?: throw MediaPrepException(MediaPrepFailure.READ_FAILED)
 
         val rotationDegrees = readExifRotationDegrees(resolver, uri)
         val scaledBitmap = scaleAndRotateBitmap(decoded, maxDimension, rotationDegrees)
@@ -192,7 +186,6 @@ class LocalImagePreparer @Inject constructor(
         return runCatching {
             Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
         }.getOrElse {
-            // Fallback to explicit target resize if matrix throws
             val targetW = (source.width * scale).roundToInt().coerceAtLeast(1)
             val targetH = (source.height * scale).roundToInt().coerceAtLeast(1)
             Bitmap.createScaledBitmap(source, targetW, targetH, true)
@@ -227,7 +220,7 @@ class LocalImagePreparer @Inject constructor(
         maxBytes: Long
     ): ByteArray? {
         val inputStream = runCatching { resolver.openInputStream(uri) }.getOrNull()
-            ?: throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            ?: throw MediaPrepException(MediaPrepFailure.READ_FAILED)
 
         return inputStream.use { input ->
             val output = ByteArrayOutputStream()
@@ -235,7 +228,7 @@ class LocalImagePreparer @Inject constructor(
             var total = 0L
             while (true) {
                 val read = runCatching { input.read(buffer) }
-                    .getOrElse { throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED) }
+                    .getOrElse { throw MediaPrepException(MediaPrepFailure.READ_FAILED) }
                 if (read < 0) break
                 total += read
                 if (total > maxBytes) {
@@ -244,7 +237,7 @@ class LocalImagePreparer @Inject constructor(
                 output.write(buffer, 0, read)
             }
             if (total == 0L) {
-                throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+                throw MediaPrepException(MediaPrepFailure.READ_FAILED)
             }
             output.toByteArray()
         }
@@ -252,10 +245,10 @@ class LocalImagePreparer @Inject constructor(
 
     private fun parseUriOrThrow(rawUri: String): Uri {
         if (rawUri.isBlank()) {
-            throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED)
+            throw MediaPrepException(MediaPrepFailure.READ_FAILED)
         }
         return runCatching { Uri.parse(rawUri) }
-            .getOrElse { throw ItemDomainException(ItemFailure.PHOTO_READ_FAILED) }
+            .getOrElse { throw MediaPrepException(MediaPrepFailure.READ_FAILED) }
     }
 
     private fun inspectUriMeta(
@@ -318,7 +311,7 @@ class LocalImagePreparer @Inject constructor(
             "jpg", "jpeg" -> JPEG_FORMAT
             "png" -> ResolvedFormat("image/png", "png")
             "webp" -> ResolvedFormat("image/webp", "webp")
-            else -> throw ItemDomainException(ItemFailure.PHOTO_INVALID_FORMAT)
+            else -> throw MediaPrepException(MediaPrepFailure.INVALID_FORMAT)
         }
     }
 
@@ -332,7 +325,7 @@ class LocalImagePreparer @Inject constructor(
             ?.replace("[^A-Za-z0-9_-]".toRegex(), "_")
             ?.take(48)
             ?.takeIf { it.isNotBlank() }
-            ?: "item_photo_${index + 1}"
+            ?: "belongi_photo_${index + 1}"
         return "$cleanedBase.$fallbackExt"
     }
 

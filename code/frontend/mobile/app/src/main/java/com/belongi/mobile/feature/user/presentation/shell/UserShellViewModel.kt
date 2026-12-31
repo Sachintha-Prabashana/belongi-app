@@ -50,29 +50,34 @@ class UserShellViewModel @Inject constructor(
 
     fun onDestinationSelected(destination: UserDestination) {
         _uiState.update {
+            it.copy(selectedDestination = destination)
+        }
+    }
+
+    fun onReportsSegmentSelected(segment: ReportsTabSegment) {
+        _uiState.update {
+            it.copy(selectedReportsSegment = segment)
+        }
+    }
+
+    fun openReportsWithSegment(segment: ReportsTabSegment) {
+        _uiState.update {
             it.copy(
-                selectedDestination = destination,
-                infoBannerRes = null
+                selectedDestination = UserDestination.REPORTS,
+                selectedReportsSegment = segment
             )
         }
     }
 
     fun onOpenReportSheet() {
         if (_uiState.value.isAdmin) {
-            _uiState.update {
-                it.copy(
-                    isReportSheetVisible = false,
-                    infoBannerRes = R.string.item_error_admin_cannot_report
-                )
+            _uiState.update { it.copy(isReportSheetVisible = false) }
+            viewModelScope.launch {
+                _events.send(UserShellEvent.ShowInfoMessage(R.string.item_error_admin_cannot_report))
             }
             return
         }
-        _uiState.update {
-            it.copy(
-                isReportSheetVisible = true,
-                infoBannerRes = null
-            )
-        }
+        _uiState.update { it.copy(isReportSheetVisible = true) }
     }
 
     fun onDismissReportSheet() {
@@ -80,12 +85,7 @@ class UserShellViewModel @Inject constructor(
     }
 
     fun onReportTypeSelected(type: ReportIntentType) {
-        _uiState.update {
-            it.copy(
-                isReportSheetVisible = false,
-                infoBannerRes = null
-            )
-        }
+        _uiState.update { it.copy(isReportSheetVisible = false) }
         viewModelScope.launch {
             _events.send(UserShellEvent.StartReport(type))
         }

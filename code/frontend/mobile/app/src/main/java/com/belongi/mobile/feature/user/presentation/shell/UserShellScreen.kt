@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,16 +22,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +46,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
 import com.belongi.mobile.feature.category.domain.model.CategoryNode
+import com.belongi.mobile.feature.claim.presentation.myclaims.MyClaimsTabRoute
 import com.belongi.mobile.feature.home.presentation.HomeTabContent
 import com.belongi.mobile.feature.home.presentation.HomeTabRoute
 import com.belongi.mobile.feature.home.presentation.HomeUiState
@@ -52,6 +59,8 @@ import com.belongi.mobile.ui.components.AppBrandRow
 import com.belongi.mobile.ui.components.AppButton
 import com.belongi.mobile.ui.components.AppButtonVariant
 import com.belongi.mobile.ui.components.AppCenterFabBottomBar
+import com.belongi.mobile.ui.components.AppSegmentOption
+import com.belongi.mobile.ui.components.AppSegmentedToggle
 import com.belongi.mobile.ui.components.AppStatusPill
 import com.belongi.mobile.ui.components.AppTopBar
 import com.belongi.mobile.ui.theme.BelongiTheme
@@ -64,24 +73,35 @@ fun UserShellRoute(
     onStartReport: (ReportIntentType) -> Unit = {},
     onOpenExplore: (type: ItemType?, categoryId: Long?, city: String?) -> Unit = { _, _, _ -> },
     onOpenItemDetail: (Long) -> Unit = {},
+    onOpenClaimDetail: (Long) -> Unit = {},
     onSignedOut: () -> Unit,
     viewModel: UserShellViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 UserShellEvent.SignedOut -> onSignedOut()
                 is UserShellEvent.StartReport -> onStartReport(event.type)
+                is UserShellEvent.ShowInfoMessage -> {
+                    snackbarHostState.showSnackbar(resources.getString(event.messageRes))
+                }
             }
         }
     }
 
     UserShellScreen(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         canReturnToAdmin = canReturnToAdmin,
         onDestinationSelected = viewModel::onDestinationSelected,
+        onReportsSegmentSelected = viewModel::onReportsSegmentSelected,
+        onOpenMyClaimsFromProfile = {
+            viewModel.openReportsWithSegment(ReportsTabSegment.MY_CLAIMS)
+        },
         onReportFabClick = viewModel::onOpenReportSheet,
         onReportTypeSelected = viewModel::onReportTypeSelected,
         onDismissReportSheet = viewModel::onDismissReportSheet,
@@ -89,12 +109,14 @@ fun UserShellRoute(
         onSignOutClick = viewModel::onSignOutClicked,
         homeContent = {
             HomeTabRoute(
-                infoBannerRes = uiState.infoBannerRes,
                 refreshSignal = itemsRefreshSignal,
                 onOpenExplore = onOpenExplore,
                 onOpenItemDetail = onOpenItemDetail,
                 onOpenMyReportsTab = {
-                    viewModel.onDestinationSelected(UserDestination.REPORTS)
+                    viewModel.openReportsWithSegment(ReportsTabSegment.MY_REPORTS)
+                },
+                onOpenMyClaimsTab = {
+                    viewModel.openReportsWithSegment(ReportsTabSegment.MY_CLAIMS)
                 }
             )
         },
@@ -103,6 +125,15 @@ fun UserShellRoute(
                 refreshSignal = itemsRefreshSignal,
                 onOpenItemDetail = onOpenItemDetail,
                 onStartReportClick = viewModel::onOpenReportSheet
+            )
+        },
+        claimsContent = {
+            MyClaimsTabRoute(
+                refreshSignal = itemsRefreshSignal,
+                onOpenClaimDetail = onOpenClaimDetail,
+                onBrowseFoundItemsClick = {
+                    onOpenExplore(ItemType.FOUND, null, null)
+                }
             )
         }
     )
@@ -119,8 +150,12 @@ fun UserShellScreen(
     modifier: Modifier = Modifier,
     canReturnToAdmin: Boolean = false,
     onReturnToAdminClick: () -> Unit = {},
+    onReportsSegmentSelected: (ReportsTabSegment) -> Unit = {},
+    onOpenMyClaimsFromProfile: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     homeContent: @Composable () -> Unit = {},
-    reportsContent: @Composable () -> Unit = {}
+    reportsContent: @Composable () -> Unit = {},
+    claimsContent: @Composable () -> Unit = {}
 ) {
     val current = uiState.selectedDestination
 
@@ -149,6 +184,7 @@ fun UserShellScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             if (current == UserDestination.HOME) {
                 val colorScheme = MaterialTheme.colorScheme
@@ -207,10 +243,38 @@ fun UserShellScreen(
         ) {
             when (current) {
                 UserDestination.HOME -> homeContent()
-                UserDestination.REPORTS -> reportsContent()
+                UserDestination.REPORTS -> {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        AppSegmentedToggle(
+                            options = listOf(
+                                AppSegmentOption(
+                                    id = ReportsTabSegment.MY_REPORTS.name,
+                                    label = stringResource(R.string.activity_segment_my_reports)
+                                ),
+                                AppSegmentOption(
+                                    id = ReportsTabSegment.MY_CLAIMS.name,
+                                    label = stringResource(R.string.activity_segment_my_claims)
+                                )
+                            ),
+                            selectedId = uiState.selectedReportsSegment.name,
+                            onOptionSelected = { id ->
+                                ReportsTabSegment.entries
+                                    .firstOrNull { it.name == id }
+                                    ?.let(onReportsSegmentSelected)
+                            },
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+
+                        when (uiState.selectedReportsSegment) {
+                            ReportsTabSegment.MY_REPORTS -> reportsContent()
+                            ReportsTabSegment.MY_CLAIMS -> claimsContent()
+                        }
+                    }
+                }
                 UserDestination.PROFILE -> UserProfileShellContent(
                     uiState = uiState,
                     canReturnToAdmin = canReturnToAdmin,
+                    onOpenMyClaimsClick = onOpenMyClaimsFromProfile,
                     onReturnToAdminClick = onReturnToAdminClick,
                     onSignOutClick = onSignOutClick
                 )
@@ -231,6 +295,7 @@ fun UserShellScreen(
 private fun UserProfileShellContent(
     uiState: UserShellUiState,
     canReturnToAdmin: Boolean,
+    onOpenMyClaimsClick: () -> Unit,
     onReturnToAdminClick: () -> Unit,
     onSignOutClick: () -> Unit
 ) {
@@ -295,6 +360,64 @@ private fun UserProfileShellContent(
                         text = stringResource(
                             if (uiState.isAdmin) R.string.admin_badge_label else R.string.user_profile_verified_badge
                         )
+                    )
+                }
+            }
+        }
+
+        if (!uiState.isAdmin) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(role = Role.Button, onClick = onOpenMyClaimsClick),
+                shape = MaterialTheme.shapes.medium,
+                color = colorScheme.surface,
+                border = cardBorder
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_shield_check),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = colorScheme.onSecondaryContainer
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.profile_my_claims_title),
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            color = colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_my_claims_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = colorScheme.primary
                     )
                 }
             }
