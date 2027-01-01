@@ -78,6 +78,7 @@ import com.belongi.mobile.ui.theme.BelongiTheme
 @Composable
 fun ClaimDetailRoute(
     claimId: Long,
+    showBackButton: Boolean = true,
     onBackClick: (hasMutatedState: Boolean) -> Unit,
     onOpenItemDetail: (Long) -> Unit,
     viewModel: ClaimDetailViewModel = hiltViewModel()
@@ -88,12 +89,13 @@ fun ClaimDetailRoute(
         viewModel.loadClaim(claimId = claimId)
     }
 
-    BackHandler {
+    BackHandler(enabled = showBackButton) {
         onBackClick(uiState.hasMutatedState)
     }
 
     ClaimDetailScreen(
         uiState = uiState,
+        showBackButton = showBackButton,
         onBackClick = { onBackClick(uiState.hasMutatedState) },
         onRetryClick = { viewModel.loadClaim(claimId = claimId, forceRefresh = true) },
         onOpenItemClick = onOpenItemDetail,
@@ -125,7 +127,8 @@ fun ClaimDetailScreen(
     onRequestWithdrawClick: () -> Unit,
     onDismissWithdrawDialog: () -> Unit,
     onConfirmWithdrawClick: () -> Unit,
-    onDeleteAttachmentClick: (Long) -> Unit
+    onDeleteAttachmentClick: (Long) -> Unit,
+    showBackButton: Boolean = true
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
@@ -141,7 +144,7 @@ fun ClaimDetailScreen(
                     R.string.claim_detail_top_title,
                     claim?.id ?: 0L
                 ),
-                onBackClick = onBackClick,
+                onBackClick = if (showBackButton) onBackClick else null,
                 actions = {
                     if (claim != null) {
                         val pill = claim.status.toPillStyle()

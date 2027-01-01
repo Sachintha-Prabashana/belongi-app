@@ -27,7 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +49,7 @@ import com.belongi.mobile.feature.claim.domain.model.ClaimParty
 import com.belongi.mobile.feature.claim.domain.model.ClaimStatus
 import com.belongi.mobile.feature.claim.domain.model.ClaimSummary
 import com.belongi.mobile.feature.claim.domain.model.OwnershipProofType
+import com.belongi.mobile.feature.claim.presentation.detail.ClaimDetailRoute
 import com.belongi.mobile.feature.claim.presentation.labelRes
 import com.belongi.mobile.feature.claim.presentation.toPillStyle
 import com.belongi.mobile.feature.item.domain.model.ItemStatus
@@ -60,6 +64,9 @@ import com.belongi.mobile.ui.components.AppFilterChipItem
 import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppStatusPill
 import com.belongi.mobile.ui.components.AppTopBar
+import com.belongi.mobile.ui.layout.AppDetailEmptyPane
+import com.belongi.mobile.ui.layout.AppSplitPane
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -72,6 +79,8 @@ fun ItemClaimsRoute(
     viewModel: ItemClaimsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val windowSize = LocalAppWindowSize.current
+    var selectedClaimId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(itemId) {
         viewModel.initialize(itemId = itemId, itemTitle = itemTitle)
@@ -83,13 +92,48 @@ fun ItemClaimsRoute(
         }
     }
 
+    LaunchedEffect(windowSize.isExpanded, uiState.claims) {
+        if (windowSize.isExpanded && selectedClaimId == null && uiState.claims.isNotEmpty()) {
+            selectedClaimId = uiState.claims.first().id
+        }
+    }
+
+    val detailPaneContent: @Composable () -> Unit = {
+        val activeId = selectedClaimId
+        if (activeId != null) {
+            ClaimDetailRoute(
+                claimId = activeId,
+                showBackButton = false,
+                onBackClick = { hasMutated ->
+                    if (hasMutated) {
+                        viewModel.loadFirstPage(scrollToTop = false)
+                    }
+                },
+                onOpenItemDetail = {}
+            )
+        } else {
+            AppDetailEmptyPane(
+                icon = painterResource(R.drawable.ic_shield_check),
+                title = stringResource(R.string.item_claims_detail_empty_title),
+                subtitle = stringResource(R.string.item_claims_detail_empty_subtitle)
+            )
+        }
+    }
+
     ItemClaimsScreen(
         uiState = uiState,
         onBackClick = onBackClick,
         onFilterSelected = viewModel::onFilterSelected,
-        onClaimClick = onOpenClaimDetail,
+        onClaimClick = { clickedId ->
+            if (windowSize.isExpanded) {
+                selectedClaimId = clickedId
+            } else {
+                onOpenClaimDetail(clickedId)
+            }
+        },
         onLoadMore = viewModel::loadNextPage,
-        onRetryClick = { viewModel.loadFirstPage(scrollToTop = false) }
+        onRetryClick = { viewModel.loadFirstPage(scrollToTop = false) },
+        detailPane = if (windowSize.isExpanded) detailPaneContent else null
     )
 }
 
@@ -100,7 +144,8 @@ fun ItemClaimsScreen(
     onFilterSelected: (ItemClaimsFilter) -> Unit,
     onClaimClick: (Long) -> Unit,
     onLoadMore: () -> Unit,
-    onRetryClick: () -> Unit
+    onRetryClick: () -> Unit,
+    detailPane: (@Composable () -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
@@ -140,25 +185,10 @@ fun ItemClaimsScreen(
         }
     }
 
-    Scaffold(
-        containerColor = colorScheme.background,
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.item_claims_top_title),
-                subtitle = stringResource(
-                    R.string.item_claims_top_subtitle,
-                    uiState.itemTitle,
-                    uiState.totalElements.toInt()
-                ),
-                onBackClick = onBackClick
-            )
-        }
-    ) { innerPadding ->
+    val listContent: @Composable () -> Unit = {
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -308,6 +338,52 @@ fun ItemClaimsScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (detailPane != null) {
+        AppSplitPane(
+            listPaneWidth = 410.dp,
+            listPane = {
+                Scaffold(
+                    containerColor = colorScheme.background,
+                    topBar = {
+                        AppTopBar(
+                            title = stringResource(R.string.item_claims_top_title),
+                            subtitle = stringResource(
+                                R.string.item_claims_top_subtitle,
+                                uiState.itemTitle,
+                                uiState.totalElements.toInt()
+                            ),
+                            onBackClick = onBackClick
+                        )
+                    }
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        listContent()
+                    }
+                }
+            },
+            detailPane = detailPane
+        )
+    } else {
+        Scaffold(
+            containerColor = colorScheme.background,
+            topBar = {
+                AppTopBar(
+                    title = stringResource(R.string.item_claims_top_title),
+                    subtitle = stringResource(
+                        R.string.item_claims_top_subtitle,
+                        uiState.itemTitle,
+                        uiState.totalElements.toInt()
+                    ),
+                    onBackClick = onBackClick
+                )
+            }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                listContent()
             }
         }
     }

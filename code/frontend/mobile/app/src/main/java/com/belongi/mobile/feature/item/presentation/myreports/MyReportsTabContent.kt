@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,7 @@ import com.belongi.mobile.ui.components.AppEmptyState
 import com.belongi.mobile.ui.components.AppFilterChipItem
 import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppItemRowCard
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -90,6 +92,8 @@ fun MyReportsTabContent(
     val isDark = isSystemInDarkTheme()
     val border = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
     val listState = rememberLazyListState()
+    val windowSize = LocalAppWindowSize.current
+    val columns = if (windowSize.isTabletOrLarger) 2 else 1
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -326,39 +330,52 @@ fun MyReportsTabContent(
             }
 
             else -> {
+                val rows = uiState.items.chunked(columns)
                 items(
-                    items = uiState.items,
-                    key = { it.id }
-                ) { item ->
-                    val statusPill = item.status.toPillStyle()
-                    val typePrefix = stringResource(
-                        if (item.itemType == ItemType.LOST) {
-                            R.string.item_detail_event_lost_prefix
-                        } else {
-                            R.string.item_detail_event_found_prefix
-                        }
-                    )
-                    val relTime = rememberRelativeTimeLabel(
-                        createdAtIso = item.createdAt,
-                        fallbackEventDate = item.eventDate
-                    )
+                    items = rows,
+                    key = { row -> "my_report_row_${row.first().id}" }
+                ) { rowItems ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            val statusPill = item.status.toPillStyle()
+                            val typePrefix = stringResource(
+                                if (item.itemType == ItemType.LOST) {
+                                    R.string.item_detail_event_lost_prefix
+                                } else {
+                                    R.string.item_detail_event_found_prefix
+                                }
+                            )
+                            val relTime = rememberRelativeTimeLabel(
+                                createdAtIso = item.createdAt,
+                                fallbackEventDate = item.eventDate
+                            )
 
-                    AppItemRowCard(
-                        title = item.title,
-                        subtitle = stringResource(
-                            R.string.home_row_meta_format,
-                            typePrefix,
-                            item.city,
-                            relTime
-                        ),
-                        badgeText = statusPill.label,
-                        badgeContainerColor = statusPill.containerColor,
-                        badgeContentColor = statusPill.contentColor,
-                        thumbnailModel = item.thumbnailUrl,
-                        showChevron = true,
-                        onClick = { onItemClick(item.id) },
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
+                            AppItemRowCard(
+                                title = item.title,
+                                subtitle = stringResource(
+                                    R.string.home_row_meta_format,
+                                    typePrefix,
+                                    item.city,
+                                    relTime
+                                ),
+                                badgeText = statusPill.label,
+                                badgeContainerColor = statusPill.containerColor,
+                                badgeContentColor = statusPill.contentColor,
+                                thumbnailModel = item.thumbnailUrl,
+                                showChevron = true,
+                                onClick = { onItemClick(item.id) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }

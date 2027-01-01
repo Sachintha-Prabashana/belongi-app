@@ -73,6 +73,7 @@ fun ItemDetailRoute(
     itemId: Long,
     refreshAfterEdit: Boolean = false,
     refreshClaimsSignal: Boolean = false,
+    showBackButton: Boolean = true,
     onConsumedRefreshAfterEdit: () -> Unit = {},
     onConsumedRefreshClaims: () -> Unit = {},
     onBackClick: () -> Unit,
@@ -121,6 +122,7 @@ fun ItemDetailRoute(
 
     ItemDetailScreen(
         uiState = uiState,
+        showBackButton = showBackButton,
         onBackClick = onBackClick,
         onRetryClick = { viewModel.loadItem(itemId = itemId, forceRefresh = true) },
         onEditClick = { onEditClick(itemId) },
@@ -165,6 +167,7 @@ fun ItemDetailScreen(
     onDismissDeleteDialog: () -> Unit,
     onConfirmDeleteClick: () -> Unit,
     onContactReporterClick: (String?) -> Unit,
+    showBackButton: Boolean = true,
     onClaimItemClick: () -> Unit = {},
     onOpenItemClaimsClick: () -> Unit = {}
 ) {
@@ -178,7 +181,7 @@ fun ItemDetailScreen(
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.item_detail_top_title),
-                onBackClick = onBackClick,
+                onBackClick = if (showBackButton) onBackClick else null,
                 actions = {
                     if (item != null) {
                         val statusStyle = item.status.toPillStyle()

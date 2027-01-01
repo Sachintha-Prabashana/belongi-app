@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,6 +59,7 @@ import com.belongi.mobile.ui.components.AppFilterChipItem
 import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppRemoteImage
 import com.belongi.mobile.ui.components.AppStatusPill
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -99,6 +101,8 @@ fun MyClaimsTabContent(
     val isDark = isSystemInDarkTheme()
     val border = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
     val listState = rememberLazyListState()
+    val windowSize = LocalAppWindowSize.current
+    val columns = if (windowSize.isTabletOrLarger) 2 else 1
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -299,16 +303,29 @@ fun MyClaimsTabContent(
             }
 
             else -> {
+                val rows = uiState.claims.chunked(columns)
                 items(
-                    items = uiState.claims,
-                    key = { it.id }
-                ) { claim ->
-                    MyClaimSummaryCard(
-                        claim = claim,
-                        border = border,
-                        onClick = { onClaimClick(claim.id) },
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
+                    items = rows,
+                    key = { row -> "my_claim_row_${row.first().id}" }
+                ) { rowItems ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { claim ->
+                            MyClaimSummaryCard(
+                                claim = claim,
+                                border = border,
+                                onClick = { onClaimClick(claim.id) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }

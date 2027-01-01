@@ -30,7 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +52,7 @@ import com.belongi.mobile.feature.category.domain.model.CategoryNode
 import com.belongi.mobile.feature.item.domain.model.ItemStatus
 import com.belongi.mobile.feature.item.domain.model.ItemSummary
 import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.detail.ItemDetailRoute
 import com.belongi.mobile.feature.item.presentation.rememberRelativeTimeLabel
 import com.belongi.mobile.feature.item.presentation.toPillStyle
 import com.belongi.mobile.ui.components.AppAlertBanner
@@ -64,6 +68,9 @@ import com.belongi.mobile.ui.components.AppSearchField
 import com.belongi.mobile.ui.components.AppSegmentOption
 import com.belongi.mobile.ui.components.AppSegmentedToggle
 import com.belongi.mobile.ui.components.AppTopBar
+import com.belongi.mobile.ui.layout.AppDetailEmptyPane
+import com.belongi.mobile.ui.layout.AppSplitPane
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -75,6 +82,8 @@ fun ExploreRoute(
     viewModel: ExploreViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val windowSize = LocalAppWindowSize.current
+    var selectedItemId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(initialFilter) {
         viewModel.initialize(initialFilter)
@@ -86,8 +95,38 @@ fun ExploreRoute(
         }
     }
 
+    // Auto-select the first visible item on Expanded tablets when nothing is selected yet.
+    LaunchedEffect(windowSize.isExpanded, uiState.items) {
+        if (windowSize.isExpanded && selectedItemId == null && uiState.items.isNotEmpty()) {
+            selectedItemId = uiState.items.first().id
+        }
+    }
+
+    val detailPaneContent: @Composable () -> Unit = {
+        val activeId = selectedItemId
+        if (activeId != null) {
+            ItemDetailRoute(
+                itemId = activeId,
+                showBackButton = false,
+                onBackClick = { selectedItemId = null },
+                onEditClick = { onItemClick(it) },
+                onItemDeleted = {
+                    selectedItemId = null
+                    viewModel.loadFirstPage(scrollToTop = false)
+                }
+            )
+        } else {
+            AppDetailEmptyPane(
+                icon = painterResource(R.drawable.ic_package_search),
+                title = stringResource(R.string.explore_detail_empty_title),
+                subtitle = stringResource(R.string.explore_detail_empty_subtitle)
+            )
+        }
+    }
+
     ExploreScreen(
         uiState = uiState,
+        selectedItemId = if (windowSize.isExpanded) selectedItemId else null,
         onBackClick = onBackClick,
         onSearchQueryChange = viewModel::onSearchQueryChanged,
         onTypeSelected = viewModel::onTypeSelected,
@@ -101,7 +140,14 @@ fun ExploreRoute(
         onToggleViewMode = viewModel::onToggleViewMode,
         onLoadMore = viewModel::loadNextPage,
         onRetryClick = { viewModel.loadFirstPage(scrollToTop = false) },
-        onItemClick = onItemClick
+        onItemClick = { clickedId ->
+            if (windowSize.isExpanded) {
+                selectedItemId = clickedId
+            } else {
+                onItemClick(clickedId)
+            }
+        },
+        detailPane = if (windowSize.isExpanded) detailPaneContent else null
     )
 }
 
@@ -121,12 +167,16 @@ fun ExploreScreen(
     onToggleViewMode: (Boolean) -> Unit,
     onLoadMore: () -> Unit,
     onRetryClick: () -> Unit,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
+    selectedItemId: Long? = null,
+    detailPane: (@Composable () -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     val border = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
     val listState = rememberLazyListState()
+    val windowSize = LocalAppWindowSize.current
+    val gridColumns = if (windowSize.isMedium && detailPane == null) 3 else 2
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -171,21 +221,10 @@ fun ExploreScreen(
         stringResource(R.string.explore_top_subtitle_all, uiState.totalElements.toInt())
     }
 
-    Scaffold(
-        containerColor = colorScheme.background,
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.explore_top_title),
-                subtitle = subtitle,
-                onBackClick = onBackClick
-            )
-        }
-    ) { innerPadding ->
+    val listContent: @Composable () -> Unit = {
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -394,19 +433,19 @@ fun ExploreScreen(
                     }
                 }
 
-                uiState.isGridMode -> {
-                    val rows = uiState.items.chunked(2)
+                uiState.isGridMode && detailPane == null -> {
+                    val rows = uiState.items.chunked(gridColumns)
                     items(
                         items = rows,
                         key = { pair -> "grid_row_${pair.first().id}" }
-                    ) { pair ->
+                    ) { rowItems ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            pair.forEach { item ->
+                            rowItems.forEach { item ->
                                 val pill = item.itemType.toPillStyle()
                                 val relTime = rememberRelativeTimeLabel(
                                     createdAtIso = item.createdAt,
@@ -425,7 +464,7 @@ fun ExploreScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
-                            if (pair.size == 1) {
+                            repeat(gridColumns - rowItems.size) {
                                 Spacer(modifier = Modifier.weight(1f))
                             }
                         }
@@ -493,6 +532,44 @@ fun ExploreScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (detailPane != null) {
+        AppSplitPane(
+            listPaneWidth = 410.dp,
+            listPane = {
+                Scaffold(
+                    containerColor = colorScheme.background,
+                    topBar = {
+                        AppTopBar(
+                            title = stringResource(R.string.explore_top_title),
+                            subtitle = subtitle,
+                            onBackClick = onBackClick
+                        )
+                    }
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        listContent()
+                    }
+                }
+            },
+            detailPane = detailPane
+        )
+    } else {
+        Scaffold(
+            containerColor = colorScheme.background,
+            topBar = {
+                AppTopBar(
+                    title = stringResource(R.string.explore_top_title),
+                    subtitle = subtitle,
+                    onBackClick = onBackClick
+                )
+            }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                listContent()
             }
         }
     }

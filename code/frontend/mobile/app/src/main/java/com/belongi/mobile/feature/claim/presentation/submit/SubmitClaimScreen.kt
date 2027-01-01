@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -83,6 +84,7 @@ import com.belongi.mobile.ui.components.AppStatusPill
 import com.belongi.mobile.ui.components.AppTextArea
 import com.belongi.mobile.ui.components.AppTextField
 import com.belongi.mobile.ui.components.AppTopBar
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 import java.io.File
 import java.time.Instant
@@ -316,10 +318,19 @@ fun SubmitClaimScreen(
             }
         }
     ) { innerPadding ->
+        val windowSize = LocalAppWindowSize.current
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = if (windowSize.isTabletOrLarger) Alignment.TopCenter else Alignment.TopStart
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .then(
+                    if (windowSize.isTabletOrLarger) Modifier.widthIn(max = 720.dp) else Modifier
+                )
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -537,6 +548,7 @@ fun SubmitClaimScreen(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+        }
         }
     }
 
