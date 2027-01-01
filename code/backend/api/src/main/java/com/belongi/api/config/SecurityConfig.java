@@ -46,6 +46,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/items/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/items/*/moderate").hasRole("ADMIN")
 
+                        // User-only claim submission
+                        .requestMatchers(HttpMethod.POST, "/claims").hasRole("USER")
+
+                        // Admin-only claim arbitration queue
+                        .requestMatchers(HttpMethod.GET, "/claims/admin").hasRole("ADMIN")
+
                         // All remaining endpoints require authentication
                         .anyRequest().authenticated()
 

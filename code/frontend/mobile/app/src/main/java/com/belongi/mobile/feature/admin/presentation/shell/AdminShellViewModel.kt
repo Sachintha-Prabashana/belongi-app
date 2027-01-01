@@ -67,6 +67,10 @@ class AdminShellViewModel @Inject constructor(
         _uiState.update { it.copy(categoriesRefreshSignal = it.categoriesRefreshSignal + 1) }
     }
 
+    fun onRefreshItemsRequested() {
+        _uiState.update { it.copy(itemsRefreshSignal = it.itemsRefreshSignal + 1) }
+    }
+
     fun onSignOutClicked() {
         viewModelScope.launch {
             logoutUseCase()

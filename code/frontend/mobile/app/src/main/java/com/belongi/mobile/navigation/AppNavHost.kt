@@ -30,6 +30,9 @@ import com.belongi.mobile.feature.admin.presentation.shell.AdminShellRoute
 import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
 import com.belongi.mobile.feature.auth.presentation.login.LoginRoute
 import com.belongi.mobile.feature.auth.presentation.register.RegisterRoute
+import com.belongi.mobile.feature.claim.presentation.detail.ClaimDetailRoute
+import com.belongi.mobile.feature.claim.presentation.itemclaims.ItemClaimsRoute
+import com.belongi.mobile.feature.claim.presentation.submit.SubmitClaimRoute
 import com.belongi.mobile.feature.item.domain.model.ItemType
 import com.belongi.mobile.feature.item.presentation.detail.ItemDetailRoute
 import com.belongi.mobile.feature.item.presentation.explore.ExploreInitialFilter
@@ -120,6 +123,9 @@ fun AppNavHost(
         composable<AdminDest> {
             AdminShellRoute(
                 onSwitchToUserView = { navController.navigate(HomeDest) },
+                onOpenItemDetail = { itemId ->
+                    navController.navigate(ItemDetailDest(itemId = itemId))
+                },
                 onSignedOut = {
                     navController.navigate(LoginDest()) {
                         popUpTo<AdminDest> { inclusive = true }
@@ -164,6 +170,9 @@ fun AppNavHost(
                 },
                 onOpenItemDetail = { itemId ->
                     navController.navigate(ItemDetailDest(itemId = itemId))
+                },
+                onOpenClaimDetail = { claimId ->
+                    navController.navigate(ClaimDetailDest(claimId = claimId))
                 },
                 onSignedOut = {
                     navController.navigate(LoginDest()) {
@@ -256,12 +265,19 @@ fun AppNavHost(
             val refreshAfterEdit by backStackEntry.savedStateHandle
                 .getStateFlow(NAV_KEY_ITEM_EDITED, false)
                 .collectAsStateWithLifecycle()
+            val refreshClaims by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_CLAIMS_REFRESH_NEEDED, false)
+                .collectAsStateWithLifecycle()
 
             ItemDetailRoute(
                 itemId = route.itemId,
                 refreshAfterEdit = refreshAfterEdit,
+                refreshClaimsSignal = refreshClaims,
                 onConsumedRefreshAfterEdit = {
                     backStackEntry.savedStateHandle[NAV_KEY_ITEM_EDITED] = false
+                },
+                onConsumedRefreshClaims = {
+                    backStackEntry.savedStateHandle[NAV_KEY_CLAIMS_REFRESH_NEEDED] = false
                 },
                 onBackClick = {
                     runCatching { navController.getBackStackEntry<HomeDest>() }
@@ -273,11 +289,102 @@ fun AppNavHost(
                 onEditClick = { id ->
                     navController.navigate(EditItemDest(itemId = id))
                 },
+                onClaimItemClick = { id, title, city ->
+                    navController.navigate(
+                        SubmitClaimDest(
+                            itemId = id,
+                            itemTitle = title,
+                            itemCity = city
+                        )
+                    )
+                },
+                onOpenItemClaimsClick = { id, title ->
+                    navController.navigate(
+                        ItemClaimsDest(
+                            itemId = id,
+                            itemTitle = title
+                        )
+                    )
+                },
                 onItemDeleted = {
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable<SubmitClaimDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<SubmitClaimDest>()
+            SubmitClaimRoute(
+                itemId = route.itemId,
+                itemTitle = route.itemTitle,
+                itemCity = route.itemCity,
+                onBackClick = { navController.popBackStack() },
+                onClaimSubmitted = { createdClaimId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_CLAIMS_REFRESH_NEEDED, true)
+                    runCatching { navController.getBackStackEntry<HomeDest>() }
+                        .getOrNull()
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    navController.navigate(ClaimDetailDest(claimId = createdClaimId)) {
+                        popUpTo<SubmitClaimDest> { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable<ItemClaimsDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ItemClaimsDest>()
+            val refreshNeeded by backStackEntry.savedStateHandle
+                .getStateFlow(NAV_KEY_CLAIMS_REFRESH_NEEDED, false)
+                .collectAsStateWithLifecycle()
+            var claimsRefreshSignal by rememberSaveable { mutableIntStateOf(0) }
+
+            LaunchedEffect(refreshNeeded) {
+                if (refreshNeeded) {
+                    backStackEntry.savedStateHandle[NAV_KEY_CLAIMS_REFRESH_NEEDED] = false
+                    claimsRefreshSignal++
+                }
+            }
+
+            ItemClaimsRoute(
+                itemId = route.itemId,
+                itemTitle = route.itemTitle,
+                refreshSignal = claimsRefreshSignal,
+                onBackClick = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(NAV_KEY_CLAIMS_REFRESH_NEEDED, true)
+                    navController.popBackStack()
+                },
+                onOpenClaimDetail = { claimId ->
+                    navController.navigate(ClaimDetailDest(claimId = claimId))
+                }
+            )
+        }
+
+        composable<ClaimDetailDest> { backStackEntry ->
+            val route = backStackEntry.toRoute<ClaimDetailDest>()
+            ClaimDetailRoute(
+                claimId = route.claimId,
+                onBackClick = { hasMutatedState ->
+                    if (hasMutatedState) {
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(NAV_KEY_CLAIMS_REFRESH_NEEDED, true)
+                        runCatching { navController.getBackStackEntry<HomeDest>() }
+                            .getOrNull()
+                            ?.savedStateHandle
+                            ?.set(NAV_KEY_ITEMS_REFRESH_NEEDED, true)
+                    }
+                    navController.popBackStack()
+                },
+                onOpenItemDetail = { itemId ->
+                    navController.navigate(ItemDetailDest(itemId = itemId))
                 }
             )
         }
@@ -320,3 +427,4 @@ private fun PlaceholderAuthSubScreen(
 
 internal const val NAV_KEY_ITEM_EDITED = "belongi_item_edited"
 internal const val NAV_KEY_ITEMS_REFRESH_NEEDED = "belongi_items_refresh_needed"
+internal const val NAV_KEY_CLAIMS_REFRESH_NEEDED = "belongi_claims_refresh_needed"

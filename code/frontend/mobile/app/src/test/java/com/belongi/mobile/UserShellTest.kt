@@ -7,6 +7,7 @@ import com.belongi.mobile.feature.auth.domain.usecase.LogoutUseCase
 import com.belongi.mobile.feature.auth.domain.usecase.ObserveAuthSessionUseCase
 import com.belongi.mobile.feature.user.presentation.navigation.UserDestination
 import com.belongi.mobile.feature.user.presentation.shell.ReportIntentType
+import com.belongi.mobile.feature.user.presentation.shell.ReportsTabSegment
 import com.belongi.mobile.feature.user.presentation.shell.UserShellEvent
 import com.belongi.mobile.feature.user.presentation.shell.UserShellViewModel
 import kotlinx.coroutines.Dispatchers
@@ -86,13 +87,14 @@ class UserShellTest {
         viewModel.onReportTypeSelected(ReportIntentType.LOST)
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.isReportSheetVisible)
-        assertNull(viewModel.uiState.value.infoBannerRes)
         assertEquals(UserShellEvent.StartReport(ReportIntentType.LOST), viewModel.events.first())
 
-        // Switching tabs keeps info banner clear
+        // Switching tabs & activity segments keeps destination in sync
         viewModel.onDestinationSelected(UserDestination.REPORTS)
         assertEquals(UserDestination.REPORTS, viewModel.uiState.value.selectedDestination)
-        assertNull(viewModel.uiState.value.infoBannerRes)
+        assertEquals(ReportsTabSegment.MY_REPORTS, viewModel.uiState.value.selectedReportsSegment)
+        viewModel.onReportsSegmentSelected(ReportsTabSegment.MY_CLAIMS)
+        assertEquals(ReportsTabSegment.MY_CLAIMS, viewModel.uiState.value.selectedReportsSegment)
 
         viewModel.onDestinationSelected(UserDestination.PROFILE)
         assertEquals(UserDestination.PROFILE, viewModel.uiState.value.selectedDestination)
@@ -105,7 +107,7 @@ class UserShellTest {
     }
 
     @Test
-    fun `admin user in user view sees role guard banner instead of report sheet`() = runTest {
+    fun `admin user in user view emits ShowInfoMessage instead of opening report sheet`() = runTest {
         val fakeRepo = FakeUserAuthRepository(
             AuthSessionStatus.Authenticated(
                 AuthUser(
@@ -124,8 +126,12 @@ class UserShellTest {
 
         assertTrue(viewModel.uiState.value.isAdmin)
         viewModel.onOpenReportSheet()
+        advanceUntilIdle()
         assertFalse(viewModel.uiState.value.isReportSheetVisible)
-        assertNotNull(viewModel.uiState.value.infoBannerRes)
+        assertEquals(
+            UserShellEvent.ShowInfoMessage(R.string.item_error_admin_cannot_report),
+            viewModel.events.first()
+        )
     }
 
     private class FakeUserAuthRepository(initial: AuthSessionStatus) : AuthRepository {

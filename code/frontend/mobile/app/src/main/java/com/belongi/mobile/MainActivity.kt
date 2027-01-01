@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.belongi.mobile.navigation.AppNavHost
+import com.belongi.mobile.ui.layout.ProvideAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -18,7 +19,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BelongiTheme {
-                AppNavHost()
+                ProvideAppWindowSize {
+                    AppNavHost()
+                }
             }
         }
     }

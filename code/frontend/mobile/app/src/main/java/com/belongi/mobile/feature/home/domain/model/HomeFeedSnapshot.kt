@@ -15,5 +15,7 @@ data class HomeFeedSnapshot(
     val recentFound: List<ItemSummary>,
     val recentLost: List<ItemSummary>,
     val latestMyReport: ItemSummary?,
-    val myTotalReportsCount: Long
+    val myTotalReportsCount: Long,
+    val myPendingClaimsCount: Long = 0L,
+    val myApprovedClaimsCount: Long = 0L
 )

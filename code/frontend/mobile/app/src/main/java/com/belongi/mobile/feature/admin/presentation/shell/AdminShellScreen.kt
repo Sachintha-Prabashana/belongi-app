@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.belongi.mobile.R
 import com.belongi.mobile.feature.admin.category.presentation.AdminCategoriesRoute
 import com.belongi.mobile.feature.admin.domain.usecase.GetAdminOverviewUseCase
+import com.belongi.mobile.feature.admin.item.presentation.AdminItemsRoute
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDestination
 import com.belongi.mobile.feature.admin.presentation.navigation.AdminDrawerGroup
 import com.belongi.mobile.feature.admin.presentation.overview.AdminOverviewScreen
@@ -41,12 +43,19 @@ import com.belongi.mobile.ui.components.AppDrawerItem
 import com.belongi.mobile.ui.components.AppDrawerSection
 import com.belongi.mobile.ui.components.AppNavigationDrawer
 import com.belongi.mobile.ui.components.AppWorkspaceTopBar
+import com.belongi.mobile.ui.layout.AppNavEntry
+import com.belongi.mobile.ui.layout.AppNavSection
+import com.belongi.mobile.ui.layout.AppNavigationRail
+import com.belongi.mobile.ui.layout.AppPermanentSidebar
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
+import com.belongi.mobile.ui.layout.ProvideAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 import kotlinx.coroutines.launch
 
 @Composable
 fun AdminShellRoute(
     onSwitchToUserView: () -> Unit,
+    onOpenItemDetail: (Long) -> Unit = {},
     onSignedOut: () -> Unit,
     viewModel: AdminShellViewModel = hiltViewModel()
 ) {
@@ -65,6 +74,8 @@ fun AdminShellRoute(
         onDestinationSelected = viewModel::onDestinationSelected,
         onCategoriesCountUpdated = viewModel::onCategoriesCountUpdated,
         onRefreshCategoriesClick = viewModel::onRefreshCategoriesRequested,
+        onRefreshItemsClick = viewModel::onRefreshItemsRequested,
+        onOpenItemDetail = onOpenItemDetail,
         onSwitchToUserViewClick = onSwitchToUserView,
         onSignOutClick = viewModel::onSignOutClicked
     )
@@ -76,6 +87,8 @@ fun AdminShellScreen(
     onDestinationSelected: (AdminDestination) -> Unit,
     onCategoriesCountUpdated: (Int) -> Unit = {},
     onRefreshCategoriesClick: () -> Unit = {},
+    onRefreshItemsClick: () -> Unit = {},
+    onOpenItemDetail: (Long) -> Unit = {},
     onSwitchToUserViewClick: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -83,6 +96,7 @@ fun AdminShellScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val current = uiState.selectedDestination
+    val windowSize = LocalAppWindowSize.current
 
     BackHandler(enabled = drawerState.isOpen || current != AdminDestination.OVERVIEW) {
         if (drawerState.isOpen) {
@@ -103,6 +117,21 @@ fun AdminShellScreen(
             } else {
                 null
             }
+        )
+    }
+
+    val railItems = AdminDestination.bottomTabs.map { tab ->
+        AppNavEntry(
+            id = tab.routeKey,
+            label = stringResource(tab.labelRes),
+            icon = painterResource(tab.iconRes),
+            isSelected = current == tab,
+            badgeText = if (tab == AdminDestination.CLAIMS && uiState.pendingClaimsCount > 0) {
+                uiState.pendingClaimsCount.toString()
+            } else {
+                null
+            },
+            isUrgentBadge = tab == AdminDestination.CLAIMS && uiState.pendingClaimsCount > 0
         )
     }
 
@@ -142,69 +171,72 @@ fun AdminShellScreen(
         )
     }
 
-    ModalNavigationDrawer(
-        modifier = modifier,
-        drawerState = drawerState,
-        drawerContent = {
-            AppNavigationDrawer(
-                profileInitials = uiState.adminInitials,
-                profileName = uiState.adminFullName.ifBlank {
-                    stringResource(R.string.admin_default_name)
-                },
-                profileSubtitle = uiState.adminEmail.ifBlank {
-                    stringResource(R.string.admin_default_email)
-                },
-                headerBadgeText = stringResource(R.string.admin_badge_label),
-                sections = drawerSections,
-                footerActionLabel = stringResource(R.string.home_sign_out),
-                footerActionIcon = painterResource(R.drawable.ic_log_out),
-                onItemClick = { clickedId ->
-                    scope.launch {
-                        drawerState.close()
-                        if (clickedId == AdminDestination.ACTION_SWITCH_TO_USER_VIEW) {
-                            onSwitchToUserViewClick()
-                        } else {
-                            AdminDestination.fromRouteKey(clickedId)?.let(onDestinationSelected)
-                        }
-                    }
-                },
-                onFooterActionClick = {
-                    scope.launch {
-                        drawerState.close()
-                        onSignOutClick()
-                    }
-                }
-            )
+    val sidebarSections = drawerSections.map { sec ->
+        AppNavSection(
+            title = sec.title,
+            items = sec.items.map { item ->
+                AppNavEntry(
+                    id = item.id,
+                    label = item.label,
+                    icon = item.icon,
+                    isSelected = item.isSelected,
+                    badgeText = item.badgeText,
+                    isUrgentBadge = item.isUrgentBadge
+                )
+            }
+        )
+    }
+
+    val handleAdminNavClick: (String) -> Unit = { clickedId ->
+        if (clickedId == AdminDestination.ACTION_SWITCH_TO_USER_VIEW) {
+            onSwitchToUserViewClick()
+        } else {
+            AdminDestination.fromRouteKey(clickedId)?.let(onDestinationSelected)
         }
-    ) {
+    }
+
+    val adminScaffold: @Composable (Modifier, Boolean, Boolean) -> Unit = { scaffoldMod, showMenuIcon, showBottomBar ->
         Scaffold(
+            modifier = scaffoldMod,
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 val isCategories = current == AdminDestination.CATEGORIES
+                val isItems = current == AdminDestination.ITEMS
+                val isRefreshable = isCategories || isItems
                 AppWorkspaceTopBar(
                     title = stringResource(current.topBarTitleRes),
                     subtitle = stringResource(current.topBarSubtitleRes),
                     badgeText = stringResource(R.string.admin_badge_label),
-                    navigationIcon = painterResource(R.drawable.ic_menu),
-                    navigationContentDescription = stringResource(R.string.cd_admin_open_drawer),
-                    onNavigationClick = { scope.launch { drawerState.open() } },
+                    navigationIcon = if (showMenuIcon) painterResource(R.drawable.ic_menu) else null,
+                    navigationContentDescription = if (showMenuIcon) stringResource(R.string.cd_admin_open_drawer) else null,
+                    onNavigationClick = if (showMenuIcon) ({ scope.launch { drawerState.open() } }) else null,
                     actionIcon = painterResource(
-                        if (isCategories) R.drawable.ic_refresh_cw else R.drawable.ic_bell
+                        if (isRefreshable) R.drawable.ic_refresh_cw else R.drawable.ic_bell
                     ),
                     actionContentDescription = stringResource(
-                        if (isCategories) R.string.cd_admin_refresh_categories else R.string.cd_admin_notifications
+                        when {
+                            isCategories -> R.string.cd_admin_refresh_categories
+                            isItems -> R.string.cd_admin_refresh_items
+                            else -> R.string.cd_admin_notifications
+                        }
                     ),
                     showActionUnreadDot = current == AdminDestination.OVERVIEW,
-                    onActionClick = if (isCategories) onRefreshCategoriesClick else null
+                    onActionClick = when {
+                        isCategories -> onRefreshCategoriesClick
+                        isItems -> onRefreshItemsClick
+                        else -> null
+                    }
                 )
             },
             bottomBar = {
-                AppBottomNavBar(
-                    items = bottomItems,
-                    onItemSelected = { key ->
-                        AdminDestination.fromRouteKey(key)?.let(onDestinationSelected)
-                    }
-                )
+                if (showBottomBar) {
+                    AppBottomNavBar(
+                        items = bottomItems,
+                        onItemSelected = { key ->
+                            AdminDestination.fromRouteKey(key)?.let(onDestinationSelected)
+                        }
+                    )
+                }
             }
         ) { innerPadding ->
             Box(
@@ -218,8 +250,85 @@ fun AdminShellScreen(
                         onCategoriesCountUpdated = onCategoriesCountUpdated,
                         refreshSignal = uiState.categoriesRefreshSignal
                     )
+                    AdminDestination.ITEMS -> AdminItemsRoute(
+                        refreshSignal = uiState.itemsRefreshSignal,
+                        onItemClick = onOpenItemDetail
+                    )
                     else -> AdminSectionPlaceholder(destination = current)
                 }
+            }
+        }
+    }
+
+    if (windowSize.isExpanded) {
+        Row(modifier = modifier.fillMaxSize()) {
+            AppPermanentSidebar(
+                sidebarWidth = 262.dp,
+                headerBadgeText = stringResource(R.string.admin_badge_label),
+                identityInitials = uiState.adminInitials,
+                identityName = uiState.adminFullName.ifBlank {
+                    stringResource(R.string.admin_default_name)
+                },
+                identitySubtitle = uiState.adminEmail.ifBlank {
+                    stringResource(R.string.admin_default_email)
+                },
+                sections = sidebarSections,
+                onItemClick = handleAdminNavClick,
+                footerActionLabel = stringResource(R.string.home_sign_out),
+                footerActionIcon = painterResource(R.drawable.ic_log_out),
+                onFooterActionClick = onSignOutClick
+            )
+            adminScaffold(Modifier.weight(1f), false, false)
+        }
+    } else {
+        ModalNavigationDrawer(
+            modifier = modifier,
+            drawerState = drawerState,
+            drawerContent = {
+                AppNavigationDrawer(
+                    profileInitials = uiState.adminInitials,
+                    profileName = uiState.adminFullName.ifBlank {
+                        stringResource(R.string.admin_default_name)
+                    },
+                    profileSubtitle = uiState.adminEmail.ifBlank {
+                        stringResource(R.string.admin_default_email)
+                    },
+                    headerBadgeText = stringResource(R.string.admin_badge_label),
+                    sections = drawerSections,
+                    footerActionLabel = stringResource(R.string.home_sign_out),
+                    footerActionIcon = painterResource(R.drawable.ic_log_out),
+                    onItemClick = { clickedId ->
+                        scope.launch {
+                            drawerState.close()
+                            handleAdminNavClick(clickedId)
+                        }
+                    },
+                    onFooterActionClick = {
+                        scope.launch {
+                            drawerState.close()
+                            onSignOutClick()
+                        }
+                    }
+                )
+            }
+        ) {
+            if (windowSize.isMedium) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    AppNavigationRail(
+                        items = railItems,
+                        onItemClick = { key ->
+                            AdminDestination.fromRouteKey(key)?.let(onDestinationSelected)
+                        },
+                        topActionIcon = painterResource(R.drawable.ic_menu),
+                        topActionContentDescription = stringResource(R.string.cd_admin_open_drawer),
+                        isTopActionPrimary = false,
+                        onTopActionClick = { scope.launch { drawerState.open() } },
+                        footerInitials = uiState.adminInitials
+                    )
+                    adminScaffold(Modifier.weight(1f), false, false)
+                }
+            } else {
+                adminScaffold(Modifier, true, true)
             }
         }
     }
@@ -259,30 +368,41 @@ private fun AdminSectionPlaceholder(destination: AdminDestination) {
     }
 }
 
-@Preview(name = "AdminShell — Light", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "AdminShell — Phone Light", showBackground = true, widthDp = 390, heightDp = 844)
 @Preview(
-    name = "AdminShell — Dark",
+    name = "AdminShell — Phone Dark",
     showBackground = true,
     widthDp = 390,
     heightDp = 844,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Preview(name = "AdminShell — Tablet Portrait", showBackground = true, widthDp = 820, heightDp = 1180)
+@Preview(name = "AdminShell — Tablet Landscape Light", showBackground = true, widthDp = 1180, heightDp = 820)
+@Preview(
+    name = "AdminShell — Tablet Landscape Dark",
+    showBackground = true,
+    widthDp = 1180,
+    heightDp = 820,
     uiMode = Configuration.UI_MODE_NIGHT_YES
 )
 @Composable
 private fun AdminShellScreenPreview() {
     val summary = GetAdminOverviewUseCase()()
     BelongiTheme {
-        AdminShellScreen(
-            uiState = AdminShellUiState(
-                adminFullName = "Belongi Admin",
-                adminEmail = "admin@belongi.com",
-                adminInitials = "BA",
-                categoriesCount = summary.totalCategoriesCount,
-                pendingClaimsCount = summary.pendingClaimsCount,
-                overview = summary.toUiModel()
-            ),
-            onDestinationSelected = {},
-            onSwitchToUserViewClick = {},
-            onSignOutClick = {}
-        )
+        ProvideAppWindowSize {
+            AdminShellScreen(
+                uiState = AdminShellUiState(
+                    adminFullName = "Belongi Admin",
+                    adminEmail = "admin@belongi.com",
+                    adminInitials = "BA",
+                    categoriesCount = summary.totalCategoriesCount,
+                    pendingClaimsCount = summary.pendingClaimsCount,
+                    overview = summary.toUiModel()
+                ),
+                onDestinationSelected = {},
+                onSwitchToUserViewClick = {},
+                onSignOutClick = {}
+            )
+        }
     }
 }

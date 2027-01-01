@@ -28,8 +28,14 @@ data class ExploreUiState(
     @param:StringRes val loadErrorRes: Int? = null,
     @param:StringRes val loadMoreErrorRes: Int? = null,
     val isLocationSheetOpen: Boolean = false,
+    val isCategorySheetOpen: Boolean = false,
     val scrollToTopSignal: Int = 0
 ) {
+    val selectedCategoryName: String?
+        get() = selectedCategoryId?.let { id ->
+            categories.firstOrNull { it.id == id }?.name
+        }
+
     val hasActiveFilters: Boolean
         get() = searchQuery.isNotBlank() ||
             selectedType != null ||

@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -60,6 +62,7 @@ import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppItemGridCard
 import com.belongi.mobile.ui.components.AppItemRowCard
 import com.belongi.mobile.ui.components.AppLocationFilterSheet
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -69,6 +72,7 @@ fun HomeTabRoute(
     onOpenExplore: (type: ItemType?, categoryId: Long?, city: String?) -> Unit,
     onOpenItemDetail: (Long) -> Unit,
     onOpenMyReportsTab: () -> Unit,
+    onOpenMyClaimsTab: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,6 +97,7 @@ fun HomeTabRoute(
         onSeeAllFoundClick = { onOpenExplore(ItemType.FOUND, null, uiState.selectedCity) },
         onSeeAllLostClick = { onOpenExplore(ItemType.LOST, null, uiState.selectedCity) },
         onOpenMyReportsClick = onOpenMyReportsTab,
+        onOpenMyClaimsClick = onOpenMyClaimsTab,
         onItemClick = onOpenItemDetail,
         onRetryClick = { viewModel.loadHomeFeed(isRefresh = false, forceRefreshCategories = true) }
     )
@@ -113,15 +118,35 @@ fun HomeTabContent(
     onItemClick: (Long) -> Unit,
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMyClaimsClick: () -> Unit = {},
     @StringRes infoBannerRes: Int? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+    val windowSize = LocalAppWindowSize.current
+    val foundGridColumns = when {
+        windowSize.isExpanded -> 4
+        windowSize.isMedium -> 3
+        else -> 2
+    }
 
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = if (windowSize.isTabletOrLarger) Alignment.TopCenter else Alignment.TopStart
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (windowSize.isExpanded) {
+                    Modifier.widthIn(max = 1040.dp)
+                } else if (windowSize.isMedium) {
+                    Modifier.widthIn(max = 760.dp)
+                } else {
+                    Modifier
+                }
+            )
             .verticalScroll(rememberScrollState())
             .padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -333,6 +358,113 @@ fun HomeTabContent(
                     }
                 }
 
+                // Active Ownership Claims Card (shown when standard user has pending or approved claims)
+                val activeClaimsTotal = uiState.myPendingClaimsCount + uiState.myApprovedClaimsCount
+                if (!uiState.isAdmin && activeClaimsTotal > 0L) {
+                    val hasApproved = uiState.myApprovedClaimsCount > 0L
+                    val titleText = if (hasApproved) {
+                        val cnt = uiState.myApprovedClaimsCount.toInt()
+                        if (cnt == 1) {
+                            stringResource(R.string.home_active_claims_pickup_ready_title, cnt)
+                        } else {
+                            stringResource(R.string.home_active_claims_pickup_ready_plural, cnt)
+                        }
+                    } else {
+                        val cnt = uiState.myPendingClaimsCount.toInt()
+                        if (cnt == 1) {
+                            stringResource(R.string.home_active_claims_pending_title, cnt)
+                        } else {
+                            stringResource(R.string.home_active_claims_pending_plural, cnt)
+                        }
+                    }
+                    val subText = stringResource(
+                        if (hasApproved) {
+                            R.string.home_active_claims_pickup_ready_sub
+                        } else {
+                            R.string.home_active_claims_pending_sub
+                        }
+                    )
+
+                    Column(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        HomeSectionHeader(
+                            title = stringResource(R.string.home_active_claims_title),
+                            actionLabel = stringResource(R.string.home_active_claims_action),
+                            onActionClick = onOpenMyClaimsClick
+                        )
+
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(role = Role.Button, onClick = onOpenMyClaimsClick),
+                            shape = MaterialTheme.shapes.medium,
+                            color = colorScheme.surface,
+                            border = cardBorder
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (hasApproved) {
+                                                colorScheme.secondaryContainer
+                                            } else {
+                                                colorScheme.primaryContainer
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (hasApproved) R.drawable.ic_key_round else R.drawable.ic_shield_check
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = if (hasApproved) {
+                                            colorScheme.onSecondaryContainer
+                                        } else {
+                                            colorScheme.onPrimaryContainer
+                                        }
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = titleText,
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = subText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_chevron_right),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Recently Found (2-column grid matching belongi-ui.pen)
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -350,12 +482,12 @@ fun HomeTabContent(
                             border = cardBorder
                         )
                     } else {
-                        uiState.recentFound.chunked(2).forEach { pair ->
+                        uiState.recentFound.chunked(foundGridColumns).forEach { rowItems ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                pair.forEach { item ->
+                                rowItems.forEach { item ->
                                     val pill = item.itemType.toPillStyle()
                                     val relTime = rememberRelativeTimeLabel(
                                         createdAtIso = item.createdAt,
@@ -374,7 +506,7 @@ fun HomeTabContent(
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
-                                if (pair.size == 1) {
+                                repeat(foundGridColumns - rowItems.size) {
                                     Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
@@ -463,6 +595,7 @@ fun HomeTabContent(
                 }
             }
         }
+    }
     }
 
     if (uiState.isLocationSheetOpen) {

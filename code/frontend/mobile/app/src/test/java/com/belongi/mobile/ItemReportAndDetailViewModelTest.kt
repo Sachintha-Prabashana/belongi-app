@@ -1,8 +1,21 @@
 package com.belongi.mobile
 
+import com.belongi.mobile.feature.auth.domain.model.AuthSessionStatus
+import com.belongi.mobile.feature.auth.domain.model.AuthUser
+import com.belongi.mobile.feature.auth.domain.repository.AuthRepository
+import com.belongi.mobile.feature.auth.domain.usecase.ObserveAuthSessionUseCase
 import com.belongi.mobile.feature.category.domain.model.CategoryNode
 import com.belongi.mobile.feature.category.domain.repository.CategoryRepository
 import com.belongi.mobile.feature.category.domain.usecase.GetActiveCategoryTreeUseCase
+import com.belongi.mobile.feature.claim.domain.model.ClaimAttachment
+import com.belongi.mobile.feature.claim.domain.model.ClaimDetail
+import com.belongi.mobile.feature.claim.domain.model.ClaimStatus
+import com.belongi.mobile.feature.claim.domain.model.CreateClaimDraft
+import com.belongi.mobile.feature.claim.domain.model.HandoverCode
+import com.belongi.mobile.feature.claim.domain.model.MyClaimsPage
+import com.belongi.mobile.feature.claim.domain.model.PagedClaims
+import com.belongi.mobile.feature.claim.domain.repository.ClaimRepository
+import com.belongi.mobile.feature.claim.domain.usecase.GetItemClaimsUseCase
 import com.belongi.mobile.feature.item.domain.model.CreateItemDraft
 import com.belongi.mobile.feature.item.domain.model.ItemDetail
 import com.belongi.mobile.feature.item.domain.model.ItemDomainException
@@ -29,6 +42,8 @@ import com.belongi.mobile.feature.item.presentation.report.ReportItemEvent
 import com.belongi.mobile.feature.item.presentation.report.ReportItemViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -124,10 +139,37 @@ class ItemReportAndDetailViewModelTest {
     @Test
     fun `itemDetailViewModel loads detail, toggles OPEN to CLOSED, and deletes item`() = runTest {
         val itemRepo = FakeReportDetailItemRepository()
+        val claimRepo = object : ClaimRepository {
+            override suspend fun validateLocalAttachments(localUriStrings: List<String>, maxAllowedCount: Int): Result<Unit> = Result.success(Unit)
+            override suspend fun createClaim(draft: CreateClaimDraft): Result<ClaimDetail> = error("Unused")
+            override suspend fun uploadAttachments(claimId: Long, localUriStrings: List<String>): Result<List<ClaimAttachment>> = error("Unused")
+            override suspend fun deleteAttachment(claimId: Long, attachmentId: Long): Result<Unit> = error("Unused")
+            override suspend fun getMyClaims(page: Int, size: Int, status: ClaimStatus?): Result<MyClaimsPage> = error("Unused")
+            override suspend fun getClaimsForItem(itemId: Long, page: Int, size: Int, status: ClaimStatus?): Result<PagedClaims> =
+                Result.success(PagedClaims(emptyList(), 0, 1, 2L, 2, true))
+            override suspend fun getClaimById(claimId: Long): Result<ClaimDetail> = error("Unused")
+            override suspend fun reviewClaim(claimId: Long, decision: ClaimStatus, reviewNote: String?): Result<ClaimDetail> = error("Unused")
+            override suspend fun generateHandoverCode(claimId: Long): Result<HandoverCode> = error("Unused")
+            override suspend fun verifyHandover(claimId: Long, handoverCode: String): Result<ClaimDetail> = error("Unused")
+            override suspend fun withdrawClaim(claimId: Long): Result<ClaimDetail> = error("Unused")
+        }
+        val authRepo = object : AuthRepository {
+            private val state = MutableStateFlow<AuthSessionStatus>(
+                AuthSessionStatus.Authenticated(AuthUser(7L, "Sachin Prabash", "s@b.app", "USER"))
+            )
+            override fun observeSessionStatus(): Flow<AuthSessionStatus> = state
+            override suspend fun getRememberedEmail(): String = ""
+            override suspend fun clearRememberedEmail() = Unit
+            override suspend fun login(email: String, password: String, rememberMe: Boolean): Result<AuthUser> = error("Unused")
+            override suspend fun register(fullName: String, email: String, password: String, confirmPassword: String, phoneNumber: String?): Result<Unit> = error("Unused")
+            override suspend fun logout() = Unit
+        }
         val viewModel = ItemDetailViewModel(
             getItemDetailUseCase = GetItemDetailUseCase(itemRepo),
             updateItemStatusUseCase = UpdateItemStatusUseCase(itemRepo),
-            deleteItemUseCase = DeleteItemUseCase(itemRepo)
+            deleteItemUseCase = DeleteItemUseCase(itemRepo),
+            getItemClaimsUseCase = GetItemClaimsUseCase(claimRepo),
+            observeAuthSessionUseCase = ObserveAuthSessionUseCase(authRepo)
         )
 
         viewModel.loadItem(101L)

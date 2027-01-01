@@ -17,5 +17,7 @@ data class HomeUiState(
     val recentFound: List<ItemSummary> = emptyList(),
     val recentLost: List<ItemSummary> = emptyList(),
     val latestMyReport: ItemSummary? = null,
-    val myTotalReportsCount: Long = 0L
+    val myTotalReportsCount: Long = 0L,
+    val myPendingClaimsCount: Long = 0L,
+    val myApprovedClaimsCount: Long = 0L
 )

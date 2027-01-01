@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -70,9 +72,14 @@ import com.belongi.mobile.ui.theme.BelongiTheme
 fun ItemDetailRoute(
     itemId: Long,
     refreshAfterEdit: Boolean = false,
+    refreshClaimsSignal: Boolean = false,
+    showBackButton: Boolean = true,
     onConsumedRefreshAfterEdit: () -> Unit = {},
+    onConsumedRefreshClaims: () -> Unit = {},
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
+    onClaimItemClick: (itemId: Long, itemTitle: String, itemCity: String) -> Unit = { _, _, _ -> },
+    onOpenItemClaimsClick: (itemId: Long, itemTitle: String) -> Unit = { _, _ -> },
     onItemDeleted: () -> Unit,
     viewModel: ItemDetailViewModel = hiltViewModel()
 ) {
@@ -94,6 +101,17 @@ fun ItemDetailRoute(
         }
     }
 
+    LaunchedEffect(refreshClaimsSignal) {
+        if (refreshClaimsSignal) {
+            onConsumedRefreshClaims()
+            viewModel.loadItem(
+                itemId = itemId,
+                forceRefresh = true,
+                showUpdatedBanner = false
+            )
+        }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -104,6 +122,7 @@ fun ItemDetailRoute(
 
     ItemDetailScreen(
         uiState = uiState,
+        showBackButton = showBackButton,
         onBackClick = onBackClick,
         onRetryClick = { viewModel.loadItem(itemId = itemId, forceRefresh = true) },
         onEditClick = { onEditClick(itemId) },
@@ -111,6 +130,16 @@ fun ItemDetailRoute(
         onRequestDeleteClick = viewModel::onRequestDelete,
         onDismissDeleteDialog = viewModel::onDismissDeleteDialog,
         onConfirmDeleteClick = viewModel::onConfirmDelete,
+        onClaimItemClick = {
+            uiState.item?.let { detail ->
+                onClaimItemClick(detail.id, detail.title, detail.city)
+            }
+        },
+        onOpenItemClaimsClick = {
+            uiState.item?.let { detail ->
+                onOpenItemClaimsClick(detail.id, detail.title)
+            }
+        },
         onContactReporterClick = { phone ->
             if (!phone.isNullOrBlank()) {
                 runCatching {
@@ -137,7 +166,10 @@ fun ItemDetailScreen(
     onRequestDeleteClick: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
     onConfirmDeleteClick: () -> Unit,
-    onContactReporterClick: (String?) -> Unit
+    onContactReporterClick: (String?) -> Unit,
+    showBackButton: Boolean = true,
+    onClaimItemClick: () -> Unit = {},
+    onOpenItemClaimsClick: () -> Unit = {}
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
@@ -149,7 +181,7 @@ fun ItemDetailScreen(
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.item_detail_top_title),
-                onBackClick = onBackClick,
+                onBackClick = if (showBackButton) onBackClick else null,
                 actions = {
                     if (item != null) {
                         val statusStyle = item.status.toPillStyle()
@@ -217,21 +249,49 @@ fun ItemDetailScreen(
                             )
                         } else {
                             val hasPhone = !item.contactPhone.isNullOrBlank()
-                            AppButton(
-                                text = stringResource(
-                                    if (hasPhone) {
-                                        R.string.item_detail_action_call_reporter
-                                    } else {
-                                        R.string.item_detail_action_contact_reporter
-                                    }
-                                ),
-                                onClick = { onContactReporterClick(item.contactPhone) },
-                                variant = AppButtonVariant.ACCENT,
-                                leadingIcon = painterResource(
-                                    if (hasPhone) R.drawable.ic_phone else R.drawable.ic_message_circle
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            val canVisitorClaim = item.itemType == ItemType.FOUND &&
+                                item.status == ItemStatus.OPEN &&
+                                !uiState.isAdminViewer
+
+                            if (canVisitorClaim) {
+                                AppButton(
+                                    text = stringResource(R.string.item_detail_action_claim_item),
+                                    onClick = onClaimItemClick,
+                                    variant = AppButtonVariant.PRIMARY,
+                                    leadingIcon = painterResource(R.drawable.ic_shield_check),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                AppCircularIconButton(
+                                    icon = painterResource(
+                                        if (hasPhone) R.drawable.ic_phone else R.drawable.ic_message_circle
+                                    ),
+                                    contentDescription = stringResource(
+                                        if (hasPhone) {
+                                            R.string.item_detail_action_call_reporter
+                                        } else {
+                                            R.string.item_detail_action_contact_reporter
+                                        }
+                                    ),
+                                    onClick = { onContactReporterClick(item.contactPhone) },
+                                    tint = colorScheme.primary
+                                )
+                            } else {
+                                AppButton(
+                                    text = stringResource(
+                                        if (hasPhone) {
+                                            R.string.item_detail_action_call_reporter
+                                        } else {
+                                            R.string.item_detail_action_contact_reporter
+                                        }
+                                    ),
+                                    onClick = { onContactReporterClick(item.contactPhone) },
+                                    variant = AppButtonVariant.ACCENT,
+                                    leadingIcon = painterResource(
+                                        if (hasPhone) R.drawable.ic_phone else R.drawable.ic_message_circle
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
@@ -488,6 +548,71 @@ fun ItemDetailScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colorScheme.onSurface
                         )
+                    }
+
+                    // Incoming Ownership Claims Card for Finder / Admin on FOUND items
+                    if (item.itemType == ItemType.FOUND && (item.isOwner || uiState.isAdminViewer)) {
+                        val claimsSubText = when (val count = uiState.incomingClaimsCount) {
+                            0L -> stringResource(R.string.item_detail_incoming_claims_empty)
+                            1L -> stringResource(R.string.item_detail_incoming_claims_single)
+                            else -> stringResource(R.string.item_detail_incoming_claims_plural, count.toInt())
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(role = Role.Button, onClick = onOpenItemClaimsClick),
+                            shape = MaterialTheme.shapes.medium,
+                            color = colorScheme.surface,
+                            border = border
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_shield_check),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = colorScheme.onSecondaryContainer
+                                    )
+                                }
+
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.item_detail_incoming_claims_heading),
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = claimsSubText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colorScheme.onSurfaceVariant
+                                    )
+                                }
+
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_chevron_right),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = colorScheme.primary
+                                )
+                            }
+                        }
                     }
 
                     // Reported By Card (matches updated non-AI lwSYa / dk00884)

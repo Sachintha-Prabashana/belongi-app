@@ -70,7 +70,9 @@ class HomeViewModel @Inject constructor(
                             recentFound = snapshot.recentFound,
                             recentLost = snapshot.recentLost,
                             latestMyReport = snapshot.latestMyReport,
-                            myTotalReportsCount = snapshot.myTotalReportsCount
+                            myTotalReportsCount = snapshot.myTotalReportsCount,
+                            myPendingClaimsCount = snapshot.myPendingClaimsCount,
+                            myApprovedClaimsCount = snapshot.myApprovedClaimsCount
                         )
                     }
                 },

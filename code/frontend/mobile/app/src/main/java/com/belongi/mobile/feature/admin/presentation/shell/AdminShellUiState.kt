@@ -10,6 +10,7 @@ data class AdminShellUiState(
     val adminInitials: String = "BA",
     val categoriesCount: Int = 0,
     val categoriesRefreshSignal: Int = 0,
+    val itemsRefreshSignal: Int = 0,
     val pendingClaimsCount: Int = 0,
     val overview: AdminOverviewUiModel = AdminOverviewUiModel()
 )

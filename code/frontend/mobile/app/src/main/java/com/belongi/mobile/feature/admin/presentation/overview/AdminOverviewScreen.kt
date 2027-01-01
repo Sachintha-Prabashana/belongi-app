@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.belongi.mobile.R
 import com.belongi.mobile.feature.admin.domain.usecase.GetAdminOverviewUseCase
 import com.belongi.mobile.ui.components.AppStatusPill
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
+import com.belongi.mobile.ui.layout.ProvideAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -44,33 +48,12 @@ fun AdminOverviewScreen(
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+    val windowSize = LocalAppWindowSize.current
+    val kpiColumns = if (windowSize.isExpanded) 4 else 2
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            overview.kpis.chunked(2).forEach { rowItems ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    rowItems.forEach { item ->
-                        AdminKpiCard(
-                            item = item,
-                            border = cardBorder,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-        }
-
+    val chartCard: @Composable (Modifier) -> Unit = { cardModifier ->
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = cardModifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
             color = colorScheme.surface,
             border = cardBorder
@@ -141,8 +124,13 @@ fun AdminOverviewScreen(
                 }
             }
         }
+    }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val queueSection: @Composable (Modifier) -> Unit = { sectionModifier ->
+        Column(
+            modifier = sectionModifier,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = stringResource(R.string.admin_queue_section_title),
                 style = MaterialTheme.typography.titleSmall,
@@ -188,6 +176,62 @@ fun AdminOverviewScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = if (windowSize.isTabletOrLarger) Alignment.TopCenter else Alignment.TopStart
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (windowSize.isExpanded) {
+                        Modifier.widthIn(max = 1080.dp)
+                    } else if (windowSize.isMedium) {
+                        Modifier.widthIn(max = 760.dp)
+                    } else {
+                        Modifier
+                    }
+                )
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                overview.kpis.chunked(kpiColumns).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            AdminKpiCard(
+                                item = item,
+                                border = cardBorder,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(kpiColumns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+
+            if (windowSize.isExpanded) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    chartCard(Modifier.weight(1.1f))
+                    queueSection(Modifier.weight(1f))
+                }
+            } else {
+                chartCard(Modifier)
+                queueSection(Modifier.fillMaxWidth())
             }
         }
     }

@@ -7,6 +7,14 @@ import com.belongi.mobile.feature.auth.domain.usecase.ObserveAuthSessionUseCase
 import com.belongi.mobile.feature.category.domain.model.CategoryNode
 import com.belongi.mobile.feature.category.domain.repository.CategoryRepository
 import com.belongi.mobile.feature.category.domain.usecase.GetActiveCategoryTreeUseCase
+import com.belongi.mobile.feature.claim.domain.model.ClaimAttachment
+import com.belongi.mobile.feature.claim.domain.model.ClaimDetail
+import com.belongi.mobile.feature.claim.domain.model.ClaimStatus
+import com.belongi.mobile.feature.claim.domain.model.CreateClaimDraft
+import com.belongi.mobile.feature.claim.domain.model.HandoverCode
+import com.belongi.mobile.feature.claim.domain.model.MyClaimsPage
+import com.belongi.mobile.feature.claim.domain.model.PagedClaims
+import com.belongi.mobile.feature.claim.domain.repository.ClaimRepository
 import com.belongi.mobile.feature.home.domain.usecase.GetHomeFeedUseCase
 import com.belongi.mobile.feature.home.presentation.HomeViewModel
 import com.belongi.mobile.feature.item.domain.model.CreateItemDraft
@@ -64,10 +72,11 @@ class HomeExploreMyReportsViewModelTest {
     fun `homeViewModel loads aggregated snapshot and reloads when city filter changes`() = runTest {
         val itemRepo = FakeFeedItemRepository()
         val categoryRepo = FakeCategoryTreeRepository()
+        val claimRepo = FakeHomeClaimRepository()
         val authRepo = FakeSessionAuthRepository(role = "USER")
 
         val viewModel = HomeViewModel(
-            getHomeFeedUseCase = GetHomeFeedUseCase(itemRepo, categoryRepo),
+            getHomeFeedUseCase = GetHomeFeedUseCase(itemRepo, categoryRepo, claimRepo),
             observeAuthSessionUseCase = ObserveAuthSessionUseCase(authRepo)
         )
 
@@ -78,7 +87,10 @@ class HomeExploreMyReportsViewModelTest {
         assertEquals(1, viewModel.uiState.value.recentFound.size)
         assertEquals(1, viewModel.uiState.value.recentLost.size)
         assertNotNull(viewModel.uiState.value.latestMyReport)
+        assertEquals(1L, viewModel.uiState.value.myPendingClaimsCount)
+        assertEquals(1L, viewModel.uiState.value.myApprovedClaimsCount)
         assertEquals(1, itemRepo.myItemsCalls)
+        assertEquals(1, claimRepo.myClaimsCalls)
 
         viewModel.onOpenLocationSheet()
         assertTrue(viewModel.uiState.value.isLocationSheetOpen)
@@ -94,10 +106,11 @@ class HomeExploreMyReportsViewModelTest {
     fun `homeViewModel skips myItems query when current user is ADMIN`() = runTest {
         val itemRepo = FakeFeedItemRepository()
         val categoryRepo = FakeCategoryTreeRepository()
+        val claimRepo = FakeHomeClaimRepository()
         val authRepo = FakeSessionAuthRepository(role = "ADMIN")
 
         val viewModel = HomeViewModel(
-            getHomeFeedUseCase = GetHomeFeedUseCase(itemRepo, categoryRepo),
+            getHomeFeedUseCase = GetHomeFeedUseCase(itemRepo, categoryRepo, claimRepo),
             observeAuthSessionUseCase = ObserveAuthSessionUseCase(authRepo)
         )
 
@@ -105,6 +118,7 @@ class HomeExploreMyReportsViewModelTest {
         assertTrue(viewModel.uiState.value.isAdmin)
         assertNull(viewModel.uiState.value.latestMyReport)
         assertEquals(0, itemRepo.myItemsCalls)
+        assertEquals(0, claimRepo.myClaimsCalls)
     }
 
     @Test
@@ -179,6 +193,32 @@ class HomeExploreMyReportsViewModelTest {
         advanceUntilIdle()
         assertEquals(ItemStatus.CLOSED, itemRepo.lastMyStatus)
         assertNull(itemRepo.lastMyType)
+    }
+
+    private class FakeHomeClaimRepository : ClaimRepository {
+        var myClaimsCalls = 0
+        override suspend fun getMyClaims(page: Int, size: Int, status: ClaimStatus?): Result<MyClaimsPage> {
+            myClaimsCalls++
+            return Result.success(
+                MyClaimsPage(
+                    pagedClaims = PagedClaims(emptyList(), 0, size, 2L, 1, false),
+                    totalCount = 3L,
+                    pendingCount = 1L,
+                    approvedCount = 1L,
+                    completedCount = 1L
+                )
+            )
+        }
+        override suspend fun validateLocalAttachments(localUriStrings: List<String>, maxAllowedCount: Int): Result<Unit> = Result.success(Unit)
+        override suspend fun createClaim(draft: CreateClaimDraft): Result<ClaimDetail> = error("Unused")
+        override suspend fun uploadAttachments(claimId: Long, localUriStrings: List<String>): Result<List<ClaimAttachment>> = error("Unused")
+        override suspend fun deleteAttachment(claimId: Long, attachmentId: Long): Result<Unit> = error("Unused")
+        override suspend fun getClaimsForItem(itemId: Long, page: Int, size: Int, status: ClaimStatus?): Result<PagedClaims> = error("Unused")
+        override suspend fun getClaimById(claimId: Long): Result<ClaimDetail> = error("Unused")
+        override suspend fun reviewClaim(claimId: Long, decision: ClaimStatus, reviewNote: String?): Result<ClaimDetail> = error("Unused")
+        override suspend fun generateHandoverCode(claimId: Long): Result<HandoverCode> = error("Unused")
+        override suspend fun verifyHandover(claimId: Long, handoverCode: String): Result<ClaimDetail> = error("Unused")
+        override suspend fun withdrawClaim(claimId: Long): Result<ClaimDetail> = error("Unused")
     }
 
     private class FakeCategoryTreeRepository : CategoryRepository {

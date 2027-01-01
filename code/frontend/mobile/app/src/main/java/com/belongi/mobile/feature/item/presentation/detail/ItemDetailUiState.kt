@@ -6,6 +6,8 @@ import com.belongi.mobile.feature.item.domain.model.ItemDetail
 data class ItemDetailUiState(
     val isLoading: Boolean = true,
     val item: ItemDetail? = null,
+    val isAdminViewer: Boolean = false,
+    val incomingClaimsCount: Long = 0L,
     @param:StringRes val loadErrorRes: Int? = null,
     val isMutatingStatus: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
