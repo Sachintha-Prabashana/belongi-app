@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -55,6 +57,7 @@ import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppSearchField
 import com.belongi.mobile.ui.components.AppStatusPill
 import com.belongi.mobile.ui.components.AppSwipeRevealCard
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -163,10 +166,26 @@ fun AdminCategoriesScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    val windowSize = LocalAppWindowSize.current
+    val columns = if (windowSize.isExpanded) 2 else 1
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = if (windowSize.isTabletOrLarger) Alignment.TopCenter else Alignment.TopStart
+    ) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (windowSize.isExpanded) {
+                        Modifier.widthIn(max = 960.dp)
+                    } else if (windowSize.isMedium) {
+                        Modifier.widthIn(max = 760.dp)
+                    } else {
+                        Modifier
+                    }
+                ),
             contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -310,58 +329,75 @@ fun AdminCategoriesScreen(
                         }
                     }
 
-                    items(uiState.visibleNodes, key = { it.category.id }) { node ->
-                        val isExpanded = node.category.id in uiState.expandedRootIds
-                        Column(
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                    val rows = uiState.visibleNodes.chunked(columns)
+                    items(
+                        items = rows,
+                        key = { row -> "cat_row_${row.first().category.id}" }
+                    ) { rowNodes ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top
                         ) {
-                            AppSwipeRevealCard(
-                                isRevealed = uiState.revealedCategoryId == node.category.id,
-                                onRevealChange = { revealed -> onRevealChanged(node.category.id, revealed) },
-                                editLabel = stringResource(R.string.admin_category_action_edit),
-                                editIcon = painterResource(R.drawable.ic_pencil),
-                                onEditClick = { onEditCategoryClick(node.category) },
-                                deleteLabel = stringResource(R.string.admin_category_action_delete),
-                                deleteIcon = painterResource(R.drawable.ic_trash_2),
-                                onDeleteClick = { onDeleteCategoryClick(node.category) }
-                            ) {
-                                RootCategoryCard(
-                                    category = node.category,
-                                    subcategoryCount = node.subcategories.size,
-                                    isExpanded = isExpanded,
-                                    border = cardBorder,
-                                    onToggleExpand = {
-                                        if (node.subcategories.isNotEmpty()) {
-                                            onToggleExpand(node.category.id)
-                                        }
-                                    }
-                                )
-                            }
-
-                            AnimatedVisibility(visible = isExpanded && node.subcategories.isNotEmpty()) {
+                            rowNodes.forEach { node ->
+                                val isExpanded = node.category.id in uiState.expandedRootIds
                                 Column(
-                                    modifier = Modifier.padding(start = 18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    node.subcategories.forEach { child ->
-                                        AppSwipeRevealCard(
-                                            isRevealed = uiState.revealedCategoryId == child.id,
-                                            onRevealChange = { revealed -> onRevealChanged(child.id, revealed) },
-                                            editLabel = stringResource(R.string.admin_category_action_edit),
-                                            editIcon = painterResource(R.drawable.ic_pencil),
-                                            onEditClick = { onEditCategoryClick(child) },
-                                            deleteLabel = stringResource(R.string.admin_category_action_delete),
-                                            deleteIcon = painterResource(R.drawable.ic_trash_2),
-                                            onDeleteClick = { onDeleteCategoryClick(child) }
+                                    AppSwipeRevealCard(
+                                        isRevealed = uiState.revealedCategoryId == node.category.id,
+                                        onRevealChange = { revealed -> onRevealChanged(node.category.id, revealed) },
+                                        editLabel = stringResource(R.string.admin_category_action_edit),
+                                        editIcon = painterResource(R.drawable.ic_pencil),
+                                        onEditClick = { onEditCategoryClick(node.category) },
+                                        deleteLabel = stringResource(R.string.admin_category_action_delete),
+                                        deleteIcon = painterResource(R.drawable.ic_trash_2),
+                                        onDeleteClick = { onDeleteCategoryClick(node.category) }
+                                    ) {
+                                        RootCategoryCard(
+                                            category = node.category,
+                                            subcategoryCount = node.subcategories.size,
+                                            isExpanded = isExpanded,
+                                            border = cardBorder,
+                                            onToggleExpand = {
+                                                if (node.subcategories.isNotEmpty()) {
+                                                    onToggleExpand(node.category.id)
+                                                }
+                                            }
+                                        )
+                                    }
+
+                                    AnimatedVisibility(visible = isExpanded && node.subcategories.isNotEmpty()) {
+                                        Column(
+                                            modifier = Modifier.padding(start = 18.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            SubcategoryRowCard(
-                                                category = child,
-                                                border = cardBorder
-                                            )
+                                            node.subcategories.forEach { child ->
+                                                AppSwipeRevealCard(
+                                                    isRevealed = uiState.revealedCategoryId == child.id,
+                                                    onRevealChange = { revealed -> onRevealChanged(child.id, revealed) },
+                                                    editLabel = stringResource(R.string.admin_category_action_edit),
+                                                    editIcon = painterResource(R.drawable.ic_pencil),
+                                                    onEditClick = { onEditCategoryClick(child) },
+                                                    deleteLabel = stringResource(R.string.admin_category_action_delete),
+                                                    deleteIcon = painterResource(R.drawable.ic_trash_2),
+                                                    onDeleteClick = { onDeleteCategoryClick(child) }
+                                                ) {
+                                                    SubcategoryRowCard(
+                                                        category = child,
+                                                        border = cardBorder
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
+                            }
+                            repeat(columns - rowNodes.size) {
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }

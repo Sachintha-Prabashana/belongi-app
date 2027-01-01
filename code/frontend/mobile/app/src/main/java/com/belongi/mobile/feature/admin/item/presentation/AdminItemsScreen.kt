@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -37,6 +41,7 @@ import com.belongi.mobile.R
 import com.belongi.mobile.feature.item.domain.model.ItemStatus
 import com.belongi.mobile.feature.item.domain.model.ItemSummary
 import com.belongi.mobile.feature.item.domain.model.ItemType
+import com.belongi.mobile.feature.item.presentation.detail.ItemDetailRoute
 import com.belongi.mobile.ui.components.AppAlertBanner
 import com.belongi.mobile.ui.components.AppBannerVariant
 import com.belongi.mobile.ui.components.AppButton
@@ -45,6 +50,9 @@ import com.belongi.mobile.ui.components.AppEmptyState
 import com.belongi.mobile.ui.components.AppFilterChipItem
 import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppSearchField
+import com.belongi.mobile.ui.layout.AppDetailEmptyPane
+import com.belongi.mobile.ui.layout.AppSplitPane
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -54,10 +62,40 @@ fun AdminItemsRoute(
     viewModel: AdminItemsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val windowSize = LocalAppWindowSize.current
+    var selectedItemId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(refreshSignal) {
         if (refreshSignal > 0) {
             viewModel.loadItems(isRefresh = true, scrollToTop = true)
+        }
+    }
+
+    LaunchedEffect(windowSize.isExpanded, uiState.items) {
+        if (windowSize.isExpanded && selectedItemId == null && uiState.items.isNotEmpty()) {
+            selectedItemId = uiState.items.first().id
+        }
+    }
+
+    val detailPaneContent: @Composable () -> Unit = {
+        val activeId = selectedItemId
+        if (activeId != null) {
+            ItemDetailRoute(
+                itemId = activeId,
+                showBackButton = false,
+                onBackClick = { selectedItemId = null },
+                onEditClick = { onItemClick(it) },
+                onItemDeleted = {
+                    selectedItemId = null
+                    viewModel.loadItems(isRefresh = true, scrollToTop = false)
+                }
+            )
+        } else {
+            AppDetailEmptyPane(
+                icon = painterResource(R.drawable.ic_package_search),
+                title = stringResource(R.string.admin_items_detail_empty_title),
+                subtitle = stringResource(R.string.admin_items_detail_empty_subtitle)
+            )
         }
     }
 
@@ -68,12 +106,19 @@ fun AdminItemsRoute(
         onClearFiltersClick = viewModel::onClearFilters,
         onLoadMore = viewModel::loadNextPage,
         onRetryClick = { viewModel.loadItems(isRefresh = false) },
-        onItemClick = onItemClick,
+        onItemClick = { clickedId ->
+            if (windowSize.isExpanded) {
+                selectedItemId = clickedId
+            } else {
+                onItemClick(clickedId)
+            }
+        },
         onCloseItemClick = { id -> viewModel.onModerateStatus(id, ItemStatus.CLOSED) },
         onReopenOrRestoreClick = { id -> viewModel.onModerateStatus(id, ItemStatus.OPEN) },
         onRequestRemoveClick = viewModel::onRequestRemove,
         onDismissRemoveDialog = viewModel::onDismissRemoveDialog,
-        onConfirmRemoveClick = viewModel::onConfirmRemove
+        onConfirmRemoveClick = viewModel::onConfirmRemove,
+        detailPane = if (windowSize.isExpanded) detailPaneContent else null
     )
 }
 
@@ -91,10 +136,13 @@ fun AdminItemsScreen(
     onRequestRemoveClick: (ItemSummary) -> Unit,
     onDismissRemoveDialog: () -> Unit,
     onConfirmRemoveClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    detailPane: (@Composable () -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
+    val windowSize = LocalAppWindowSize.current
+    val columns = if (windowSize.isMedium && detailPane == null) 2 else 1
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -131,12 +179,13 @@ fun AdminItemsScreen(
         }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    val listContent: @Composable () -> Unit = {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
         item(key = "admin_items_search") {
             AppSearchField(
                 query = uiState.searchQuery,
@@ -268,19 +317,33 @@ fun AdminItemsScreen(
             }
 
             else -> {
+                val rows = uiState.items.chunked(columns)
                 items(
-                    items = uiState.items,
-                    key = { it.id }
-                ) { item ->
-                    AdminItemModerationCard(
-                        item = item,
-                        isMutating = uiState.mutatingItemId == item.id,
-                        onCardClick = { onItemClick(item.id) },
-                        onCloseClick = { onCloseItemClick(item.id) },
-                        onReopenOrRestoreClick = { onReopenOrRestoreClick(item.id) },
-                        onRemoveClick = { onRequestRemoveClick(item) },
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
+                    items = rows,
+                    key = { row -> "admin_item_row_${row.first().id}" }
+                ) { rowItems ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        rowItems.forEach { item ->
+                            AdminItemModerationCard(
+                                item = item,
+                                isMutating = uiState.mutatingItemId == item.id,
+                                onCardClick = { onItemClick(item.id) },
+                                onCloseClick = { onCloseItemClick(item.id) },
+                                onReopenOrRestoreClick = { onReopenOrRestoreClick(item.id) },
+                                onRemoveClick = { onRequestRemoveClick(item) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
@@ -321,6 +384,20 @@ fun AdminItemsScreen(
                     )
                 }
             }
+        }
+    }
+    }
+
+    if (detailPane != null) {
+        AppSplitPane(
+            listPaneWidth = 410.dp,
+            listPane = listContent,
+            detailPane = detailPane,
+            modifier = modifier
+        )
+    } else {
+        Box(modifier = modifier.fillMaxSize()) {
+            listContent()
         }
     }
 
