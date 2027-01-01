@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,6 +50,9 @@ import com.belongi.mobile.ui.components.AppLabeledDivider
 import com.belongi.mobile.ui.components.AppTextField
 import com.belongi.mobile.ui.components.AuthCornerDecor
 import com.belongi.mobile.ui.components.AuthHeroHeader
+import com.belongi.mobile.ui.layout.AppAuthSplitLayout
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
+import com.belongi.mobile.ui.layout.ProvideAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -105,161 +109,196 @@ fun LoginScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val colorScheme = MaterialTheme.colorScheme
+    val windowSize = LocalAppWindowSize.current
+
+    val formBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+        Column(
+            modifier = bodyModifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, top = 40.dp, end = 24.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            AuthHeroHeader(
+                title = stringResource(R.string.login_title),
+                subtitle = stringResource(R.string.login_subtitle),
+                logoSize = 68.dp
+            )
+
+            if (uiState.banner != null) {
+                AppAlertBanner(
+                    message = stringResource(uiState.banner.messageRes),
+                    variant = uiState.banner.variant
+                )
+            }
+
+            AppTextField(
+                value = uiState.email,
+                onValueChange = onEmailChanged,
+                label = stringResource(R.string.login_email_label),
+                placeholder = stringResource(R.string.login_email_placeholder),
+                leadingIcon = painterResource(R.drawable.ic_mail),
+                errorMessage = uiState.emailErrorRes?.let { stringResource(it) },
+                enabled = !uiState.isLoading,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+            AppTextField(
+                value = uiState.password,
+                onValueChange = onPasswordChanged,
+                label = stringResource(R.string.login_password_label),
+                placeholder = stringResource(R.string.login_password_placeholder),
+                leadingIcon = painterResource(R.drawable.ic_lock),
+                isPassword = true,
+                errorMessage = uiState.passwordErrorRes?.let { stringResource(it) },
+                enabled = !uiState.isLoading,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        onSignInClick()
+                    }
+                )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppCheckboxRow(
+                    checked = uiState.rememberMe,
+                    onCheckedChange = onRememberMeChanged,
+                    label = stringResource(R.string.login_remember_me),
+                    enabled = !uiState.isLoading
+                )
+
+                Text(
+                    text = stringResource(R.string.login_forgot_password),
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .clickable(
+                            enabled = !uiState.isLoading,
+                            role = Role.Button,
+                            onClick = onForgotPasswordClick
+                        )
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = colorScheme.primary
+                )
+            }
+
+            AppButton(
+                text = stringResource(R.string.login_sign_in_button),
+                onClick = {
+                    focusManager.clearFocus()
+                    onSignInClick()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.PRIMARY,
+                leadingIcon = painterResource(R.drawable.ic_log_in),
+                isLoading = uiState.isLoading
+            )
+
+            AppLabeledDivider(
+                label = stringResource(R.string.login_or_continue_with),
+                modifier = Modifier.padding(top = 4.dp)
+            )
+
+            AppButton(
+                text = stringResource(R.string.login_continue_with_google),
+                onClick = onGoogleSignInClick,
+                modifier = Modifier.fillMaxWidth(),
+                variant = AppButtonVariant.SECONDARY,
+                leadingIcon = painterResource(R.drawable.ic_google),
+                leadingIconTint = Color.Unspecified,
+                enabled = !uiState.isLoading
+            )
+
+            Spacer(modifier = Modifier.weight(1f).height(8.dp))
+
+            AppAuthFooterLink(
+                promptText = stringResource(R.string.login_new_to_belongi),
+                actionText = stringResource(R.string.login_create_account),
+                onActionClick = onCreateAccountClick
+            )
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = colorScheme.background
     ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            AuthCornerDecor(modifier = Modifier.fillMaxSize())
+        when {
+            windowSize.isExpanded -> {
+                AppAuthSplitLayout(modifier = Modifier.fillMaxSize()) {
+                    formBody(Modifier.padding(innerPadding))
+                }
+            }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 24.dp, top = 40.dp, end = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                AuthHeroHeader(
-                    title = stringResource(R.string.login_title),
-                    subtitle = stringResource(R.string.login_subtitle),
-                    logoSize = 68.dp
-                )
-
-                if (uiState.banner != null) {
-                    AppAlertBanner(
-                        message = stringResource(uiState.banner.messageRes),
-                        variant = uiState.banner.variant
+            windowSize.isMedium -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    AuthCornerDecor(modifier = Modifier.fillMaxSize())
+                    formBody(
+                        Modifier
+                            .padding(innerPadding)
+                            .widthIn(max = 440.dp)
                     )
                 }
+            }
 
-                AppTextField(
-                    value = uiState.email,
-                    onValueChange = onEmailChanged,
-                    label = stringResource(R.string.login_email_label),
-                    placeholder = stringResource(R.string.login_email_placeholder),
-                    leadingIcon = painterResource(R.drawable.ic_mail),
-                    errorMessage = uiState.emailErrorRes?.let { stringResource(it) },
-                    enabled = !uiState.isLoading,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                    )
-                )
-
-                AppTextField(
-                    value = uiState.password,
-                    onValueChange = onPasswordChanged,
-                    label = stringResource(R.string.login_password_label),
-                    placeholder = stringResource(R.string.login_password_placeholder),
-                    leadingIcon = painterResource(R.drawable.ic_lock),
-                    isPassword = true,
-                    errorMessage = uiState.passwordErrorRes?.let { stringResource(it) },
-                    enabled = !uiState.isLoading,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
-                            onSignInClick()
-                        }
-                    )
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppCheckboxRow(
-                        checked = uiState.rememberMe,
-                        onCheckedChange = onRememberMeChanged,
-                        label = stringResource(R.string.login_remember_me),
-                        enabled = !uiState.isLoading
-                    )
-
-                    Text(
-                        text = stringResource(R.string.login_forgot_password),
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .clickable(
-                                enabled = !uiState.isLoading,
-                                role = Role.Button,
-                                onClick = onForgotPasswordClick
-                            )
-                            .padding(horizontal = 6.dp, vertical = 10.dp),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colorScheme.primary
-                    )
+            else -> {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AuthCornerDecor(modifier = Modifier.fillMaxSize())
+                    formBody(Modifier.padding(innerPadding))
                 }
-
-                AppButton(
-                    text = stringResource(R.string.login_sign_in_button),
-                    onClick = {
-                        focusManager.clearFocus()
-                        onSignInClick()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = AppButtonVariant.PRIMARY,
-                    leadingIcon = painterResource(R.drawable.ic_log_in),
-                    isLoading = uiState.isLoading
-                )
-
-                AppLabeledDivider(
-                    label = stringResource(R.string.login_or_continue_with),
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-
-                AppButton(
-                    text = stringResource(R.string.login_continue_with_google),
-                    onClick = onGoogleSignInClick,
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = AppButtonVariant.SECONDARY,
-                    leadingIcon = painterResource(R.drawable.ic_google),
-                    leadingIconTint = Color.Unspecified,
-                    enabled = !uiState.isLoading
-                )
-
-                Spacer(modifier = Modifier.weight(1f).height(8.dp))
-
-                AppAuthFooterLink(
-                    promptText = stringResource(R.string.login_new_to_belongi),
-                    actionText = stringResource(R.string.login_create_account),
-                    onActionClick = onCreateAccountClick
-                )
             }
         }
     }
 }
 
-@Preview(name = "Login — Light", showBackground = true, heightDp = 844, widthDp = 390)
+@Preview(name = "Login — Phone Light", showBackground = true, heightDp = 844, widthDp = 390)
 @Preview(
-    name = "Login — Dark",
+    name = "Login — Phone Dark",
     showBackground = true,
     heightDp = 844,
     widthDp = 390,
     uiMode = Configuration.UI_MODE_NIGHT_YES
 )
+@Preview(name = "Login — Tablet Portrait", showBackground = true, widthDp = 820, heightDp = 1180)
+@Preview(name = "Login — Tablet Landscape Light", showBackground = true, widthDp = 1180, heightDp = 820)
+@Preview(
+    name = "Login — Tablet Landscape Dark",
+    showBackground = true,
+    widthDp = 1180,
+    heightDp = 820,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun LoginScreenPreview() {
     BelongiTheme {
-        LoginScreen(
-            uiState = LoginUiState(email = "sachin@belongi.app", rememberMe = true),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onRememberMeChanged = {},
-            onSignInClick = {},
-            onGoogleSignInClick = {},
-            onForgotPasswordClick = {},
-            onCreateAccountClick = {}
-        )
+        ProvideAppWindowSize {
+            LoginScreen(
+                uiState = LoginUiState(email = "sachin@belongi.app", rememberMe = true),
+                onEmailChanged = {},
+                onPasswordChanged = {},
+                onRememberMeChanged = {},
+                onSignInClick = {},
+                onGoogleSignInClick = {},
+                onForgotPasswordClick = {},
+                onCreateAccountClick = {}
+            )
+        }
     }
 }
 

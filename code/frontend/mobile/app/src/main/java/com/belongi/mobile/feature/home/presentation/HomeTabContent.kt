@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +62,7 @@ import com.belongi.mobile.ui.components.AppFilterChipRow
 import com.belongi.mobile.ui.components.AppItemGridCard
 import com.belongi.mobile.ui.components.AppItemRowCard
 import com.belongi.mobile.ui.components.AppLocationFilterSheet
+import com.belongi.mobile.ui.layout.LocalAppWindowSize
 import com.belongi.mobile.ui.theme.BelongiTheme
 
 @Composable
@@ -122,10 +124,29 @@ fun HomeTabContent(
     val colorScheme = MaterialTheme.colorScheme
     val isDark = isSystemInDarkTheme()
     val cardBorder = if (isDark) null else BorderStroke(1.dp, colorScheme.outline)
+    val windowSize = LocalAppWindowSize.current
+    val foundGridColumns = when {
+        windowSize.isExpanded -> 4
+        windowSize.isMedium -> 3
+        else -> 2
+    }
 
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = if (windowSize.isTabletOrLarger) Alignment.TopCenter else Alignment.TopStart
+    ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
+            .then(
+                if (windowSize.isExpanded) {
+                    Modifier.widthIn(max = 1040.dp)
+                } else if (windowSize.isMedium) {
+                    Modifier.widthIn(max = 760.dp)
+                } else {
+                    Modifier
+                }
+            )
             .verticalScroll(rememberScrollState())
             .padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -461,12 +482,12 @@ fun HomeTabContent(
                             border = cardBorder
                         )
                     } else {
-                        uiState.recentFound.chunked(2).forEach { pair ->
+                        uiState.recentFound.chunked(foundGridColumns).forEach { rowItems ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                pair.forEach { item ->
+                                rowItems.forEach { item ->
                                     val pill = item.itemType.toPillStyle()
                                     val relTime = rememberRelativeTimeLabel(
                                         createdAtIso = item.createdAt,
@@ -485,7 +506,7 @@ fun HomeTabContent(
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
-                                if (pair.size == 1) {
+                                repeat(foundGridColumns - rowItems.size) {
                                     Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
@@ -574,6 +595,7 @@ fun HomeTabContent(
                 }
             }
         }
+    }
     }
 
     if (uiState.isLocationSheetOpen) {

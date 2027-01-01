@@ -256,6 +256,8 @@
     <string name="user_profile_top_title">Profile</string>
     <string name="user_profile_top_subtitle">Your Belongi account</string>
     <string name="user_profile_verified_badge">MEMBER</string>
+    <string name="user_sidebar_create_report">Create report</string>
+    <string name="user_sidebar_workspace_group">WORKSPACE</string>
     <string name="user_tab_placeholder_message">This section will connect to live item data in Phase 3.</string>
 
     <!-- Shared Item & Photo Picker UI Components -->
@@ -451,6 +453,8 @@
     <string name="explore_empty_unfiltered_subtitle">When community members report lost or found items, they appear here.</string>
     <string name="explore_clear_filters_button">Clear filters</string>
     <string name="explore_load_more_error">Couldn\'t load more items.</string>
+    <string name="explore_detail_empty_title">Select an item</string>
+    <string name="explore_detail_empty_subtitle">Choose any report from the list to inspect photos, details, and claim options.</string>
 
     <!-- My Reports Tab (nyooO / p1Nnqm — Non-AI v1) -->
     <string name="my_reports_stat_active">Active</string>
@@ -493,6 +497,8 @@
     <string name="admin_items_success_restored">Post restored to Open.</string>
     <string name="admin_items_success_closed">Post marked as Closed.</string>
     <string name="admin_items_empty_title">No items found</string>
+    <string name="admin_items_detail_empty_title">Select an item to moderate</string>
+    <string name="admin_items_detail_empty_subtitle">Choose any report from the queue to inspect photos, reporter details, and status actions.</string>
     <string name="admin_items_empty_filtered_subtitle">No reported items match your current search or filter.</string>
     <string name="admin_items_empty_unfiltered_subtitle">Reported lost and found items will appear here for moderation.</string>
     <string name="admin_items_clear_filters">Clear filters</string>
@@ -581,6 +587,8 @@
 
     <!-- Incoming Claims on Item Screen (clm03L / clm03D) -->
     <string name="item_claims_top_title">Incoming claims</string>
+    <string name="item_claims_detail_empty_title">Select a claim</string>
+    <string name="item_claims_detail_empty_subtitle">Choose any claim on the left to review private proof details and verify handover.</string>
     <string name="item_claims_top_subtitle">%1$s · %2$d total</string>
     <string name="item_claims_card_meta">#CL-%1$d · %2$s</string>
     <string name="item_claims_proof_header_with_photos">%1$s · %2$d photos</string>
@@ -655,4 +663,17 @@
     <string name="claim_error_partial_photo_upload">Your claim was submitted, but uploading proof photos failed. Retry photo upload or open your claim.</string>
     <string name="claim_error_forbidden">You don\'t have permission to access or modify this claim.</string>
     <string name="claim_error_not_found">This claim could not be found.</string>
+
+    <!-- Tablet Auth Brand Panel (tb0114 / tb0166) -->
+    <string name="auth_brand_tagline">Lost it? Found together.</string>
+    <string name="auth_brand_headline">Reunite belongings,\nsafely and privately.</string>
+    <string name="auth_brand_description">Report lost or found items in seconds, verify ownership with private proof, and complete safe in-person handovers with a 6-digit code.</string>
+    <string name="auth_pillar_proof_title">Private ownership proof</string>
+    <string name="auth_pillar_proof_subtitle">Only the finder &amp; admin can review proof details</string>
+    <string name="auth_pillar_otp_title">6-digit handover OTP</string>
+    <string name="auth_pillar_otp_subtitle">Confirm in-person returns safely with one code</string>
+    <string name="auth_pillar_verified_title">Verified accounts</string>
+    <string name="auth_pillar_verified_subtitle">Moderated reports for a trusted community</string>
+    <string name="auth_brand_footer_location">Community Lost &amp; Found · Sri Lanka</string>
+    <string name="auth_brand_footer_version">v1.0</string>
 </resources>
